@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 
 import { getActiveDrive, getPoints } from './db';
-import { DriveAccumulator, type DriveStats } from './metrics';
+import { DriveAccumulator, type LiveStats } from './metrics';
 import { toTrail, type RoutePoint } from './route';
 
 export type LiveDrive = {
-  stats: DriveStats;
+  stats: LiveStats;
   speed: number;
   elapsedMs: number;
   /** 새 좌표가 올 때만 바뀐다 */
