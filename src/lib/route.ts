@@ -11,6 +11,19 @@ export function downsample<T>(items: T[], max: number): T[] {
   return Array.from({ length: max }, (_, i) => items[Math.round(i * step)]);
 }
 
+/** max개로 솎되 구간마다 가장 빠른 좌표를 남겨, 그래프의 최고점이 최고 속도와 같게 한다 */
+export function downsamplePeaks(points: TrackPoint[], max: number): TrackPoint[] {
+  if (points.length <= max) return points;
+  const inner = points.slice(1, -1);
+  const n = max - 2;
+  const peaks = Array.from({ length: n }, (_, i) =>
+    inner
+      .slice(Math.floor((i * inner.length) / n), Math.floor(((i + 1) * inner.length) / n))
+      .reduce((a, b) => ((b.speed ?? 0) > (a.speed ?? 0) ? b : a))
+  );
+  return [points[0], ...peaks, points[points.length - 1]];
+}
+
 export function toRoute(points: TrackPoint[], max = 300): RoutePoint[] {
   return downsample(points, max).map((p) => ({ lat: p.lat, lon: p.lon, speed: p.speed ?? 0 }));
 }

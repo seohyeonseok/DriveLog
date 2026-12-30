@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { haversineM, summarize, travelHeading, type TrackPoint } from '../src/lib/metrics.ts';
-import { downsample, projectRoute, routeRegion, speedSegments, toTrail } from '../src/lib/route.ts';
+import { downsample, downsamplePeaks, projectRoute, routeRegion, speedSegments, toTrail } from '../src/lib/route.ts';
 
 const M_PER_DEG_LAT = 111_195;
 const pt = (sec: number, northM: number, speed: number | null, extra: Partial<TrackPoint> = {}) =>
@@ -65,6 +65,33 @@ test('속도가 없으면(null, iOS의 -1) 이동 거리로 추정한다', () =>
     const { stats } = summarize([pt(0, 0, speed), pt(1, 15, speed), pt(2, 30, speed)]);
     near(stats.maxSpeed, 15, 0.01);
   }
+});
+
+test('GPS가 튄 순간은 최고 속도에 들어가지 않고 그래프 최고점과 같다', () => {
+  const drive = Array.from({ length: 600 }, (_, i) => pt(i, i * 40, 40));
+  // 속도를 모르는 순간에 위치가 30m 앞으로 튄다 → 추정 속도 70m/s(252km/h)
+  drive[200] = pt(200, 200 * 40 + 30, -1);
+  // 기기가 준 속도 자체가 튄다
+  drive[401] = pt(401, 401 * 40, 70);
+  const { stats, points } = summarize(drive);
+  assert.equal(stats.maxSpeed, 40);
+  assert.equal(Math.max(...downsamplePeaks(points, 240).map((p) => p.speed!)), stats.maxSpeed);
+});
+
+test('급가속 뒤 급제동한 실제 최고 속도는 깎지 않는다', () => {
+  const speeds = [0, 6, 12, 18, 24, 30, 20, 10, 0];
+  let north = 0;
+  const { stats } = summarize(speeds.map((v, i) => pt(i, (north += v), v)));
+  assert.equal(stats.maxSpeed, 30);
+});
+
+test('그래프용 솎아내기는 최고점과 양 끝, 순서를 지킨다', () => {
+  const points = Array.from({ length: 1000 }, (_, i) => pt(i, i * 10, i === 501 ? 14 : 10));
+  const out = downsamplePeaks(points, 240);
+  assert.equal(out.length, 240);
+  assert.deepEqual([out[0].t, out.at(-1)!.t], [0, 999_000]);
+  assert.ok(out.some((p) => p.speed === 14));
+  assert.ok(out.every((p, i) => i === 0 || p.t > out[i - 1].t));
 });
 
 test('빈 기록', () => {
