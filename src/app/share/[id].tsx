@@ -13,21 +13,38 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { captureRef } from 'react-native-view-shot';
 
 import {
+  DEFAULT_SHARE_OPTIONS,
   LAYOUTS,
   RATIOS,
   ShareCard,
+  shareBackdropOffset,
+  shareBackdropSize,
+  type CardAlign,
+  type CardPosition,
   type LayoutKey,
   type RatioKey,
+  type ShadeLevel,
+  type ShareCardOptions,
+  type SharePhoto,
 } from '@/components/ShareCard';
 import { Button, Chip } from '@/components/ui';
 import { getDrive, getPoints } from '@/lib/db';
 import { allMetrics, type MetricKey } from '@/lib/driveMetrics';
 import { useI18n } from '@/lib/i18n';
 import { driveInsights } from '@/lib/insights';
+import {
+  clampPhotoTransform,
+  DEFAULT_PHOTO_TRANSFORM,
+  isDefaultPhotoTransform,
+  panPhoto,
+  pinchPhoto,
+  type PhotoTransform,
+} from '@/lib/photoFrame';
 import { summarize } from '@/lib/metrics';
 import { colors } from '@/theme';
 
@@ -47,10 +64,24 @@ export default function Share() {
   const points = useMemo(() => summarize(getPoints(id)).points, [id]);
   const insights = useMemo(() => driveInsights(points, fmt.units), [points, fmt.units]);
 
-  const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<SharePhoto | null>(null);
   const [photoReady, setPhotoReady] = useState(true);
+  const [photoTransform, setPhotoTransform] = useState<PhotoTransform>(DEFAULT_PHOTO_TRANSFORM);
+  const [options, setOptions] = useState<ShareCardOptions>(DEFAULT_SHARE_OPTIONS);
+  const [scrollEnabled, setScrollEnabled] = useState(true);
   const [ratio, setRatio] = useState<RatioKey>('4:5');
   const [layout, setLayout] = useState<LayoutKey>('bottom');
+  // 제스처 시작 시점의 변환과 진행 중인 이동·확대를 함께 들고 있어야
+  // 한 손가락 이동과 두 손가락 확대가 서로를 덮어쓰지 않는다
+  const gestureRef = useRef<{
+    start: PhotoTransform;
+    dx: number;
+    dy: number;
+    factor: number;
+    focalX: number;
+    focalY: number;
+    active: number;
+  } | null>(null);
   // 최고 속도는 공개 게시물에 남기기 민감할 수 있어 기본값에서 뺐다
   const [selected, setSelected] = useState<MetricKey[]>(['distance', 'time', 'avg']);
   const [busy, setBusy] = useState(false);
@@ -64,6 +95,79 @@ export default function Share() {
   const { max } = LAYOUTS[layout];
   // 고른 순서를 지켜 첫 지표가 크게 나오게 한다
   const metrics = selected.flatMap((k) => available.find((m) => m.key === k) ?? []).slice(0, max);
+  const frame = shareBackdropSize(layout, width, height, options.position);
+  // 비율·레이아웃이 바뀌면 새 프레임 기준으로 다시 가둔다
+  const shownTransform = photo ? clampPhotoTransform(photoTransform, frame, photo) : photoTransform;
+
+  const applyGesture = () => {
+    const g = gestureRef.current;
+    if (!g || !photo) return;
+    // 사진 영역은 카드 안에서 여백만큼 안쪽에 있다 (필름 다이어리)
+    const { x: offsetX, y: offsetY } = shareBackdropOffset(layout, width, options.position);
+    const focal = {
+      x: g.focalX - offsetX - frame.width / 2,
+      y: g.focalY - offsetY - frame.height / 2,
+    };
+    setPhotoTransform(panPhoto(pinchPhoto(g.start, g.factor, focal, frame, photo), g.dx, g.dy, frame, photo));
+  };
+
+  const beginGesture = () => {
+    setScrollEnabled(false);
+    if (!gestureRef.current) {
+      gestureRef.current = { start: shownTransform, dx: 0, dy: 0, factor: 1, focalX: width / 2, focalY: height / 2, active: 0 };
+    }
+    gestureRef.current.active += 1;
+  };
+
+  const endGesture = () => {
+    const g = gestureRef.current;
+    if (!g) return;
+    g.active -= 1;
+    if (g.active <= 0) {
+      gestureRef.current = null;
+      setScrollEnabled(true);
+    }
+  };
+
+  // 제스처 콜백은 렌더링이 아니라 터치 이벤트에서 실행된다
+  /* eslint-disable react-hooks/refs */
+  const pan = Gesture.Pan()
+    .runOnJS(true)
+    .enabled(!!photo)
+    .minDistance(2)
+    .onBegin(() => beginGesture())
+    .onUpdate((e) => {
+      const g = gestureRef.current;
+      if (!g) return;
+      g.dx = e.translationX;
+      g.dy = e.translationY;
+      applyGesture();
+    })
+    .onFinalize(() => endGesture());
+
+  const pinch = Gesture.Pinch()
+    .runOnJS(true)
+    .enabled(!!photo)
+    .onBegin(() => beginGesture())
+    .onUpdate((e) => {
+      const g = gestureRef.current;
+      if (!g) return;
+      g.factor = e.scale;
+      g.focalX = e.focalX;
+      g.focalY = e.focalY;
+      applyGesture();
+    })
+    .onFinalize(() => endGesture());
+
+  const doubleTap = Gesture.Tap()
+    .runOnJS(true)
+    .enabled(!!photo)
+    .numberOfTaps(2)
+    .maxDistance(24)
+    .onEnd(() => setPhotoTransform(DEFAULT_PHOTO_TRANSFORM));
+
+  const photoGesture = Gesture.Simultaneous(pan, pinch, doubleTap);
+  /* eslint-enable react-hooks/refs */
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -78,9 +182,12 @@ export default function Share() {
   };
 
   const applyPhoto = (result: ImagePicker.ImagePickerResult) => {
-    if (result.canceled || result.assets[0].uri === photoUri) return;
+    if (result.canceled) return;
+    const asset = result.assets[0];
+    if (asset.uri === photo?.uri) return;
     setPhotoReady(false);
-    setPhotoUri(result.assets[0].uri);
+    setPhoto({ uri: asset.uri, width: asset.width, height: asset.height });
+    setPhotoTransform(DEFAULT_PHOTO_TRANSFORM);
   };
 
   const takePhoto = () =>
@@ -133,22 +240,44 @@ export default function Share() {
 
   return (
     <ScrollView
+      scrollEnabled={scrollEnabled}
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24 }}>
       <View style={{ alignItems: 'center' }}>
-        <ShareCard
-          ref={cardRef}
-          drive={drive}
-          photoUri={photoUri}
-          metrics={metrics}
-          layout={layout}
-          width={width}
-          height={height}
-          onPhotoLoad={() => setPhotoReady(true)}
-        />
+        <GestureDetector gesture={photoGesture}>
+          <View style={{ width, height }}>
+            <ShareCard
+              ref={cardRef}
+              drive={drive}
+              photo={photo}
+              photoTransform={shownTransform}
+              options={options}
+              metrics={metrics}
+              layout={layout}
+              width={width}
+              height={height}
+              onPhotoLoad={() => setPhotoReady(true)}
+            />
+          </View>
+        </GestureDetector>
       </View>
 
-      {!photoUri && <Text style={[styles.hint, { textAlign: 'center' }]}>{t('share.coverHint')}</Text>}
+      {photo ? (
+        <>
+          <Text style={[styles.hint, { textAlign: 'center' }]}>{t('share.photoHint')}</Text>
+          {!isDefaultPhotoTransform(shownTransform) && (
+            <View style={[styles.row, { justifyContent: 'center', marginTop: 8 }]}>
+              <Chip
+                label={t('share.resetPhoto')}
+                selected={false}
+                onPress={() => setPhotoTransform(DEFAULT_PHOTO_TRANSFORM)}
+              />
+            </View>
+          )}
+        </>
+      ) : (
+        <Text style={[styles.hint, { textAlign: 'center' }]}>{t('share.coverHint')}</Text>
+      )}
 
       <View style={[styles.row, { marginTop: 16 }]}>
         <Button label={t('share.takePhoto')} variant="secondary" onPress={takePhoto} disabled={busy} style={styles.half} />
@@ -178,6 +307,77 @@ export default function Share() {
 
       <Text style={styles.hint}>{t('share.metricsHint', { max })}</Text>
 
+      <Text style={styles.section}>{t('share.customize')}</Text>
+
+      <Text style={styles.subSection}>{t('share.position')}</Text>
+      <View style={styles.row}>
+        {(
+          [
+            ['default', t('share.optionDefault')],
+            ['top', t('share.positionTop')],
+            ['center', t('share.positionCenter')],
+            ['bottom', t('share.positionBottom')],
+          ] as [CardPosition, string][]
+        ).map(([key, label]) => (
+          <Chip
+            key={key}
+            label={label}
+            selected={options.position === key}
+            onPress={() => setOptions((o) => ({ ...o, position: key }))}
+          />
+        ))}
+      </View>
+
+      <Text style={styles.subSection}>{t('share.align')}</Text>
+      <View style={styles.row}>
+        {(
+          [
+            ['default', t('share.optionDefault')],
+            ['left', t('share.alignLeft')],
+            ['center', t('share.alignCenter')],
+            ['right', t('share.alignRight')],
+          ] as [CardAlign, string][]
+        ).map(([key, label]) => (
+          <Chip
+            key={key}
+            label={label}
+            selected={options.align === key}
+            onPress={() => setOptions((o) => ({ ...o, align: key }))}
+          />
+        ))}
+      </View>
+
+      <Text style={styles.subSection}>{t('share.shade')}</Text>
+      <View style={styles.row}>
+        {(
+          [
+            ['light', t('share.shadeLight')],
+            ['default', t('share.optionDefault')],
+            ['strong', t('share.shadeStrong')],
+          ] as [ShadeLevel, string][]
+        ).map(([key, label]) => (
+          <Chip
+            key={key}
+            label={label}
+            selected={options.shade === key}
+            onPress={() => setOptions((o) => ({ ...o, shade: key }))}
+          />
+        ))}
+      </View>
+
+      <View style={[styles.row, { marginTop: 14 }]}>
+        <Chip
+          label={t('share.showTitle')}
+          selected={options.showTitle}
+          onPress={() => setOptions((o) => ({ ...o, showTitle: !o.showTitle }))}
+        />
+        <Chip
+          label={t('share.showBrand')}
+          selected={options.showBrand}
+          onPress={() => setOptions((o) => ({ ...o, showBrand: !o.showBrand }))}
+        />
+      </View>
+
       <View style={[styles.row, { marginTop: 28 }]}>
         <Button label={t('share.save')} variant="secondary" onPress={save} disabled={busy || !photoReady} style={styles.half} />
         <Button label={t('share.share')} onPress={share} disabled={busy || !photoReady} style={styles.half} />
@@ -188,6 +388,7 @@ export default function Share() {
 
 const styles = StyleSheet.create({
   section: { color: colors.text, fontSize: 15, fontWeight: '700', marginTop: 20, marginBottom: 10 },
+  subSection: { color: colors.muted, fontSize: 13, fontWeight: '600', marginTop: 12, marginBottom: 8 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   hint: { color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 10 },
   half: { flex: 1 },
