@@ -81,6 +81,7 @@ npm run typecheck && npm run lint && npm test
 | `src/lib/i18n.ts` | 번역(`t`)과 지역별 표기(`fmt`) |
 | `src/locales/` | 언어별 문구. `native/`는 권한 요청 문구 |
 | `src/components/RouteMap.tsx` | 상세 화면 지도. 지도를 못 쓰면 경로 선으로 대체 |
+| `src/components/CityBackdrop.tsx` | 홈 배경의 3D 도시. 실제 지도가 아닌 그림이라 지도 키가 필요 없다 (도형 계산은 `src/lib/city.ts`) |
 | `src/components/ShareCard.tsx` | 공유 카드. 미리보기를 그대로 1080px 폭 이미지로 캡처 |
 | `src/app/` | 화면 (Expo Router): 목록, 기록, 상세, 공유 |
 
