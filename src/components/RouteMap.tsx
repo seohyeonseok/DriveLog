@@ -11,7 +11,7 @@ import { RouteView } from './RouteView';
 type Props = { route: RoutePoint[]; width: number; height: number };
 
 // Google 지도는 키 없이 띄우면 앱이 종료된다. iOS는 Apple 지도라 키가 필요 없다.
-const canShowMap = Platform.OS === 'ios' || Constants.expoConfig?.extra?.hasGoogleMapsKey === true;
+export const canShowMap = Platform.OS === 'ios' || Constants.expoConfig?.extra?.hasGoogleMapsKey === true;
 
 const toCoordinate = (p: RoutePoint) => ({ latitude: p.lat, longitude: p.lon });
 
