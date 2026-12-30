@@ -7,7 +7,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#0E1013",
+    "backgroundColor": "#17121D",
     "ios": {
       "bundleIdentifier": "com.seohyeonseok.drivelog",
       "buildNumber": "4",

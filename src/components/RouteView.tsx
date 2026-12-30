@@ -10,9 +10,11 @@ type Props = {
   strokeWidth?: number;
   /** 지정하면 단색, 없으면 속도별 색 */
   color?: string;
+  /** 크림색 종이처럼 밝은 바탕. 출발·도착 표시의 명암을 뒤집는다. */
+  onLight?: boolean;
 };
 
-export function RouteView({ route, width, height, strokeWidth = 4, color }: Props) {
+export function RouteView({ route, width, height, strokeWidth = 4, color, onLight }: Props) {
   const pts = projectRoute(route, width, height, strokeWidth * 2);
   if (pts.length < 2) return <Svg width={width} height={height} />;
 
@@ -26,9 +28,19 @@ export function RouteView({ route, width, height, strokeWidth = 4, color }: Prop
   const start = pts[0];
   const end = pts[pts.length - 1];
   const r = strokeWidth * 1.3;
+  const [mark, base] = onLight ? [colors.ink, colors.cream] : [colors.cream, colors.bgElevated];
 
   return (
     <Svg width={width} height={height}>
+      <Path
+        d={toPath(pts)}
+        stroke={color ?? colors.accent}
+        strokeWidth={strokeWidth * 2.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+        opacity={0.24}
+      />
       {color ? (
         <Path d={toPath(pts)} stroke={color} {...line} />
       ) : (
@@ -37,8 +49,8 @@ export function RouteView({ route, width, height, strokeWidth = 4, color }: Prop
         ))
       )}
       {/* 출발은 빈 원, 도착은 채운 원 */}
-      <Circle cx={start.x} cy={start.y} r={r} fill={colors.bg} stroke={colors.text} strokeWidth={strokeWidth / 2} />
-      <Circle cx={end.x} cy={end.y} r={r} fill={colors.text} stroke={colors.bg} strokeWidth={strokeWidth / 2} />
+      <Circle cx={start.x} cy={start.y} r={r} fill={base} stroke={mark} strokeWidth={strokeWidth / 2} />
+      <Circle cx={end.x} cy={end.y} r={r} fill={mark} stroke={base} strokeWidth={strokeWidth / 2} />
     </Svg>
   );
 }

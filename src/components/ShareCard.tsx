@@ -6,8 +6,9 @@ import type { Drive } from '@/lib/db';
 import type { MetricItem } from '@/lib/driveMetrics';
 import { driveTitle, useI18n, type TranslationKey } from '@/lib/i18n';
 import { speedProfile, toPath } from '@/lib/route';
-import { colors, SPEED_RAMP } from '@/theme';
+import { colors, fonts, SPEED_RAMP } from '@/theme';
 
+import { DriveCover } from './DriveCover';
 import { RouteView } from './RouteView';
 
 /** value = 가로/세로 */
@@ -16,7 +17,7 @@ export type RatioKey = keyof typeof RATIOS;
 
 /** max: 들어가는 지표 수, shade: 사진 위를 어둡게 덮는 정도(위, 1/3 지점, 아래) */
 export const LAYOUTS = {
-  bottom: { label: 'share.layoutBottom', max: 4, shade: [0.35, 0, 0.75] },
+  bottom: { label: 'share.layoutBottom', max: 4, shade: [0, 0, 0.15] },
   route: { label: 'share.layoutRoute', max: 4, shade: [0.5, 0.4, 0.75] },
   minimal: { label: 'share.layoutMinimal', max: 1, shade: [0.35, 0, 0.75] },
   big: { label: 'share.layoutBig', max: 3, shade: [0.45, 0.4, 0.6] },
@@ -41,20 +42,63 @@ type Props = {
 /** u = 카드 폭의 1/100. 모든 크기를 여기에 비례시켜 미리보기와 결과물이 같게 한다. */
 type BodyProps = { drive: Drive; metrics: MetricItem[]; u: number; width: number; height: number };
 
+/** 노을 하늘과 사진 위에서 모두 보이는 경로 색 */
+const ROUTE = colors.cream;
+
 const PAD = 6;
 const HEADER = 6;
 
+/** 필름 다이어리 레이아웃의 크림색 테두리와 아래 글 자리 */
+const FRAME = 3.2;
+const CAPTION = 33;
+
 /** 화면 미리보기이자 그대로 캡처되는 결과물 */
-export function ShareCard({ ref, drive, photoUri, metrics, layout, width, height, onPhotoLoad }: Props) {
-  const { t, fmt } = useI18n();
+export function ShareCard({ ref, layout, width, height, ...props }: Props) {
+  const film = layout === 'bottom';
+  const { drive, metrics } = props;
   const u = width / 100;
   const Body = BODIES[layout];
-  const { shade } = LAYOUTS[layout];
 
   return (
     // collapsable=false: Android가 이 View를 최적화로 없애면 캡처할 수 없다
-    <View ref={ref} collapsable={false} style={{ width, height, backgroundColor: colors.surface, overflow: 'hidden' }}>
-      {photoUri && (
+    <View
+      ref={ref}
+      collapsable={false}
+      style={{ width, height, backgroundColor: film ? colors.cream : colors.surfaceSolid, overflow: 'hidden' }}>
+      {film ? (
+        <>
+          <View style={{ margin: u * FRAME, borderRadius: u * 1.2, overflow: 'hidden' }}>
+            <Backdrop {...props} layout={layout} width={width - u * FRAME * 2} height={height - u * (FRAME + CAPTION)} />
+          </View>
+          <FilmCaption drive={drive} metrics={metrics} u={u} />
+        </>
+      ) : (
+        <>
+          <Backdrop {...props} layout={layout} width={width} height={height} />
+          <View style={[StyleSheet.absoluteFill, { padding: u * PAD }]}>
+            <Header drive={drive} u={u} />
+            <Body
+              drive={drive}
+              metrics={metrics}
+              u={u}
+              width={width - u * PAD * 2}
+              height={height - u * (PAD * 2 + HEADER)}
+            />
+          </View>
+          <Brand u={u} />
+        </>
+      )}
+    </View>
+  );
+}
+
+/** 사진, 없으면 달린 시간대의 하늘. 위에 글자가 읽히도록 어둡게 덮는다. */
+function Backdrop({ drive, photoUri, layout, width, height, onPhotoLoad }: Omit<Props, 'ref' | 'metrics'>) {
+  // 하늘 그림은 사진보다 단순해 조금만 어둡게 해도 글자가 읽힌다
+  const shade = LAYOUTS[layout].shade.map((v) => (photoUri ? v : v * 0.45));
+  return (
+    <View style={{ width, height }}>
+      {photoUri ? (
         <Image
           source={{ uri: photoUri }}
           style={StyleSheet.absoluteFill}
@@ -62,53 +106,71 @@ export function ShareCard({ ref, drive, photoUri, metrics, layout, width, height
           fadeDuration={0}
           onLoad={onPhotoLoad}
         />
+      ) : (
+        <DriveCover startedAt={drive.startedAt} width={width + 2} height={height + 2} style={styles.shade} />
       )}
-      {photoUri && (
-        // 카드 크기가 소수라 반올림되면 가장자리에 사진이 한 줄 새어 나온다. 조금 넘치게 덮는다.
-        <Svg width={width + 2} height={height + 2} style={styles.shade}>
-          <Defs>
-            <LinearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor="#000" stopOpacity={shade[0]} />
-              <Stop offset="0.35" stopColor="#000" stopOpacity={shade[1]} />
-              <Stop offset="1" stopColor="#000" stopOpacity={shade[2]} />
-            </LinearGradient>
-          </Defs>
-          <Rect width={width + 2} height={height + 2} fill="url(#shade)" />
-        </Svg>
-      )}
-
-      <View style={[StyleSheet.absoluteFill, { padding: u * PAD }]}>
-        <View style={[styles.between, { height: u * HEADER }]}>
-          <Label u={u} size={4} style={styles.bold}>
-            {driveTitle(t, drive)}
-          </Label>
-          <Label u={u} size={3.4}>
-            {fmt.date(drive.startedAt)}
-          </Label>
-        </View>
-        <Body
-          drive={drive}
-          metrics={metrics}
-          u={u}
-          width={width - u * PAD * 2}
-          height={height - u * (PAD * 2 + HEADER)}
-        />
-      </View>
-      <View style={[styles.brand, { right: u * PAD, bottom: u * 1.8, gap: u * 1.2 }]}>
-        <View style={{ width: u * 4, height: u * 0.7, borderRadius: u, backgroundColor: colors.accent }} />
-        <Label u={u} size={2.4}>
-          DriveLog
-        </Label>
-      </View>
+      {/* 카드 크기가 소수라 반올림되면 가장자리에 사진이 한 줄 새어 나온다. 조금 넘치게 덮는다. */}
+      <Svg width={width + 2} height={height + 2} style={styles.shade}>
+        <Defs>
+          <LinearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#000" stopOpacity={shade[0]} />
+            <Stop offset="0.35" stopColor="#000" stopOpacity={shade[1]} />
+            <Stop offset="1" stopColor="#000" stopOpacity={shade[2]} />
+          </LinearGradient>
+        </Defs>
+        <Rect width={width + 2} height={height + 2} fill="url(#shade)" />
+      </Svg>
     </View>
   );
 }
 
-function BottomBody({ drive, metrics, u }: BodyProps) {
+function Header({ drive, u }: { drive: Drive; u: number }) {
+  const { t, fmt } = useI18n();
   return (
-    <View style={styles.bottomRow}>
-      <HeroAndRow metrics={metrics} u={u} />
-      <RouteView route={drive.route} width={u * 24} height={u * 24} strokeWidth={u * 0.9} color={colors.accent} />
+    <View style={[styles.between, { height: u * HEADER }]}>
+      <Label u={u} size={5} style={styles.display}>
+        {driveTitle(t, drive)}
+      </Label>
+      <Label u={u} size={3.4}>
+        {fmt.date(drive.startedAt)}
+      </Label>
+    </View>
+  );
+}
+
+function Brand({ u, ink }: { u: number; ink?: boolean }) {
+  return (
+    <View style={[styles.brand, { right: u * PAD, bottom: u * 1.8, gap: u * 1.2 }]}>
+      <View style={{ width: u * 4, height: u * 0.7, borderRadius: u, backgroundColor: colors.accent }} />
+      <Label u={u} size={2.4} ink={ink}>
+        DriveLog
+      </Label>
+    </View>
+  );
+}
+
+/** 크림색 여백에 일기처럼 적는 제목·날짜·지표 */
+function FilmCaption({ drive, metrics, u }: { drive: Drive; metrics: MetricItem[]; u: number }) {
+  const { t, fmt } = useI18n();
+  return (
+    <View style={[styles.caption, { height: u * CAPTION, paddingHorizontal: u * PAD, gap: u * 4 }]}>
+      <View style={{ flex: 1, gap: u * 1.6 }}>
+        <View>
+          <Label u={u} size={6} ink style={styles.display}>
+            {driveTitle(t, drive)}
+          </Label>
+          <Label u={u} size={3} ink>
+            {fmt.date(drive.startedAt)}
+          </Label>
+        </View>
+        <View style={{ flexDirection: 'row' }}>
+          {metrics.map((m) => (
+            <Cell key={m.key} item={m} u={u} size={metrics.length > 3 ? 5 : 6} ink />
+          ))}
+        </View>
+      </View>
+      <RouteView route={drive.route} width={u * 20} height={u * 20} strokeWidth={u * 0.9} color={colors.accent} onLight />
+      <Brand u={u} ink />
     </View>
   );
 }
@@ -116,15 +178,18 @@ function BottomBody({ drive, metrics, u }: BodyProps) {
 function RouteBody({ drive, metrics, u, width, height }: BodyProps) {
   return (
     <View style={styles.fillBetween}>
-      <RouteView route={drive.route} width={width} height={height - u * 36} strokeWidth={u * 1.4} color={colors.accent} />
+      <RouteView route={drive.route} width={width} height={height - u * 36} strokeWidth={u * 1.4} color={ROUTE} />
       <HeroAndRow metrics={metrics} u={u} />
     </View>
   );
 }
 
-function MinimalBody({ metrics, u }: BodyProps) {
+function MinimalBody({ drive, metrics, u }: BodyProps) {
   return (
-    <View style={styles.bottomRow}>{metrics[0] && <Value item={metrics[0]} u={u} size={11} />}</View>
+    <View style={styles.bottomRow}>
+      <View style={{ flex: 1 }}>{metrics[0] && <Value item={metrics[0]} u={u} size={15} />}</View>
+      <RouteView route={drive.route} width={u * 24} height={u * 24} strokeWidth={u * 0.9} color={ROUTE} />
+    </View>
   );
 }
 
@@ -143,7 +208,7 @@ function BigBody({ drive, metrics, u, width, height }: BodyProps) {
           <Value item={m} u={u} size={size} />
         </View>
       ))}
-      <RouteView route={drive.route} width={width * 0.7} height={routeHeight} strokeWidth={u * 1.3} color={colors.accent} />
+      <RouteView route={drive.route} width={width * 0.7} height={routeHeight} strokeWidth={u * 1.3} color={ROUTE} />
     </View>
   );
 }
@@ -269,7 +334,7 @@ function SheetBody({ drive, metrics, u, width, height }: BodyProps) {
 }
 
 const BODIES: Record<LayoutKey, (props: BodyProps) => ReactNode> = {
-  bottom: BottomBody,
+  bottom: () => null, // FilmCaption이 대신 그린다
   route: RouteBody,
   minimal: MinimalBody,
   big: BigBody,
@@ -307,13 +372,15 @@ function HeroAndRow({ metrics, u }: { metrics: MetricItem[]; u: number }) {
   );
 }
 
-function Cell({ item, u, size, center }: { item: MetricItem; u: number; size: number; center?: boolean }) {
+type CellProps = { item: MetricItem; u: number; size: number; center?: boolean; ink?: boolean };
+
+function Cell({ item, u, size, center, ink }: CellProps) {
   return (
-    <View style={{ flex: 1, paddingRight: center ? 0 : u, alignItems: center ? 'center' : 'flex-start' }}>
-      <Label u={u} size={2.8}>
+    <View style={{ flex: 1, paddingRight: center ? 0 : u * 1.5, alignItems: center ? 'center' : 'flex-start' }}>
+      <Label u={u} size={2.8} ink={ink}>
         {item.label}
       </Label>
-      <Value item={item} u={u} size={size} />
+      <Value item={item} u={u} size={size} ink={ink} />
     </View>
   );
 }
@@ -322,24 +389,25 @@ const Panel = ({ u, children }: { u: number; children: ReactNode }) => (
   <View style={[styles.panel, { borderRadius: u * 3, padding: u * 4, marginBottom: u * 1.5 }]}>{children}</View>
 );
 
-type LabelProps = { u: number; size: number; style?: TextStyle; children: ReactNode };
+/** ink: 크림색 종이 위에 쓰는 어두운 글자 */
+type LabelProps = { u: number; size: number; ink?: boolean; style?: TextStyle; children: ReactNode };
 
-const Label = ({ u, size, style, children }: LabelProps) => (
+const Label = ({ u, size, ink, style, children }: LabelProps) => (
   <Text
     allowFontScaling={false}
     numberOfLines={1}
     adjustsFontSizeToFit
-    style={[styles.label, shadow(u), { fontSize: u * size }, style]}>
+    style={[styles.label, ink ? styles.ink : shadow(u), { fontSize: u * size }, style]}>
     {children}
   </Text>
 );
 
-const Value = ({ item, u, size }: { item: MetricItem; u: number; size: number }) => (
+const Value = ({ item, u, size, ink }: Omit<CellProps, 'center'>) => (
   <Text
     allowFontScaling={false}
     numberOfLines={1}
     adjustsFontSizeToFit
-    style={[styles.bold, shadow(u), { fontSize: u * size }]}>
+    style={[styles.bold, ink ? styles.ink : shadow(u), { fontSize: u * size }]}>
     {item.value}
     {item.unit ? <Text style={{ fontSize: u * Math.max(size * 0.45, 2.8) }}> {item.unit}</Text> : null}
   </Text>
@@ -353,15 +421,18 @@ const shadow = (u: number): TextStyle => ({
 
 const styles = StyleSheet.create({
   shade: { position: 'absolute', top: 0, left: 0 },
+  caption: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center' },
   fill: { flex: 1 },
   bottomRow: { flex: 1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
   fillEnd: { flex: 1, justifyContent: 'flex-end' },
   fillBetween: { flex: 1, justifyContent: 'space-between' },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   line: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.35)' },
-  panel: { backgroundColor: 'rgba(8,10,13,0.72)' },
+  panel: { backgroundColor: 'rgba(24,17,27,0.72)' },
   brand: { position: 'absolute', flexDirection: 'row', alignItems: 'center' },
   // Android는 글자 위아래에 여백을 더 넣어 iOS보다 자리를 차지한다
-  bold: { color: '#fff', fontWeight: '800', fontVariant: ['tabular-nums'], includeFontPadding: false },
-  label: { color: 'rgba(255,255,255,0.85)', fontWeight: '600', includeFontPadding: false },
+  bold: { color: colors.text, fontWeight: '800', fontVariant: ['tabular-nums'], includeFontPadding: false },
+  label: { color: 'rgba(255,247,234,0.88)', fontWeight: '600', includeFontPadding: false },
+  ink: { color: colors.ink },
+  display: { fontFamily: fonts.display, fontWeight: '700' },
 });

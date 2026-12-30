@@ -2,11 +2,18 @@ import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
 import { useI18n } from '@/lib/i18n';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 const theme = {
   ...DarkTheme,
-  colors: { ...DarkTheme.colors, background: colors.bg, card: colors.bg, primary: colors.accent },
+  colors: {
+    ...DarkTheme.colors,
+    background: colors.bg,
+    card: colors.bg,
+    primary: colors.accent,
+    text: colors.text,
+    border: colors.line,
+  },
 };
 
 export default function Layout() {
@@ -14,7 +21,14 @@ export default function Layout() {
   return (
     <ThemeProvider value={theme}>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShadowVisible: false, headerBackButtonDisplayMode: 'minimal' }}>
+      <Stack
+        screenOptions={{
+          headerShadowVisible: false,
+          headerBackButtonDisplayMode: 'minimal',
+          headerTintColor: colors.text,
+          headerTitleStyle: { color: colors.text, fontFamily: fonts.display, fontWeight: '700' },
+          contentStyle: { backgroundColor: colors.bg },
+        }}>
         <Stack.Screen name="index" options={{ title: 'DriveLog' }} />
         <Stack.Screen name="record" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="drive/[id]" options={{ title: '' }} />
