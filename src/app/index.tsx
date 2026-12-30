@@ -1,8 +1,9 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CityBackdrop } from '@/components/CityBackdrop';
 import { RouteView } from '@/components/RouteView';
 import { Button, Card, Stat } from '@/components/ui';
 import { getActiveDrive, listDrives, type Drive } from '@/lib/db';
@@ -59,6 +60,7 @@ function DriveRow({ drive }: { drive: Drive }) {
 export default function Home() {
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
+  const window = useWindowDimensions();
   const [drives, setDrives] = useState<Drive[]>([]);
   const [active, setActive] = useState(false);
 
@@ -71,6 +73,9 @@ export default function Home() {
 
   return (
     <View style={{ flex: 1 }}>
+      <View style={styles.backdrop}>
+        <CityBackdrop width={window.width} height={Math.round(window.height * 0.68)} />
+      </View>
       <FlatList
         contentInsetAdjustmentBehavior="automatic"
         data={drives}
@@ -101,5 +106,6 @@ const styles = StyleSheet.create({
   muted: { color: colors.muted, fontSize: 14, marginTop: 3, lineHeight: 20 },
   empty: { alignItems: 'center', paddingTop: 140 },
   emptyTitle: { color: colors.text, fontSize: 20, fontWeight: '700', marginBottom: 6 },
+  backdrop: { position: 'absolute', left: 0, bottom: 0 },
   start: { position: 'absolute', left: 20, right: 20 },
 });
