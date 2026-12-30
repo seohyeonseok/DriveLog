@@ -10,7 +10,7 @@
     "backgroundColor": "#17121D",
     "ios": {
       "bundleIdentifier": "com.seohyeonseok.drivelog",
-      "buildNumber": "4",
+      "buildNumber": "5",
       "supportsTablet": false,
       "config": {
         "usesNonExemptEncryption": false
@@ -21,9 +21,9 @@
     },
     "android": {
       "package": "com.seohyeonseok.drivelog",
-      "versionCode": 4,
+      "versionCode": 5,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#3A1A33",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -35,6 +35,10 @@
       ["expo-font", { "fonts": ["./assets/fonts/NotoSerifKR-Bold.ttf"] }],
       "expo-sharing",
       "expo-status-bar",
+      [
+        "expo-splash-screen",
+        { "image": "./assets/splash-icon.png", "imageWidth": 180, "backgroundColor": "#17121D" }
+      ],
       [
         "expo-location",
         {

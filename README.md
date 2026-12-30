@@ -108,6 +108,5 @@ npm run typecheck && npm run lint && npm test
 
 ## 출시 전에 할 것
 
-- `assets/`의 아이콘은 Expo 기본 이미지다.
 - Android 출시용 서명 키를 만들어야 한다. 생성된 프로젝트의 release 빌드는 debug 키로 서명된다.
 - 앱 ID `com.seohyeonseok.drivelog`는 스토어에 한 번 올리면 바꿀 수 없다.
