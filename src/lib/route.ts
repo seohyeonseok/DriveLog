@@ -15,6 +15,12 @@ export function toRoute(points: TrackPoint[], max = 300): RoutePoint[] {
   return downsample(points, max).map((p) => ({ lat: p.lat, lon: p.lon, speed: p.speed ?? 0 }));
 }
 
+/** 기록 중 지도용 경로. 화면에 크게 보이는 최근 구간은 솎아내지 않는다. */
+export function toTrail(points: TrackPoint[], recent = 300, older = 300): RoutePoint[] {
+  const split = Math.max(0, points.length - recent);
+  return [...toRoute(points.slice(0, split), older), ...toRoute(points.slice(split), recent)];
+}
+
 /** 경로 비율을 유지하며 width×height 안에 가운데 맞춤한다. 위쪽이 북쪽. */
 export function projectRoute(
   route: RoutePoint[],

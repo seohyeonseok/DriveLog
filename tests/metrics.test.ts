@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { haversineM, summarize, type TrackPoint } from '../src/lib/metrics.ts';
-import { downsample, projectRoute, routeRegion, speedSegments } from '../src/lib/route.ts';
+import { haversineM, summarize, travelHeading, type TrackPoint } from '../src/lib/metrics.ts';
+import { downsample, projectRoute, routeRegion, speedSegments, toTrail } from '../src/lib/route.ts';
 
 const M_PER_DEG_LAT = 111_195;
 const pt = (sec: number, northM: number, speed: number | null, extra: Partial<TrackPoint> = {}) =>
@@ -111,4 +111,21 @@ test('지도 영역은 경로 전체를 포함한다', () => {
   assert.ok(r.latitudeDelta > 1 && r.longitudeDelta > 2);
   // 한 지점이어도 영역이 0이 되지 않는다
   assert.ok(routeRegion([{ lat: 37, lon: 127, speed: 0 }]).latitudeDelta > 0);
+});
+
+test('진행 방향: 동쪽은 90도, 거의 움직이지 않았으면 null', () => {
+  const east = [0, 1, 2].map((i) => ({ lat: 0, lon: i * 0.001 }));
+  near(travelHeading(east)!, 90, 0.1);
+  near(travelHeading([pt(0, 100, 10), pt(1, 0, 10)])!, 180, 0.1);
+  assert.equal(travelHeading([pt(0, 0, 0), pt(1, 5, 0)]), null);
+  assert.equal(travelHeading([]), null);
+});
+
+test('기록 중 경로: 최근 구간은 그대로, 오래된 구간만 솎아낸다', () => {
+  const points = Array.from({ length: 5000 }, (_, i) => pt(i, i * 20, 20));
+  const trail = toTrail(points);
+  assert.equal(trail.length, 600);
+  assert.equal(trail[0].lat, points[0].lat);
+  assert.deepEqual(trail.slice(-300).map((p) => p.lat), points.slice(-300).map((p) => p.lat));
+  assert.equal(toTrail(points.slice(0, 10)).length, 10);
 });

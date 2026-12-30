@@ -80,6 +80,7 @@ npm run typecheck && npm run lint && npm test
 | `src/lib/db.ts` | SQLite 스키마, 마이그레이션, 조회 |
 | `src/lib/i18n.ts` | 번역(`t`)과 지역별 표기(`fmt`) |
 | `src/locales/` | 언어별 문구. `native/`는 권한 요청 문구 |
+| `src/components/LiveMap.tsx` | 기록 화면 지도. 진행 방향을 위로 두고 현재 위치를 따라간다 |
 | `src/components/RouteMap.tsx` | 상세 화면 지도. 지도를 못 쓰면 경로 선으로 대체 |
 | `src/components/HomeMap.tsx` | 홈 배경의 3D 지도. 현재 위치를, 모르면 마지막 도착점을 보여준다 |
 | `src/components/CityBackdrop.tsx` | 홈 지도를 못 쓸 때(지도 키나 보여줄 위치가 없을 때) 대신 나오는 그림 도시. 도형 계산은 `src/lib/city.ts` |

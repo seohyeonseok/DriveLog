@@ -44,6 +44,23 @@ export function haversineM(a: LatLon, b: LatLon): number {
   return 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
+/** 이만큼 떨어진 지점과 비교해야 GPS 오차에 방향이 흔들리지 않는다 */
+const HEADING_BASE_M = 15;
+
+/** 최근 진행 방향(북쪽 0, 시계 방향 도). 충분히 움직이지 않았으면 null */
+export function travelHeading(points: LatLon[]): number | null {
+  const last = points.at(-1);
+  if (!last) return null;
+  const from = points.findLast((p) => haversineM(p, last) >= HEADING_BASE_M);
+  if (!from) return null;
+  const dLon = rad(last.lon - from.lon);
+  const y = Math.sin(dLon) * Math.cos(rad(last.lat));
+  const x =
+    Math.cos(rad(from.lat)) * Math.sin(rad(last.lat)) -
+    Math.sin(rad(from.lat)) * Math.cos(rad(last.lat)) * Math.cos(dLon);
+  return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+}
+
 /** 좌표를 하나씩 받아 누적한다. 실시간 화면과 최종 집계가 같은 계산을 쓴다. */
 export class DriveAccumulator {
   /** 필터를 통과한 좌표 */
