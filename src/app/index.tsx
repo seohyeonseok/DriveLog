@@ -3,9 +3,9 @@ import { useCallback, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { CityBackdrop } from '@/components/CityBackdrop';
+import { HomeMap } from '@/components/HomeMap';
 import { RouteView } from '@/components/RouteView';
-import { Button, Card, Stat } from '@/components/ui';
+import { Button, BUTTON_HEIGHT, Card, Stat } from '@/components/ui';
 import { getActiveDrive, listDrives, type Drive } from '@/lib/db';
 import { formatDuration } from '@/lib/format';
 import { driveTitle, useI18n } from '@/lib/i18n';
@@ -57,12 +57,15 @@ function DriveRow({ drive }: { drive: Drive }) {
   );
 }
 
+const START_BOTTOM = 20;
+
 export default function Home() {
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const [drives, setDrives] = useState<Drive[]>([]);
   const [active, setActive] = useState(false);
+  const lastPoint = drives[0]?.route.at(-1);
 
   useFocusEffect(
     useCallback(() => {
@@ -74,7 +77,12 @@ export default function Home() {
   return (
     <View style={{ flex: 1 }}>
       <View style={styles.backdrop}>
-        <CityBackdrop width={window.width} height={Math.round(window.height * 0.68)} />
+        <HomeMap
+          width={window.width}
+          height={Math.round(window.height * 0.68)}
+          fallback={lastPoint ? { latitude: lastPoint.lat, longitude: lastPoint.lon } : null}
+          bottomInset={insets.bottom + START_BOTTOM + BUTTON_HEIGHT + 8}
+        />
       </View>
       <FlatList
         contentInsetAdjustmentBehavior="automatic"
@@ -93,7 +101,7 @@ export default function Home() {
       <Button
         label={t(active ? 'home.resume' : 'home.start')}
         onPress={() => router.push('/record')}
-        style={[styles.start, { bottom: insets.bottom + 20 }]}
+        style={[styles.start, { bottom: insets.bottom + START_BOTTOM }]}
       />
     </View>
   );

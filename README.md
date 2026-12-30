@@ -32,7 +32,7 @@ npx expo prebuild --clean
 
 ## Android Google 지도 키
 
-키가 없어도 앱은 동작한다. 이때 Android 상세 화면에는 지도 대신 경로 선만 나온다. iOS는 Apple 지도라 키가 필요 없다.
+키가 없어도 앱은 동작한다. 이때 Android 상세 화면에는 지도 대신 경로 선만, 홈 화면에는 실제 지도 대신 그림으로 그린 3D 도시가 나온다. iOS는 Apple 지도라 키가 필요 없다.
 
 1. [Google Cloud Console](https://console.cloud.google.com/apis)에서 프로젝트를 만들고 결제 계정을 연결한다. 요금은 [Google Maps Platform 가격표](https://mapsplatform.google.com/pricing/)에서 확인한다.
 2. API 라이브러리에서 **Maps SDK for Android**를 사용 설정한다.
@@ -81,7 +81,8 @@ npm run typecheck && npm run lint && npm test
 | `src/lib/i18n.ts` | 번역(`t`)과 지역별 표기(`fmt`) |
 | `src/locales/` | 언어별 문구. `native/`는 권한 요청 문구 |
 | `src/components/RouteMap.tsx` | 상세 화면 지도. 지도를 못 쓰면 경로 선으로 대체 |
-| `src/components/CityBackdrop.tsx` | 홈 배경의 3D 도시. 실제 지도가 아닌 그림이라 지도 키가 필요 없다 (도형 계산은 `src/lib/city.ts`) |
+| `src/components/HomeMap.tsx` | 홈 배경의 3D 지도. 현재 위치를, 모르면 마지막 도착점을 보여준다 |
+| `src/components/CityBackdrop.tsx` | 홈 지도를 못 쓸 때(지도 키나 보여줄 위치가 없을 때) 대신 나오는 그림 도시. 도형 계산은 `src/lib/city.ts` |
 | `src/components/ShareCard.tsx` | 공유 카드. 미리보기를 그대로 1080px 폭 이미지로 캡처 |
 | `src/app/` | 화면 (Expo Router): 목록, 기록, 상세, 공유 |
 

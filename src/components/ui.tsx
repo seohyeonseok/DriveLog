@@ -3,6 +3,8 @@ import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } fro
 
 import { colors } from '@/theme';
 
+export const BUTTON_HEIGHT = 54;
+
 type ButtonProps = {
   label: string;
   onPress: () => void;
@@ -68,7 +70,7 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
 }
 
 const styles = StyleSheet.create({
-  button: { minHeight: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
+  button: { minHeight: BUTTON_HEIGHT, borderRadius: BUTTON_HEIGHT / 2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
   buttonText: { fontSize: 17, fontWeight: '700' },
   chip: {
     minHeight: 40,
