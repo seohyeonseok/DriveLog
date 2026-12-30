@@ -25,7 +25,11 @@
     "emptyTitle": "No drives yet",
     "emptyBody": "Tap Start drive before you set off.\nRecording continues with the screen off.",
     "start": "Start drive",
-    "resume": "View current drive"
+    "resume": "View current drive",
+    "greeting": "Keep today’s road\nas one frame",
+    "subtitle": "Your drives stay only on this device.",
+    "feedTitle": "Drive diary",
+    "monthCaption": "This month’s road"
   },
   "record": {
     "recording": "Recording",
@@ -42,7 +46,8 @@
     "retry": "Try again",
     "goBack": "Go back",
     "notificationTitle": "Recording your drive",
-    "notificationBody": "Logging your route and speed."
+    "notificationBody": "Logging your route and speed.",
+    "screenOff": "Recording continues with the screen off"
   },
   "problem": {
     "denied": "Location access is needed to record a drive. Allow it in Settings.",
@@ -59,7 +64,8 @@
     "delete": "Delete drive",
     "deleteTitle": "Delete this drive?",
     "deleteBody": "This can't be undone.",
-    "deleteConfirm": "Delete"
+    "deleteConfirm": "Delete",
+    "storyCaption": "The road that day"
   },
   "chart": {
     "title": "Speed",
@@ -72,9 +78,9 @@
     "pickPhoto": "Choose photo",
     "ratio": "Aspect ratio",
     "layout": "Layout",
-    "layoutBottom": "Stats",
+    "layoutBottom": "Film diary",
     "layoutRoute": "Route",
-    "layoutMinimal": "Minimal",
+    "layoutMinimal": "Story minimal",
     "metrics": "Stats to show",
     "save": "Save",
     "share": "Share",
@@ -83,6 +89,7 @@
     "cameraTitle": "Camera access needed",
     "cameraBody": "Allow camera access in Settings.",
     "photosTitle": "Photo access needed",
-    "photosBody": "Allow adding photos in Settings."
+    "photosBody": "Allow adding photos in Settings.",
+    "coverHint": "No photo? A time-of-day cover completes the card."
   }
 }

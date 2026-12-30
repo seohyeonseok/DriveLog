@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { colors } from '@/theme';
 
@@ -13,17 +14,31 @@ type ButtonProps = {
 
 export function Button({ label, onPress, variant = 'primary', disabled, style }: ButtonProps) {
   const primary = variant === 'primary';
+  const gradientId = `button${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: primary ? colors.accent : colors.surface },
-        (pressed || disabled) && { opacity: 0.6 },
+        primary ? styles.buttonPrimary : styles.buttonSecondary,
+        (pressed || disabled) && { opacity: 0.62 },
         style,
       ]}>
+      {primary && (
+        <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+          <Defs>
+            <LinearGradient id={gradientId} x1="0" y1="0" x2="1" y2="0">
+              <Stop offset="0" stopColor={colors.accentSoft} />
+              <Stop offset="0.55" stopColor={colors.accent} />
+              <Stop offset="1" stopColor={colors.rose} />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill={`url(#${gradientId})`} />
+        </Svg>
+      )}
       <Text style={[styles.buttonText, { color: primary ? colors.onAccent : colors.text }]}>
         {label}
       </Text>
@@ -45,8 +60,8 @@ export function Chip({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[styles.chip, selected && { backgroundColor: colors.text, borderColor: colors.text }]}>
-      <Text style={{ color: selected ? colors.bg : colors.text, fontWeight: '600' }}>{label}</Text>
+      style={[styles.chip, selected && styles.chipSelected]}>
+      <Text style={{ color: selected ? colors.ink : colors.text, fontWeight: '700' }}>{label}</Text>
     </Pressable>
   );
 }
@@ -68,18 +83,46 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
 }
 
 const styles = StyleSheet.create({
-  button: { minHeight: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
-  buttonText: { fontSize: 17, fontWeight: '700' },
-  chip: {
-    minHeight: 40,
+  button: {
+    minHeight: 56,
+    borderRadius: 28,
+    alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 14,
-    borderRadius: 20,
+    paddingHorizontal: 20,
+    overflow: 'hidden',
+  },
+  buttonPrimary: {
+    backgroundColor: colors.accent,
+    shadowColor: colors.rose,
+    shadowOpacity: 0.32,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 5,
+  },
+  buttonSecondary: {
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
   },
-  statLabel: { color: colors.muted, fontSize: 13, marginBottom: 2 },
-  statValue: { color: colors.text, fontSize: 24, fontWeight: '700' },
-  statUnit: { color: colors.muted, fontSize: 14, fontWeight: '500' },
-  card: { backgroundColor: colors.surface, borderRadius: 16, padding: 16 },
+  buttonText: { fontSize: 17, fontWeight: '800' },
+  chip: {
+    minHeight: 42,
+    justifyContent: 'center',
+    paddingHorizontal: 15,
+    borderRadius: 21,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.surface,
+  },
+  chipSelected: { backgroundColor: colors.cream, borderColor: colors.cream },
+  statLabel: { color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.4, marginBottom: 3 },
+  statValue: { color: colors.text, fontSize: 25, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  statUnit: { color: colors.muted, fontSize: 14, fontWeight: '600' },
+  card: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: 26,
+    padding: 17,
+  },
 });

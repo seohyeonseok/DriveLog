@@ -11,13 +11,13 @@ import { formatDuration } from '@/lib/format';
 import { driveTitle, useI18n } from '@/lib/i18n';
 import { summarize } from '@/lib/metrics';
 import { toRoute } from '@/lib/route';
-import { colors, SPEED_RAMP } from '@/theme';
+import { colors, fonts, SPEED_RAMP } from '@/theme';
 
 export default function DriveDetail() {
   const { t, fmt } = useI18n();
   const id = Number(useLocalSearchParams<{ id: string }>().id);
   const insets = useSafeAreaInsets();
-  const inner = useWindowDimensions().width - 64;
+  const inner = useWindowDimensions().width - 66;
   const drive = useMemo(() => getDrive(id), [id]);
   const points = useMemo(() => summarize(getPoints(id)).points, [id]);
   // 지도는 확대할 수 있어 저장된 썸네일용 경로보다 촘촘하게 그린다
@@ -38,23 +38,33 @@ export default function DriveDetail() {
       },
     ]);
 
+  const title = driveTitle(t, drive);
+
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: insets.bottom + 24 }}>
-      <Stack.Screen options={{ title: driveTitle(t, drive) }} />
-      <Text style={styles.muted}>
-        {fmt.date(drive.startedAt)} {fmt.time(drive.startedAt)}–{fmt.time(drive.endedAt)}
-      </Text>
-      <Card>
-        <RouteMap route={route} width={inner} height={300} />
+    <ScrollView
+      style={{ backgroundColor: colors.bg }}
+      contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: insets.bottom + 24 }}>
+      <Stack.Screen options={{ title }} />
+      <View style={styles.storyHeader}>
+        <Text style={styles.eyebrow}>{t('detail.storyCaption')}</Text>
+        <Text style={styles.title}>{title}</Text>
+        <Text style={styles.date}>
+          {fmt.date(drive.startedAt)} · {fmt.time(drive.startedAt)}–{fmt.time(drive.endedAt)}
+        </Text>
+      </View>
+
+      <Card style={styles.mapCard}>
+        <RouteMap route={route} width={inner} height={320} />
         <View style={styles.legend}>
           <Text style={styles.muted}>{t('detail.slow')}</Text>
           {SPEED_RAMP.map((c) => (
-            <View key={c} style={{ width: 18, height: 6, borderRadius: 3, backgroundColor: c }} />
+            <View key={c} style={{ width: 20, height: 6, borderRadius: 3, backgroundColor: c }} />
           ))}
           <Text style={styles.muted}>{t('detail.fast')}</Text>
         </View>
       </Card>
-      <Card style={{ gap: 16 }}>
+
+      <Card style={{ gap: 18 }}>
         <View style={styles.row}>
           <Stat label={t('metric.distance')} {...fmt.distance(drive.distanceM)} />
           <Stat label={t('metric.drivingTime')} value={formatDuration(drive.movingMs)} />
@@ -71,9 +81,11 @@ export default function DriveDetail() {
           <Stat label={t('metric.totalTime')} value={formatDuration(drive.endedAt - drive.startedAt)} />
         </View>
       </Card>
+
       <Card>
         <SpeedChart points={points} width={inner} />
       </Card>
+
       <Button
         label={t('detail.share')}
         onPress={() => router.push({ pathname: '/share/[id]', params: { id } })}
@@ -85,7 +97,37 @@ export default function DriveDetail() {
 
 const styles = StyleSheet.create({
   missing: { color: colors.muted, textAlign: 'center', marginTop: 80, fontSize: 16 },
-  muted: { color: colors.muted, fontSize: 14 },
-  legend: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, marginTop: 12 },
+  storyHeader: { paddingHorizontal: 2, paddingTop: 4 },
+  eyebrow: {
+    color: colors.accentSoft,
+    fontSize: 12,
+    fontWeight: '800',
+    letterSpacing: 2,
+    textTransform: 'uppercase',
+  },
+  title: {
+    color: colors.text,
+    fontFamily: fonts.display,
+    fontSize: 36,
+    lineHeight: 42,
+    fontWeight: '700',
+    marginTop: 7,
+  },
+  date: {
+    color: colors.muted,
+    fontFamily: fonts.display,
+    fontStyle: 'italic',
+    fontSize: 15,
+    marginTop: 5,
+  },
+  mapCard: { padding: 8, borderRadius: 30, overflow: 'hidden' },
+  muted: { color: colors.muted, fontSize: 13, fontWeight: '600' },
+  legend: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+    paddingVertical: 11,
+  },
   row: { flexDirection: 'row', gap: 12 },
 });

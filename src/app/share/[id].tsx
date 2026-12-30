@@ -28,7 +28,7 @@ import {
 import { Button, Chip } from '@/components/ui';
 import { getDrive } from '@/lib/db';
 import { useI18n } from '@/lib/i18n';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 const OUTPUT_WIDTH = 1080;
 const PHOTO_OPTIONS: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.9 };
@@ -125,8 +125,10 @@ export default function Share() {
     setSelected((s) => (s.includes(key) ? s.filter((k) => k !== key) : [...s, key]));
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24 }}>
-      <View style={{ alignItems: 'center' }}>
+    <ScrollView
+      style={{ backgroundColor: colors.bg }}
+      contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24 }}>
+      <View style={styles.cardWrap}>
         <ShareCard
           ref={cardRef}
           drive={drive}
@@ -138,6 +140,8 @@ export default function Share() {
           onPhotoLoad={() => setPhotoReady(true)}
         />
       </View>
+
+      {!photoUri && <Text style={styles.coverHint}>{t('share.coverHint')}</Text>}
 
       <View style={[styles.row, { marginTop: 16 }]}>
         <Button label={t('share.takePhoto')} variant="secondary" onPress={takePhoto} disabled={busy} style={styles.half} />
@@ -174,7 +178,28 @@ export default function Share() {
 }
 
 const styles = StyleSheet.create({
-  section: { color: colors.text, fontSize: 15, fontWeight: '700', marginTop: 20, marginBottom: 10 },
+  cardWrap: {
+    alignItems: 'center',
+    borderRadius: 30,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: colors.line,
+    shadowColor: '#000',
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 12 },
+    elevation: 6,
+  },
+  coverHint: {
+    color: colors.muted,
+    fontFamily: fonts.display,
+    fontStyle: 'italic',
+    fontSize: 14,
+    lineHeight: 20,
+    textAlign: 'center',
+    marginTop: 14,
+  },
+  section: { color: colors.text, fontSize: 15, fontWeight: '800', marginTop: 22, marginBottom: 10 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   half: { flex: 1 },
 });

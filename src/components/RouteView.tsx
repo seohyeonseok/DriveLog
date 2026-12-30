@@ -29,6 +29,15 @@ export function RouteView({ route, width, height, strokeWidth = 4, color }: Prop
 
   return (
     <Svg width={width} height={height}>
+      <Path
+        d={toPath(pts)}
+        stroke={color ?? colors.accent}
+        strokeWidth={strokeWidth * 2.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+        opacity={0.24}
+      />
       {color ? (
         <Path d={toPath(pts)} stroke={color} {...line} />
       ) : (
@@ -37,8 +46,8 @@ export function RouteView({ route, width, height, strokeWidth = 4, color }: Prop
         ))
       )}
       {/* 출발은 빈 원, 도착은 채운 원 */}
-      <Circle cx={start.x} cy={start.y} r={r} fill={colors.bg} stroke={colors.text} strokeWidth={strokeWidth / 2} />
-      <Circle cx={end.x} cy={end.y} r={r} fill={colors.text} stroke={colors.bg} strokeWidth={strokeWidth / 2} />
+      <Circle cx={start.x} cy={start.y} r={r} fill={colors.bgElevated} stroke={colors.cream} strokeWidth={strokeWidth / 2} />
+      <Circle cx={end.x} cy={end.y} r={r} fill={colors.cream} stroke={colors.bgElevated} strokeWidth={strokeWidth / 2} />
     </Svg>
   );
 }
