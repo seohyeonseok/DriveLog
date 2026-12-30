@@ -70,7 +70,7 @@ export function SpeedChart({ points, width }: { points: TrackPoint[]; width: num
           {active && (
             <>
               <Line x1={active.x} x2={active.x} y1={0} y2={HEIGHT} stroke={colors.muted} strokeWidth={1} />
-              <Circle cx={active.x} cy={active.y} r={5} fill={colors.accent} stroke={colors.surface} strokeWidth={2} />
+              <Circle cx={active.x} cy={active.y} r={5} fill={colors.accent} stroke={colors.surfaceSolid} strokeWidth={2} />
             </>
           )}
         </Svg>

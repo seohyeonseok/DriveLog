@@ -13,14 +13,14 @@ import { driveTitle, useI18n } from '@/lib/i18n';
 import { driveInsights } from '@/lib/insights';
 import { summarize } from '@/lib/metrics';
 import { toRoute } from '@/lib/route';
-import { colors, SPEED_RAMP } from '@/theme';
+import { colors, fonts, SPEED_RAMP } from '@/theme';
 
 export default function DriveDetail() {
   const i18n = useI18n();
   const { t, fmt } = i18n;
   const id = Number(useLocalSearchParams<{ id: string }>().id);
   const insets = useSafeAreaInsets();
-  const inner = useWindowDimensions().width - 64;
+  const { width } = useWindowDimensions();
   const drive = useMemo(() => getDrive(id), [id]);
   const points = useMemo(() => summarize(getPoints(id)).points, [id]);
   // 지도는 확대할 수 있어 저장된 썸네일용 경로보다 촘촘하게 그린다
@@ -46,13 +46,17 @@ export default function DriveDetail() {
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: insets.bottom + 24 }}>
-      <Stack.Screen options={{ title: driveTitle(t, drive) }} />
-      <Text style={styles.muted}>
-        {fmt.date(drive.startedAt)} {fmt.time(drive.startedAt)}–{fmt.time(drive.endedAt)}
-      </Text>
-      <Card>
-        <RouteMap route={route} width={inner} height={300} />
+      contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: insets.bottom + 24 }}>
+      <Stack.Screen options={{ title: '' }} />
+      <View style={styles.storyHeader}>
+        <Text style={styles.eyebrow}>{t('detail.storyCaption')}</Text>
+        <Text style={styles.storyTitle}>{driveTitle(t, drive)}</Text>
+        <Text style={styles.date}>
+          {fmt.date(drive.startedAt)} · {fmt.time(drive.startedAt)}–{fmt.time(drive.endedAt)}
+        </Text>
+      </View>
+      <Card style={styles.mapCard}>
+        <RouteMap route={route} width={width - 50} height={320} />
         <View style={styles.legend}>
           <Text style={styles.muted}>{t('detail.slow')}</Text>
           {SPEED_RAMP.map((c) => (
@@ -90,7 +94,7 @@ export default function DriveDetail() {
         <Text style={styles.note}>{t('detail.drivingNote')}</Text>
       </Card>
       <Card>
-        <SpeedChart points={points} width={inner} />
+        <SpeedChart points={points} width={width - 68} />
       </Card>
       <Button
         label={t('detail.share')}
@@ -103,8 +107,13 @@ export default function DriveDetail() {
 
 const styles = StyleSheet.create({
   missing: { color: colors.muted, textAlign: 'center', marginTop: 80, fontSize: 16 },
-  muted: { color: colors.muted, fontSize: 14 },
-  legend: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, marginTop: 12 },
+  storyHeader: { paddingHorizontal: 2 },
+  eyebrow: { color: colors.accentSoft, fontSize: 12, fontWeight: '800', letterSpacing: 2 },
+  storyTitle: { color: colors.text, fontFamily: fonts.display, fontSize: 34, lineHeight: 42, fontWeight: 'normal', marginTop: 6 },
+  date: { color: colors.muted, fontSize: 15, marginTop: 4 },
+  mapCard: { padding: 8, borderRadius: 30 },
+  muted: { color: colors.muted, fontSize: 13, fontWeight: '600' },
+  legend: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingVertical: 11 },
   row: { flexDirection: 'row', gap: 12 },
   title: { color: colors.text, fontSize: 16, fontWeight: '700' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 16 },

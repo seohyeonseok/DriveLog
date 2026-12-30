@@ -32,10 +32,12 @@
     "night": "밤 드라이브"
   },
   "home": {
-    "emptyTitle": "아직 기록이 없어요",
-    "emptyBody": "출발하기 전에 주행 시작을 누르세요.\n화면을 꺼도 계속 기록합니다.",
     "start": "주행 시작",
-    "resume": "기록 중인 주행 보기"
+    "resume": "기록 중인 주행 보기",
+    "greeting": "오늘의 길,\n한 장으로 남겨요",
+    "subtitle": "주행 기록은 서버로 보내지 않아요.",
+    "feedTitle": "드라이브 다이어리",
+    "monthCaption": "이번 달의 길"
   },
   "record": {
     "recording": "기록 중",
@@ -52,7 +54,8 @@
     "retry": "다시 시도",
     "goBack": "돌아가기",
     "notificationTitle": "주행 기록 중",
-    "notificationBody": "경로와 속도를 기록하고 있어요."
+    "notificationBody": "경로와 속도를 기록하고 있어요.",
+    "screenOff": "화면을 꺼도 계속 기록해요"
   },
   "problem": {
     "denied": "주행을 기록하려면 위치 권한이 필요해요. 설정에서 위치를 허용해 주세요.",
@@ -71,7 +74,8 @@
     "deleteBody": "삭제하면 되돌릴 수 없어요.",
     "deleteConfirm": "삭제",
     "driving": "드라이빙",
-    "drivingNote": "GPS로 계산한 참고값이에요. 짧고 급한 움직임은 실제보다 작게 나올 수 있어요."
+    "drivingNote": "GPS로 계산한 참고값이에요. 짧고 급한 움직임은 실제보다 작게 나올 수 있어요.",
+    "storyCaption": "그날의 길"
   },
   "chart": {
     "title": "속도",
@@ -84,9 +88,9 @@
     "pickPhoto": "앨범에서 선택",
     "ratio": "비율",
     "layout": "레이아웃",
-    "layoutBottom": "하단 지표",
+    "layoutBottom": "필름 다이어리",
     "layoutRoute": "경로 강조",
-    "layoutMinimal": "미니멀",
+    "layoutMinimal": "스토리 미니멀",
     "metrics": "표시할 지표",
     "save": "저장",
     "share": "공유하기",
@@ -101,6 +105,7 @@
     "layoutRing": "스피드 링",
     "layoutTelemetry": "텔레메트리",
     "layoutSheet": "기록표",
-    "metricsHint": "먼저 고른 지표부터 나와요. 이 레이아웃에는 %{max}개까지 들어가요."
+    "metricsHint": "먼저 고른 지표부터 나와요. 이 레이아웃에는 %{max}개까지 들어가요.",
+    "coverHint": "사진이 없으면 달린 시간대의 하늘이 배경이 돼요."
   }
 }

@@ -148,6 +148,8 @@ export default function Share() {
         />
       </View>
 
+      {!photoUri && <Text style={[styles.hint, { textAlign: 'center' }]}>{t('share.coverHint')}</Text>}
+
       <View style={[styles.row, { marginTop: 16 }]}>
         <Button label={t('share.takePhoto')} variant="secondary" onPress={takePhoto} disabled={busy} style={styles.half} />
         <Button label={t('share.pickPhoto')} variant="secondary" onPress={pickPhoto} disabled={busy} style={styles.half} />

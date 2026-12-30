@@ -89,7 +89,9 @@ export function HomeMap({ width, height, fallback, bottomInset }: Props) {
         <Defs>
           <LinearGradient id="mapFade" x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor={colors.bg} stopOpacity={1} />
-            <Stop offset="0.35" stopColor={colors.bg} stopOpacity={0} />
+            <Stop offset="0.35" stopColor="#2B1A2C" stopOpacity={0.5} />
+            <Stop offset="0.7" stopColor="#3A2226" stopOpacity={0.42} />
+            <Stop offset="1" stopColor={colors.bg} stopOpacity={0.7} />
           </LinearGradient>
         </Defs>
         <Rect width={width} height={height} fill="url(#mapFade)" />
