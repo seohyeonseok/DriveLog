@@ -32,6 +32,10 @@ export function RouteView({ route, width, height, strokeWidth = 4, color, onLigh
 
   return (
     <Svg width={width} height={height}>
+      {/* 밝은 하늘이나 사진 위에서도 묻히지 않게 하는 옅은 그림자 */}
+      {!onLight && (
+        <Path d={toPath(pts)} stroke={colors.bg} {...line} strokeWidth={strokeWidth * 2.2} opacity={0.4} />
+      )}
       <Path
         d={toPath(pts)}
         stroke={color ?? colors.accent}

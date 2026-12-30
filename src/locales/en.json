@@ -32,8 +32,6 @@
     "night": "Night drive"
   },
   "home": {
-    "emptyTitle": "No drives yet",
-    "emptyBody": "Tap Start drive before you set off.\nRecording continues with the screen off.",
     "start": "Start drive",
     "resume": "View current drive",
     "greeting": "Keep today’s road\nas one frame",

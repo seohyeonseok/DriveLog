@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   missing: { color: colors.muted, textAlign: 'center', marginTop: 80, fontSize: 16 },
   storyHeader: { paddingHorizontal: 2 },
   eyebrow: { color: colors.accentSoft, fontSize: 12, fontWeight: '800', letterSpacing: 2 },
-  storyTitle: { color: colors.text, fontFamily: fonts.display, fontSize: 34, lineHeight: 42, fontWeight: '700', marginTop: 6 },
+  storyTitle: { color: colors.text, fontFamily: fonts.display, fontSize: 34, lineHeight: 42, fontWeight: 'normal', marginTop: 6 },
   date: { color: colors.muted, fontSize: 15, marginTop: 4 },
   mapCard: { padding: 8, borderRadius: 30 },
   muted: { color: colors.muted, fontSize: 13, fontWeight: '600' },

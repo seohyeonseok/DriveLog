@@ -15,17 +15,19 @@ import { RouteView } from './RouteView';
 export const RATIOS = { '4:5': 4 / 5, '1:1': 1, '9:16': 9 / 16 } as const;
 export type RatioKey = keyof typeof RATIOS;
 
-/** max: 들어가는 지표 수, shade: 사진 위를 어둡게 덮는 정도(위, 1/3 지점, 아래) */
+type Shade = [number, number, number];
+
+/** max: 들어가는 지표 수, shade·skyShade: 사진·하늘 위를 어둡게 덮는 정도(위, 1/3 지점, 아래) */
 export const LAYOUTS = {
-  bottom: { label: 'share.layoutBottom', max: 4, shade: [0, 0, 0.15] },
-  route: { label: 'share.layoutRoute', max: 4, shade: [0.5, 0.4, 0.75] },
-  minimal: { label: 'share.layoutMinimal', max: 1, shade: [0.35, 0, 0.75] },
-  big: { label: 'share.layoutBig', max: 3, shade: [0.45, 0.4, 0.6] },
-  strip: { label: 'share.layoutStrip', max: 4, shade: [0.4, 0.15, 0.85] },
-  ring: { label: 'share.layoutRing', max: 4, shade: [0.5, 0.5, 0.65] },
-  telemetry: { label: 'share.layoutTelemetry', max: 6, shade: [0.4, 0, 0.5] },
-  sheet: { label: 'share.layoutSheet', max: 8, shade: [0.4, 0.3, 0.6] },
-} as const satisfies Record<string, { label: TranslationKey; max: number; shade: [number, number, number] }>;
+  bottom: { label: 'share.layoutBottom', max: 4, shade: [0, 0, 0.15], skyShade: [0, 0, 0.15] },
+  route: { label: 'share.layoutRoute', max: 4, shade: [0.5, 0.4, 0.75], skyShade: [0.5, 0.1, 0.35] },
+  minimal: { label: 'share.layoutMinimal', max: 1, shade: [0.35, 0, 0.75], skyShade: [0.5, 0, 0.3] },
+  big: { label: 'share.layoutBig', max: 3, shade: [0.45, 0.4, 0.6], skyShade: [0.5, 0.35, 0.4] },
+  strip: { label: 'share.layoutStrip', max: 4, shade: [0.4, 0.15, 0.85], skyShade: [0.5, 0.1, 0.35] },
+  ring: { label: 'share.layoutRing', max: 4, shade: [0.5, 0.5, 0.65], skyShade: [0.5, 0.35, 0.4] },
+  telemetry: { label: 'share.layoutTelemetry', max: 6, shade: [0.4, 0, 0.5], skyShade: [0.5, 0, 0.2] },
+  sheet: { label: 'share.layoutSheet', max: 8, shade: [0.4, 0.3, 0.6], skyShade: [0.5, 0.1, 0.2] },
+} as const satisfies Record<string, { label: TranslationKey; max: number; shade: Shade; skyShade: Shade }>;
 export type LayoutKey = keyof typeof LAYOUTS;
 
 type Props = {
@@ -94,8 +96,8 @@ export function ShareCard({ ref, layout, width, height, ...props }: Props) {
 
 /** 사진, 없으면 달린 시간대의 하늘. 위에 글자가 읽히도록 어둡게 덮는다. */
 function Backdrop({ drive, photoUri, layout, width, height, onPhotoLoad }: Omit<Props, 'ref' | 'metrics'>) {
-  // 하늘 그림은 사진보다 단순해 조금만 어둡게 해도 글자가 읽힌다
-  const shade = LAYOUTS[layout].shade.map((v) => (photoUri ? v : v * 0.45));
+  const shade = LAYOUTS[layout][photoUri ? 'shade' : 'skyShade'];
+  const shadeColor = photoUri ? '#000' : colors.bg;
   return (
     <View style={{ width, height }}>
       {photoUri ? (
@@ -113,9 +115,9 @@ function Backdrop({ drive, photoUri, layout, width, height, onPhotoLoad }: Omit<
       <Svg width={width + 2} height={height + 2} style={styles.shade}>
         <Defs>
           <LinearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#000" stopOpacity={shade[0]} />
-            <Stop offset="0.35" stopColor="#000" stopOpacity={shade[1]} />
-            <Stop offset="1" stopColor="#000" stopOpacity={shade[2]} />
+            <Stop offset="0" stopColor={shadeColor} stopOpacity={shade[0]} />
+            <Stop offset="0.35" stopColor={shadeColor} stopOpacity={shade[1]} />
+            <Stop offset="1" stopColor={shadeColor} stopOpacity={shade[2]} />
           </LinearGradient>
         </Defs>
         <Rect width={width + 2} height={height + 2} fill="url(#shade)" />
@@ -434,5 +436,5 @@ const styles = StyleSheet.create({
   bold: { color: colors.text, fontWeight: '800', fontVariant: ['tabular-nums'], includeFontPadding: false },
   label: { color: 'rgba(255,247,234,0.88)', fontWeight: '600', includeFontPadding: false },
   ink: { color: colors.ink },
-  display: { fontFamily: fonts.display, fontWeight: '700' },
+  display: { fontFamily: fonts.display, fontWeight: 'normal' },
 });

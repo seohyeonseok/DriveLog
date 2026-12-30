@@ -32,6 +32,7 @@
     "plugins": [
       "expo-router",
       "expo-sqlite",
+      ["expo-font", { "fonts": ["./assets/fonts/NotoSerifKR-Bold.ttf"] }],
       "expo-sharing",
       "expo-status-bar",
       [

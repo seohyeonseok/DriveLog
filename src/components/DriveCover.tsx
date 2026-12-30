@@ -46,9 +46,7 @@ export function DriveCover({
   const glowId = `glow${rawId}`;
   const shadeId = `shade${rawId}`;
   const horizon = height * 0.68;
-  const roadHalfTop = width * 0.035;
-  const roadHalfBottom = width * 0.24;
-  const center = width / 2;
+  const road = roadPaths(width, height, horizon);
 
   return (
     <View style={[{ width, height, overflow: 'hidden', backgroundColor: palette.sky[2] }, style]}>
@@ -77,17 +75,14 @@ export function DriveCover({
           fill={palette.ground}
           opacity={0.92}
         />
+        <Path d={road.surface} fill="#17141C" opacity={0.88} />
         <Path
-          d={`M${center - roadHalfTop} ${horizon} L${center + roadHalfTop} ${horizon} L${center + roadHalfBottom} ${height} L${center - roadHalfBottom} ${height} Z`}
-          fill="#17141C"
-          opacity={0.88}
-        />
-        <Path
-          d={`M${center} ${horizon + 4} L${center} ${height}`}
+          d={road.line}
+          fill="none"
           stroke="#FFE8B5"
-          strokeWidth={Math.max(2, width * 0.006)}
-          strokeDasharray={`${height * 0.045} ${height * 0.04}`}
-          opacity={0.5}
+          strokeWidth={Math.max(1, width * 0.006)}
+          strokeDasharray={`${width * 0.035} ${width * 0.03}`}
+          opacity={0.45}
         />
         {/* 필름 그레인처럼 보이는 옅은 점들. 캡처 결과에도 같은 질감이 남는다. */}
         {Array.from({ length: 28 }, (_, i) => (
@@ -110,6 +105,16 @@ export function DriveCover({
       {children}
     </View>
   );
+}
+
+/** 지평선에서 오른쪽으로 휘어 나가는 길. 왼쪽과 아래에 놓이는 제목·지표 뒤를 지나지 않는다. */
+function roadPaths(w: number, h: number, horizon: number) {
+  const x = (v: number) => (v * w).toFixed(1);
+  const y = (v: number) => (horizon + v * (h - horizon)).toFixed(1);
+  return {
+    surface: `M${x(0.6)} ${y(0)}C${x(0.64)} ${y(0.16)} ${x(0.8)} ${y(0.2)} ${x(1.02)} ${y(0.26)}L${x(1.02)} ${y(0.62)}C${x(0.76)} ${y(0.5)} ${x(0.58)} ${y(0.28)} ${x(0.585)} ${y(0)}Z`,
+    line: `M${x(0.593)} ${y(0.02)}C${x(0.61)} ${y(0.22)} ${x(0.78)} ${y(0.34)} ${x(1.02)} ${y(0.43)}`,
+  };
 }
 
 const styles = StyleSheet.create({

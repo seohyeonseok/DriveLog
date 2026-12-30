@@ -125,14 +125,6 @@ export default function Home() {
           paddingBottom: insets.bottom + 104,
         }}
         ListHeaderComponent={<Header drives={drives} />}
-        ListEmptyComponent={
-          <View style={styles.empty}>
-            <Text style={styles.emptyTitle}>{t('home.emptyTitle')}</Text>
-            <Text style={[styles.muted, { textAlign: 'center', lineHeight: 21 }]}>
-              {t('home.emptyBody')}
-            </Text>
-          </View>
-        }
       />
       <Button
         label={t(active ? 'home.resume' : 'home.start')}
@@ -156,7 +148,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.display,
     fontSize: 34,
     lineHeight: 40,
-    fontWeight: '700',
+    fontWeight: 'normal',
     marginTop: 8,
   },
   subtitle: { color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 8 },
@@ -194,7 +186,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.display,
     fontSize: 30,
     lineHeight: 35,
-    fontWeight: '700',
+    fontWeight: 'normal',
     marginTop: 3,
     textShadowColor: 'rgba(0,0,0,0.45)',
     textShadowRadius: 10,
@@ -210,14 +202,6 @@ const styles = StyleSheet.create({
   metaUnit: { color: colors.muted, fontSize: 14, fontWeight: '700' },
   muted: { color: colors.muted, fontSize: 14, marginTop: 3 },
   arrow: { color: colors.accentSoft, fontSize: 34, lineHeight: 34, fontWeight: '300' },
-  empty: { alignItems: 'center', gap: 12, paddingTop: 18 },
   backdrop: { position: 'absolute', left: 0, bottom: 0 },
-  emptyTitle: {
-    color: colors.text,
-    fontFamily: fonts.display,
-    fontSize: 24,
-    fontWeight: '700',
-    marginTop: 4,
-  },
   start: { position: 'absolute', left: 20, right: 20 },
 });

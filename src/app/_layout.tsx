@@ -26,7 +26,7 @@ export default function Layout() {
           headerShadowVisible: false,
           headerBackButtonDisplayMode: 'minimal',
           headerTintColor: colors.text,
-          headerTitleStyle: { color: colors.text, fontFamily: fonts.display, fontWeight: '700' },
+          headerTitleStyle: { color: colors.text, fontFamily: fonts.display, fontWeight: 'normal' },
           contentStyle: { backgroundColor: colors.bg },
         }}>
         <Stack.Screen name="index" options={{ title: 'DriveLog' }} />

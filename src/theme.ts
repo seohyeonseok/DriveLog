@@ -1,5 +1,3 @@
-import { Platform } from 'react-native';
-
 import type { DayPeriod } from '@/lib/format';
 
 /**
@@ -25,8 +23,11 @@ export const colors = {
 };
 
 export const fonts = {
-  /** 제목처럼 일기 같은 문장에만 쓴다. 숫자와 날짜는 기본 산세리프가 더 잘 읽힌다. */
-  display: Platform.select({ ios: 'Georgia', android: 'serif', default: 'serif' }),
+  /**
+   * 제목처럼 일기 같은 문장에만 쓴다. 숫자와 날짜는 기본 글꼴이 더 잘 읽힌다.
+   * 이미 굵은 글꼴이므로 fontWeight는 'normal'로 둔다. 굵게 하면 Android가 한 번 더 두껍게 그린다.
+   */
+  display: 'NotoSerifKR-Bold',
 };
 
 export type CoverPalette = {
