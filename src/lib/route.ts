@@ -87,3 +87,15 @@ export function speedSegments<T extends { speed: number }>(pts: T[], maxSpeed: n
   }
   return out;
 }
+
+/** 경로를 n칸으로 나눈 칸별 평균 속도. 가장 빠른 칸이 1이다. */
+export function speedProfile(route: RoutePoint[], n: number): number[] {
+  if (route.length === 0) return [];
+  const means = Array.from({ length: n }, (_, i) => {
+    const from = Math.min(route.length - 1, Math.floor((i * route.length) / n));
+    const part = route.slice(from, Math.max(from + 1, Math.floor(((i + 1) * route.length) / n)));
+    return part.reduce((s, p) => s + p.speed, 0) / part.length;
+  });
+  const max = Math.max(...means);
+  return means.map((v) => (max > 0 ? v / max : 0));
+}

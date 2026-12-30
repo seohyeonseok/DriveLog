@@ -12,7 +12,17 @@
     "stoppedTime": "Stopped time",
     "totalTime": "Total time",
     "elapsedTime": "Elapsed time",
-    "driveCount": "Drives"
+    "driveCount": "Drives",
+    "sprint": "0–%{speed}",
+    "accelG": "Peak accel",
+    "brakeG": "Peak braking",
+    "cornerG": "Peak cornering",
+    "corners": "Corners",
+    "bestSplit": "Fastest %{distance}",
+    "nonstop": "Longest nonstop",
+    "stops": "Stops",
+    "climb": "Climb",
+    "elevationRange": "Elevation range"
   },
   "driveTitle": {
     "lateNight": "Late night drive",
@@ -59,7 +69,9 @@
     "delete": "Delete drive",
     "deleteTitle": "Delete this drive?",
     "deleteBody": "This can't be undone.",
-    "deleteConfirm": "Delete"
+    "deleteConfirm": "Delete",
+    "driving": "Driving",
+    "drivingNote": "Estimated from GPS. Short, sharp moves can read lower than they really were."
   },
   "chart": {
     "title": "Speed",
@@ -83,6 +95,12 @@
     "cameraTitle": "Camera access needed",
     "cameraBody": "Allow camera access in Settings.",
     "photosTitle": "Photo access needed",
-    "photosBody": "Allow adding photos in Settings."
+    "photosBody": "Allow adding photos in Settings.",
+    "layoutBig": "Big numbers",
+    "layoutStrip": "Strip",
+    "layoutRing": "Speed ring",
+    "layoutTelemetry": "Telemetry",
+    "layoutSheet": "Spec sheet",
+    "metricsHint": "Stats appear in the order you pick them. This layout fits up to %{max}."
   }
 }

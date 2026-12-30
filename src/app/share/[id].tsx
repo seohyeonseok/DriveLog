@@ -18,16 +18,17 @@ import { captureRef } from 'react-native-view-shot';
 
 import {
   LAYOUTS,
-  METRICS,
   RATIOS,
   ShareCard,
   type LayoutKey,
-  type MetricKey,
   type RatioKey,
 } from '@/components/ShareCard';
 import { Button, Chip } from '@/components/ui';
-import { getDrive } from '@/lib/db';
+import { getDrive, getPoints } from '@/lib/db';
+import { allMetrics, type MetricKey } from '@/lib/driveMetrics';
 import { useI18n } from '@/lib/i18n';
+import { driveInsights } from '@/lib/insights';
+import { summarize } from '@/lib/metrics';
 import { colors } from '@/theme';
 
 const OUTPUT_WIDTH = 1080;
@@ -36,12 +37,15 @@ const PHOTO_OPTIONS: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], 
 const keysOf = <T extends object>(o: T) => Object.keys(o) as (keyof T)[];
 
 export default function Share() {
-  const { t } = useI18n();
+  const i18n = useI18n();
+  const { t, fmt } = i18n;
   const id = Number(useLocalSearchParams<{ id: string }>().id);
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const cardRef = useRef<ComponentRef<typeof View>>(null);
   const drive = useMemo(() => getDrive(id), [id]);
+  const points = useMemo(() => summarize(getPoints(id)).points, [id]);
+  const insights = useMemo(() => driveInsights(points, fmt.units), [points, fmt.units]);
 
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [photoReady, setPhotoReady] = useState(true);
@@ -56,7 +60,10 @@ export default function Share() {
   // 9:16에서도 카드 전체가 한 화면에 보이도록 높이를 제한한다
   const width = Math.min(window.width - 32, window.height * 0.58 * RATIOS[ratio]);
   const height = width / RATIOS[ratio];
-  const metrics = keysOf(METRICS).filter((k) => selected.includes(k));
+  const available = allMetrics(drive, insights, i18n);
+  const { max } = LAYOUTS[layout];
+  // 고른 순서를 지켜 첫 지표가 크게 나오게 한다
+  const metrics = selected.flatMap((k) => available.find((m) => m.key === k) ?? []).slice(0, max);
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -156,16 +163,18 @@ export default function Share() {
       <Text style={styles.section}>{t('share.layout')}</Text>
       <View style={styles.row}>
         {keysOf(LAYOUTS).map((k) => (
-          <Chip key={k} label={t(LAYOUTS[k])} selected={layout === k} onPress={() => setLayout(k)} />
+          <Chip key={k} label={t(LAYOUTS[k].label)} selected={layout === k} onPress={() => setLayout(k)} />
         ))}
       </View>
 
       <Text style={styles.section}>{t('share.metrics')}</Text>
       <View style={styles.row}>
-        {keysOf(METRICS).map((k) => (
-          <Chip key={k} label={t(METRICS[k].label)} selected={selected.includes(k)} onPress={() => toggle(k)} />
+        {available.map(({ key, label }) => (
+          <Chip key={key} label={label} selected={selected.includes(key)} onPress={() => toggle(key)} />
         ))}
       </View>
+
+      <Text style={styles.hint}>{t('share.metricsHint', { max })}</Text>
 
       <View style={[styles.row, { marginTop: 28 }]}>
         <Button label={t('share.save')} variant="secondary" onPress={save} disabled={busy || !photoReady} style={styles.half} />
@@ -178,5 +187,6 @@ export default function Share() {
 const styles = StyleSheet.create({
   section: { color: colors.text, fontSize: 15, fontWeight: '700', marginTop: 20, marginBottom: 10 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  hint: { color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 10 },
   half: { flex: 1 },
 });
