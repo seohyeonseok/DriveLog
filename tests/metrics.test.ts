@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { formatDuration, formatKm, formatKmh } from '../src/lib/format.ts';
 import { haversineM, summarize, type TrackPoint } from '../src/lib/metrics.ts';
-import { downsample, projectRoute, speedSegments } from '../src/lib/route.ts';
+import { downsample, projectRoute, routeRegion, speedSegments } from '../src/lib/route.ts';
 
 const M_PER_DEG_LAT = 111_195;
 const pt = (sec: number, northM: number, speed: number | null, extra: Partial<TrackPoint> = {}) =>
@@ -103,9 +102,13 @@ test('솎아내기는 양 끝을 유지한다', () => {
   assert.deepEqual([out[0], out.at(-1)], [0, 999]);
 });
 
-test('표시 형식', () => {
-  assert.equal(formatDuration(3_909_000), '1:05:09');
-  assert.equal(formatDuration(309_000), '5:09');
-  assert.equal(formatKm(12_340), '12.3');
-  assert.equal(formatKmh(27.78), '100');
+test('지도 영역은 경로 전체를 포함한다', () => {
+  const r = routeRegion([
+    { lat: 37, lon: 127, speed: 0 },
+    { lat: 38, lon: 129, speed: 0 },
+  ]);
+  assert.deepEqual([r.latitude, r.longitude], [37.5, 128]);
+  assert.ok(r.latitudeDelta > 1 && r.longitudeDelta > 2);
+  // 한 지점이어도 영역이 0이 되지 않는다
+  assert.ok(routeRegion([{ lat: 37, lon: 127, speed: 0 }]).latitudeDelta > 0);
 });

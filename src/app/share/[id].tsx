@@ -27,6 +27,7 @@ import {
 } from '@/components/ShareCard';
 import { Button, Chip } from '@/components/ui';
 import { getDrive } from '@/lib/db';
+import { useI18n } from '@/lib/i18n';
 import { colors } from '@/theme';
 
 const OUTPUT_WIDTH = 1080;
@@ -35,6 +36,7 @@ const PHOTO_OPTIONS: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], 
 const keysOf = <T extends object>(o: T) => Object.keys(o) as (keyof T)[];
 
 export default function Share() {
+  const { t } = useI18n();
   const id = Number(useLocalSearchParams<{ id: string }>().id);
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
@@ -49,7 +51,7 @@ export default function Share() {
   const [selected, setSelected] = useState<MetricKey[]>(['distance', 'time', 'avg']);
   const [busy, setBusy] = useState(false);
 
-  if (!drive) return <Text style={styles.section}>기록을 찾을 수 없어요.</Text>;
+  if (!drive) return <Text style={styles.section}>{t('common.notFound')}</Text>;
 
   // 9:16에서도 카드 전체가 한 화면에 보이도록 높이를 제한한다
   const width = Math.min(window.width - 32, window.height * 0.58 * RATIOS[ratio]);
@@ -62,7 +64,7 @@ export default function Share() {
       await action();
     } catch (e) {
       console.warn(e);
-      Alert.alert('문제가 생겼어요', '다시 시도해 주세요.');
+      Alert.alert(t('share.failed'), t('common.retryLater'));
     } finally {
       setBusy(false);
     }
@@ -78,7 +80,7 @@ export default function Share() {
     run(async () => {
       const permission = await ImagePicker.requestCameraPermissionsAsync();
       if (!permission.granted) {
-        Alert.alert('카메라 권한이 필요해요', '설정에서 카메라를 허용해 주세요.');
+        Alert.alert(t('share.cameraTitle'), t('share.cameraBody'));
         return;
       }
       applyPhoto(await ImagePicker.launchCameraAsync(PHOTO_OPTIONS));
@@ -111,12 +113,12 @@ export default function Share() {
     run(async () => {
       const permission = await MediaLibrary.requestPermissionsAsync(true);
       if (!permission.granted) {
-        Alert.alert('사진 저장 권한이 필요해요', '설정에서 사진 추가를 허용해 주세요.');
+        Alert.alert(t('share.photosTitle'), t('share.photosBody'));
         return;
       }
       const uri = await capture();
       await MediaLibrary.Asset.create(uri.startsWith('file://') ? uri : `file://${uri}`);
-      Alert.alert('사진 앱에 저장했어요');
+      Alert.alert(t('share.saved'));
     });
 
   const toggle = (key: MetricKey) =>
@@ -138,34 +140,34 @@ export default function Share() {
       </View>
 
       <View style={[styles.row, { marginTop: 16 }]}>
-        <Button label="사진 촬영" variant="secondary" onPress={takePhoto} disabled={busy} style={styles.half} />
-        <Button label="앨범에서 선택" variant="secondary" onPress={pickPhoto} disabled={busy} style={styles.half} />
+        <Button label={t('share.takePhoto')} variant="secondary" onPress={takePhoto} disabled={busy} style={styles.half} />
+        <Button label={t('share.pickPhoto')} variant="secondary" onPress={pickPhoto} disabled={busy} style={styles.half} />
       </View>
 
-      <Text style={styles.section}>비율</Text>
+      <Text style={styles.section}>{t('share.ratio')}</Text>
       <View style={styles.row}>
         {keysOf(RATIOS).map((k) => (
           <Chip key={k} label={k} selected={ratio === k} onPress={() => setRatio(k)} />
         ))}
       </View>
 
-      <Text style={styles.section}>레이아웃</Text>
+      <Text style={styles.section}>{t('share.layout')}</Text>
       <View style={styles.row}>
         {keysOf(LAYOUTS).map((k) => (
-          <Chip key={k} label={LAYOUTS[k]} selected={layout === k} onPress={() => setLayout(k)} />
+          <Chip key={k} label={t(LAYOUTS[k])} selected={layout === k} onPress={() => setLayout(k)} />
         ))}
       </View>
 
-      <Text style={styles.section}>표시할 지표</Text>
+      <Text style={styles.section}>{t('share.metrics')}</Text>
       <View style={styles.row}>
         {keysOf(METRICS).map((k) => (
-          <Chip key={k} label={METRICS[k].label} selected={selected.includes(k)} onPress={() => toggle(k)} />
+          <Chip key={k} label={t(METRICS[k].label)} selected={selected.includes(k)} onPress={() => toggle(k)} />
         ))}
       </View>
 
       <View style={[styles.row, { marginTop: 28 }]}>
-        <Button label="저장" variant="secondary" onPress={save} disabled={busy || !photoReady} style={styles.half} />
-        <Button label="공유하기" onPress={share} disabled={busy || !photoReady} style={styles.half} />
+        <Button label={t('share.save')} variant="secondary" onPress={save} disabled={busy || !photoReady} style={styles.half} />
+        <Button label={t('share.share')} onPress={share} disabled={busy || !photoReady} style={styles.half} />
       </View>
     </ScrollView>
   );

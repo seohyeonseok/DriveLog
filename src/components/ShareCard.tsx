@@ -3,24 +3,34 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import type { Drive } from '@/lib/db';
-import { formatDate, formatDuration, formatKm, formatKmh } from '@/lib/format';
+import { formatDuration, type Formatter } from '@/lib/format';
+import { driveTitle, useI18n, type TranslationKey } from '@/lib/i18n';
 import { colors } from '@/theme';
 
 import { RouteView } from './RouteView';
 
+type Metric = {
+  label: TranslationKey;
+  value: (d: Drive, fmt: Formatter) => { value: string; unit?: string };
+};
+
 export const METRICS = {
-  distance: { label: '거리', value: (d: Drive) => formatKm(d.distanceM), unit: 'km' },
-  time: { label: '주행 시간', value: (d: Drive) => formatDuration(d.movingMs), unit: '' },
-  avg: { label: '평균 속도', value: (d: Drive) => formatKmh(d.avgSpeed), unit: 'km/h' },
-  max: { label: '최고 속도', value: (d: Drive) => formatKmh(d.maxSpeed), unit: 'km/h' },
-} as const;
+  distance: { label: 'metric.distance', value: (d, fmt) => fmt.distance(d.distanceM) },
+  time: { label: 'metric.drivingTime', value: (d) => ({ value: formatDuration(d.movingMs) }) },
+  avg: { label: 'metric.avgSpeed', value: (d, fmt) => fmt.speed(d.avgSpeed) },
+  max: { label: 'metric.maxSpeed', value: (d, fmt) => fmt.speed(d.maxSpeed) },
+} satisfies Record<string, Metric>;
 export type MetricKey = keyof typeof METRICS;
 
 /** value = 가로/세로 */
 export const RATIOS = { '4:5': 4 / 5, '1:1': 1, '9:16': 9 / 16 } as const;
 export type RatioKey = keyof typeof RATIOS;
 
-export const LAYOUTS = { bottom: '하단 지표', route: '경로 강조', minimal: '미니멀' } as const;
+export const LAYOUTS = {
+  bottom: 'share.layoutBottom',
+  route: 'share.layoutRoute',
+  minimal: 'share.layoutMinimal',
+} as const satisfies Record<string, TranslationKey>;
 export type LayoutKey = keyof typeof LAYOUTS;
 
 type Props = {
@@ -36,6 +46,7 @@ type Props = {
 
 /** 화면 미리보기이자 그대로 캡처되는 결과물. 모든 크기는 카드 폭에 비례한다. */
 export function ShareCard({ ref, drive, photoUri, metrics, layout, width, height, onPhotoLoad }: Props) {
+  const { t, fmt } = useI18n();
   const u = width / 100;
   const pad = u * 6;
   const shadow = {
@@ -46,11 +57,11 @@ export function ShareCard({ ref, drive, photoUri, metrics, layout, width, height
   const [hero, ...rest] = metrics;
 
   const metricText = (key: MetricKey, size: number) => {
-    const m = METRICS[key];
+    const { value, unit }: ReturnType<Metric['value']> = METRICS[key].value(drive, fmt);
     return (
       <Text allowFontScaling={false} style={[styles.bold, shadow, { fontSize: u * size }]}>
-        {m.value(drive)}
-        {m.unit ? <Text style={{ fontSize: u * size * 0.45 }}> {m.unit}</Text> : null}
+        {value}
+        {unit ? <Text style={{ fontSize: u * size * 0.45 }}> {unit}</Text> : null}
       </Text>
     );
   };
@@ -60,7 +71,7 @@ export function ShareCard({ ref, drive, photoUri, metrics, layout, width, height
       {keys.map((key) => (
         <View key={key}>
           <Text allowFontScaling={false} style={[styles.label, shadow, { fontSize: u * 3 }]}>
-            {METRICS[key].label}
+            {t(METRICS[key].label)}
           </Text>
           {metricText(key, 6)}
         </View>
@@ -94,10 +105,10 @@ export function ShareCard({ ref, drive, photoUri, metrics, layout, width, height
       <View style={[StyleSheet.absoluteFill, { padding: pad, justifyContent: 'space-between' }]}>
         <View style={styles.row}>
           <Text allowFontScaling={false} style={[styles.bold, shadow, { fontSize: u * 4 }]}>
-            {drive.title}
+            {driveTitle(t, drive)}
           </Text>
           <Text allowFontScaling={false} style={[styles.label, shadow, { fontSize: u * 3.4 }]}>
-            {formatDate(drive.startedAt)}
+            {fmt.date(drive.startedAt)}
           </Text>
         </View>
 
@@ -119,7 +130,7 @@ export function ShareCard({ ref, drive, photoUri, metrics, layout, width, height
               {hero && (
                 <View>
                   <Text allowFontScaling={false} style={[styles.label, shadow, { fontSize: u * 3 }]}>
-                    {METRICS[hero].label}
+                    {t(METRICS[hero].label)}
                   </Text>
                   {metricText(hero, 15)}
                 </View>

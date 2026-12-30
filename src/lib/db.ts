@@ -1,11 +1,11 @@
 import { openDatabaseSync } from 'expo-sqlite';
 
-import { defaultTitle } from './format';
 import { summarize, type DriveStats, type TrackPoint } from './metrics';
 import { toRoute, type RoutePoint } from './route';
 
 export type Drive = DriveStats & {
   id: number;
+  /** 사용자가 붙인 제목. 비어 있으면 화면에서 driveTitle()로 만든다. */
   title: string;
   startedAt: number;
   endedAt: number;
@@ -86,8 +86,7 @@ export const getActiveDrive = (): ActiveDrive | null =>
 
 export function createDrive(startedAt: number): ActiveDrive {
   const { lastInsertRowId } = db.runSync(
-    'INSERT INTO drives (title, started_at) VALUES (?, ?)',
-    defaultTitle(startedAt),
+    "INSERT INTO drives (title, started_at) VALUES ('', ?)",
     startedAt
   );
   return { id: lastInsertRowId, startedAt };

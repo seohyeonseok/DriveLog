@@ -1,6 +1,18 @@
-export const formatKm = (m: number) => (m / 1000).toFixed(m < 100_000 ? 1 : 0);
+/** 언어·지역에 맞는 숫자, 단위, 날짜 표시. 번역 문구는 src/locales에 있다. */
 
-export const formatKmh = (mps: number) => String(Math.round(mps * 3.6));
+export type Units = 'metric' | 'imperial';
+
+export type FormatOptions = {
+  /** BCP 47 태그. 예: ko-KR */
+  locale: string;
+  units: Units;
+  /** null이면 해당 지역의 관례를 따른다 */
+  uses24hourClock: boolean | null;
+};
+
+const METERS_PER_UNIT = { metric: 1000, imperial: 1609.344 };
+const DISTANCE_UNIT = { metric: 'km', imperial: 'mi' };
+const SPEED_UNIT = { metric: 'km/h', imperial: 'mph' };
 
 /** 1:05:09 또는 5:09 */
 export function formatDuration(ms: number): string {
@@ -11,23 +23,50 @@ export function formatDuration(ms: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
 }
 
-const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+export function createFormatter({ locale, units, uses24hourClock }: FormatOptions) {
+  const oneDecimal = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  const integer = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+  const date = new Intl.DateTimeFormat(locale, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    weekday: 'short',
+  });
+  const time = new Intl.DateTimeFormat(locale, {
+    hour: 'numeric',
+    minute: '2-digit',
+    ...(uses24hourClock === null ? {} : { hourCycle: uses24hourClock ? 'h23' : 'h12' }),
+  });
+  const month = new Intl.DateTimeFormat(locale, { month: 'long' });
 
-export function formatDate(t: number): string {
-  const d = new Date(t);
-  return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} (${DAYS[d.getDay()]})`;
+  /** m/s → 표시 단위의 속도 */
+  const speedValue = (mps: number) => (mps * 3600) / METERS_PER_UNIT[units];
+
+  return {
+    distance: (m: number) => {
+      const v = m / METERS_PER_UNIT[units];
+      return { value: (v < 100 ? oneDecimal : integer).format(v), unit: DISTANCE_UNIT[units] };
+    },
+    speed: (mps: number) => ({ value: integer.format(speedValue(mps)), unit: SPEED_UNIT[units] }),
+    speedValue,
+    date: (t: number) => date.format(t),
+    time: (t: number) => time.format(t),
+    month: (t: number) => month.format(t),
+  };
 }
 
-export function formatTime(t: number): string {
-  const d = new Date(t);
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-}
+export type Formatter = ReturnType<typeof createFormatter>;
 
-export function defaultTitle(t: number): string {
+export type DayPeriod = 'lateNight' | 'morning' | 'afternoon' | 'evening' | 'night';
+
+export function dayPeriod(t: number): DayPeriod {
   const h = new Date(t).getHours();
-  if (h < 5) return '심야 드라이브';
-  if (h < 11) return '아침 드라이브';
-  if (h < 17) return '오후 드라이브';
-  if (h < 21) return '저녁 드라이브';
-  return '밤 드라이브';
+  if (h < 5) return 'lateNight';
+  if (h < 11) return 'morning';
+  if (h < 17) return 'afternoon';
+  if (h < 21) return 'evening';
+  return 'night';
 }

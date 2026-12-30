@@ -2,6 +2,7 @@ import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 
 import { addPoints, createDrive, finishDrive, getActiveDrive } from './db';
+import { getI18n } from './i18n';
 
 const TASK = 'drivelog-location';
 
@@ -41,6 +42,7 @@ export async function startOrResumeDrive(): Promise<StartResult> {
   }
   if (!(await Location.hasServicesEnabledAsync())) return 'services-off';
 
+  const { t } = getI18n();
   // 이미 등록돼 있어도 다시 호출한다. 앱이 강제 종료된 뒤에는 등록만 남고
   // 실제 수집은 멈춰 있을 수 있으며, 재호출하면 옵션만 갱신된다.
   await Location.startLocationUpdatesAsync(TASK, {
@@ -51,8 +53,8 @@ export async function startOrResumeDrive(): Promise<StartResult> {
     pausesUpdatesAutomatically: false,
     showsBackgroundLocationIndicator: true,
     foregroundService: {
-      notificationTitle: '주행 기록 중',
-      notificationBody: '경로와 속도를 기록하고 있어요.',
+      notificationTitle: t('record.notificationTitle'),
+      notificationBody: t('record.notificationBody'),
       notificationColor: '#FF7A1A',
     },
   });
