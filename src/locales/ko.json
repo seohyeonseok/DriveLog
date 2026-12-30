@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "취소",
+    "retryLater": "다시 시도해 주세요.",
+    "notFound": "기록을 찾을 수 없어요."
+  },
+  "metric": {
+    "distance": "거리",
+    "drivingTime": "주행 시간",
+    "avgSpeed": "평균 속도",
+    "maxSpeed": "최고 속도",
+    "stoppedTime": "정차 시간",
+    "totalTime": "전체 시간",
+    "elapsedTime": "경과 시간",
+    "driveCount": "횟수"
+  },
+  "driveTitle": {
+    "lateNight": "심야 드라이브",
+    "morning": "아침 드라이브",
+    "afternoon": "오후 드라이브",
+    "evening": "저녁 드라이브",
+    "night": "밤 드라이브"
+  },
+  "home": {
+    "emptyTitle": "아직 기록이 없어요",
+    "emptyBody": "출발하기 전에 주행 시작을 누르세요.\n화면을 꺼도 계속 기록합니다.",
+    "start": "주행 시작",
+    "resume": "기록 중인 주행 보기"
+  },
+  "record": {
+    "recording": "기록 중",
+    "searchingGps": "GPS 신호를 찾는 중",
+    "finish": "주행 종료",
+    "backToList": "목록으로 (기록은 계속됩니다)",
+    "confirmTitle": "주행을 종료할까요?",
+    "confirmKeep": "계속 기록",
+    "confirmFinish": "종료",
+    "tooShortTitle": "저장하지 않았어요",
+    "tooShortBody": "이동 거리가 너무 짧은 주행이에요.",
+    "finishFailed": "종료하지 못했어요",
+    "openSettings": "설정 열기",
+    "retry": "다시 시도",
+    "goBack": "돌아가기",
+    "notificationTitle": "주행 기록 중",
+    "notificationBody": "경로와 속도를 기록하고 있어요."
+  },
+  "problem": {
+    "denied": "주행을 기록하려면 위치 권한이 필요해요. 설정에서 위치를 허용해 주세요.",
+    "imprecise": "대략적인 위치로는 경로를 그릴 수 없어요. 설정에서 정확한 위치를 켜 주세요.",
+    "services-off": "기기의 위치 서비스가 꺼져 있어요. 켠 다음 다시 시도해 주세요.",
+    "error": "위치 수집을 시작하지 못했어요. 다시 시도해 주세요."
+  },
+  "detail": {
+    "slow": "느림",
+    "fast": "빠름",
+    "start": "출발",
+    "end": "도착",
+    "share": "공유 카드 만들기",
+    "delete": "기록 삭제",
+    "deleteTitle": "이 기록을 삭제할까요?",
+    "deleteBody": "삭제하면 되돌릴 수 없어요.",
+    "deleteConfirm": "삭제"
+  },
+  "chart": {
+    "title": "속도",
+    "hint": "그래프를 눌러 확인",
+    "a11y": "시간별 속도 그래프, 최고 %{max}"
+  },
+  "share": {
+    "title": "공유 카드",
+    "takePhoto": "사진 촬영",
+    "pickPhoto": "앨범에서 선택",
+    "ratio": "비율",
+    "layout": "레이아웃",
+    "layoutBottom": "하단 지표",
+    "layoutRoute": "경로 강조",
+    "layoutMinimal": "미니멀",
+    "metrics": "표시할 지표",
+    "save": "저장",
+    "share": "공유하기",
+    "saved": "사진 앱에 저장했어요",
+    "failed": "문제가 생겼어요",
+    "cameraTitle": "카메라 권한이 필요해요",
+    "cameraBody": "설정에서 카메라를 허용해 주세요.",
+    "photosTitle": "사진 저장 권한이 필요해요",
+    "photosBody": "설정에서 사진 추가를 허용해 주세요."
+  }
+}

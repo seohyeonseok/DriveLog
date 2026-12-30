@@ -3,22 +3,65 @@
 자동차 주행을 기록하고, 기록을 사진에 얹어 SNS용 이미지로 만드는 iOS / Android 앱.
 
 - **주행 기록**: 경로, 거리, 주행·정차 시간, 평균·최고 속도. 화면을 꺼도 계속 기록한다.
-- **시각화**: 속도별 색으로 그린 경로, 시간별 속도 그래프, 이번 달 합계
+- **시각화**: 지도 위에 속도별 색으로 그린 경로 (iOS는 Apple 지도, Android는 Google 지도), 시간별 속도 그래프, 이번 달 합계
 - **공유 카드**: 촬영하거나 고른 사진에 지표와 경로를 합성 (비율 3종, 레이아웃 3종, 지표 선택)
+
+한국어와 영어를 지원하며, 단위(km/마일)와 날짜·시간 표기는 기기의 지역 설정을 따른다.
 
 데이터는 모두 기기 안(SQLite)에만 저장하며 서버는 없다.
 
 ## 실행
 
-백그라운드 위치 수집 때문에 Expo Go가 아닌 개발 빌드가 필요하다.
+맥에서 직접 빌드한다. 지도와 백그라운드 위치 수집 때문에 Expo Go에서는 실행할 수 없다.
+
+준비물: Node 22 이상, Xcode와 CocoaPods(iOS), Android Studio와 JDK 17(Android)
 
 ```sh
 npm install
-npm run ios -- --device      # macOS + Xcode
-npm run android -- --device  # Android Studio (SDK)
+npm run ios -- --device
+npm run android -- --device
 ```
 
-로컬 빌드 환경이 없으면 Expo 계정으로 클라우드 빌드할 수 있다: `npx eas-cli@latest build --profile development`
+iPhone에 처음 설치할 때는 `ios/`의 `.xcworkspace`를 Xcode로 열어 Signing & Capabilities에서 자신의 팀을 고른다.
+
+`ios/`와 `android/`는 첫 실행 때 `app.json`과 `app.config.js`로부터 생성된다. 이미 생성된 뒤에 앱 ID, 권한 문구, 지도 키, 지원 언어 같은 네이티브 설정을 바꿨다면 다시 만들어야 반영된다.
+
+```sh
+npx expo prebuild --clean
+```
+
+## Android Google 지도 키
+
+키가 없어도 앱은 동작한다. 이때 Android 상세 화면에는 지도 대신 경로 선만 나온다. iOS는 Apple 지도라 키가 필요 없다.
+
+1. [Google Cloud Console](https://console.cloud.google.com/apis)에서 프로젝트를 만들고 결제 계정을 연결한다. 요금은 [Google Maps Platform 가격표](https://mapsplatform.google.com/pricing/)에서 확인한다.
+2. API 라이브러리에서 **Maps SDK for Android**를 사용 설정한다.
+3. 앱 서명의 SHA-1 지문을 확인한다. 개발용은 `npx expo prebuild --platform android`로 `android/`를 만든 뒤 아래 명령으로 볼 수 있다.
+
+   ```sh
+   keytool -list -v -keystore android/app/debug.keystore -alias androiddebugkey -storepass android
+   ```
+
+4. [사용자 인증 정보](https://console.cloud.google.com/apis/credentials)에서 **API 키**를 만들고 제한을 건다.
+   - 애플리케이션 제한: **Android 앱** → 패키지 이름 `com.seohyeonseok.drivelog`와 3번의 SHA-1
+   - API 제한: **Maps SDK for Android**만
+5. `.env.example`을 `.env.local`로 복사하고 키를 넣는다. `.env.local`은 커밋되지 않는다.
+6. `npx expo prebuild --platform android --clean` 후 `npm run android`로 다시 빌드한다.
+
+Play 스토어에 올린 뒤에는 Google이 앱에 다시 서명하므로, Play Console의 앱 무결성 메뉴에 있는 **앱 서명 키**의 SHA-1도 4번 제한에 추가해야 한다. 빠뜨리면 스토어에서 받은 앱에서만 지도가 비어 보인다.
+
+개발용 debug 키는 React Native 프로젝트가 공통으로 쓰는 공개된 키다. 출시용 API 키는 앱 서명 키의 SHA-1만 허용해 따로 만드는 편이 안전하다.
+
+## 언어 추가
+
+예를 들어 일본어(`ja`)를 추가하려면:
+
+1. `src/locales/en.json`을 `ja.json`으로 복사해 번역한다. `%{max}` 같은 치환자는 그대로 둔다.
+2. `src/locales/native/en.json`을 `ja.json`으로 복사해 번역한다. (iOS 권한 요청 문구)
+3. `src/locales/index.ts`에 `ja`를 등록한다.
+4. `npm test`로 빠진 문구가 없는지 확인하고 `npx expo prebuild --clean` 후 다시 빌드한다.
+
+지역별 번역은 `pt-BR`, `zh-Hant`처럼 이름 붙인다. 지원하지 않는 언어의 기기에는 영어로 표시한다.
 
 ## 검사
 
@@ -35,13 +78,16 @@ npm run typecheck && npm run lint && npm test
 | `src/lib/metrics.ts` | GPS 필터링과 지표 집계 (순수 함수, 테스트 대상) |
 | `src/lib/route.ts` | 경로 투영과 속도 구간 (순수 함수, 테스트 대상) |
 | `src/lib/db.ts` | SQLite 스키마, 마이그레이션, 조회 |
+| `src/lib/i18n.ts` | 번역(`t`)과 지역별 표기(`fmt`) |
+| `src/locales/` | 언어별 문구. `native/`는 권한 요청 문구 |
+| `src/components/RouteMap.tsx` | 상세 화면 지도. 지도를 못 쓰면 경로 선으로 대체 |
 | `src/components/ShareCard.tsx` | 공유 카드. 미리보기를 그대로 1080px 폭 이미지로 캡처 |
 | `src/app/` | 화면 (Expo Router): 목록, 기록, 상세, 공유 |
 
 위치 태스크는 DB에 쓰기만 하고 화면은 DB를 읽기만 한다. 그래서 앱이 강제 종료돼도 그때까지의 기록이 남고, 다시 열면 이어서 기록할 수 있다.
 
-## 출시 전에 정할 것
+## 출시 전에 할 것
 
-- 앱 ID `com.drivelog.app`은 임시값이다. 스토어에 한 번 올리면 바꿀 수 없다.
 - `assets/`의 아이콘은 Expo 기본 이미지다.
-- 경로는 배경 지도 없이 선으로만 그린다.
+- Android 출시용 서명 키를 만들어야 한다. 생성된 프로젝트의 release 빌드는 debug 키로 서명된다.
+- 앱 ID `com.seohyeonseok.drivelog`는 스토어에 한 번 올리면 바꿀 수 없다.

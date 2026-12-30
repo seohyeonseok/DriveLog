@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
-import { formatDuration, formatKmh } from '@/lib/format';
+import { formatDuration } from '@/lib/format';
+import { useI18n } from '@/lib/i18n';
 import type { TrackPoint } from '@/lib/metrics';
 import { downsample, toPath } from '@/lib/route';
 import { colors } from '@/theme';
@@ -14,6 +15,7 @@ const AXIS_W = 30;
 
 /** 시간에 따른 속도. 손가락을 대고 움직이면 그 시점의 값을 보여준다. */
 export function SpeedChart({ points, width }: { points: TrackPoint[]; width: number }) {
+  const { t, fmt } = useI18n();
   const [touchX, setTouchX] = useState<number | null>(null);
   const data = useMemo(() => downsample(points, 240), [points]);
   if (data.length < 2) return null;
@@ -21,29 +23,34 @@ export function SpeedChart({ points, width }: { points: TrackPoint[]; width: num
   const t0 = data[0].t;
   const plotW = width - AXIS_W;
   const span = data[data.length - 1].t - t0;
-  const peak = data.reduce((m, p) => Math.max(m, (p.speed ?? 0) * 3.6), 0);
-  // 눈금은 20km/h 단위의 두 칸
-  const axisMax = Math.max(40, Math.ceil(peak / 40) * 40);
-  const y = (kmh: number) => HEIGHT - (kmh / axisMax) * (HEIGHT - TOP);
-  const xy = data.map((p) => ({ x: ((p.t - t0) / span) * plotW, y: y((p.speed ?? 0) * 3.6), p }));
+  const peak = data.reduce((m, p) => Math.max(m, p.speed ?? 0), 0);
+  // 눈금은 두 칸, 최댓값은 40(km/h 또는 mph)의 배수
+  const axisMax = Math.max(40, Math.ceil(fmt.speedValue(peak) / 40) * 40);
+  const y = (speed: number) => HEIGHT - (speed / axisMax) * (HEIGHT - TOP);
+  const xy = data.map((p) => ({ x: ((p.t - t0) / span) * plotW, y: y(fmt.speedValue(p.speed ?? 0)), p }));
   const active =
     touchX === null
       ? null
       : xy.reduce((a, b) => (Math.abs(b.x - touchX) < Math.abs(a.x - touchX) ? b : a));
 
+  const speedText = (mps: number) => {
+    const { value, unit } = fmt.speed(mps);
+    return `${value} ${unit}`;
+  };
+
   return (
     <View>
       <View style={styles.header}>
-        <Text style={styles.title}>속도</Text>
+        <Text style={styles.title}>{t('chart.title')}</Text>
         <Text style={active ? styles.readout : styles.axis}>
           {active
-            ? `${formatDuration(active.p.t - t0)} · ${formatKmh(active.p.speed ?? 0)} km/h`
-            : '그래프를 눌러 확인'}
+            ? `${formatDuration(active.p.t - t0)} · ${speedText(active.p.speed ?? 0)}`
+            : t('chart.hint')}
         </Text>
       </View>
       <View
         accessible
-        accessibilityLabel={`시간별 속도 그래프, 최고 ${Math.round(peak)} km/h`}
+        accessibilityLabel={t('chart.a11y', { max: speedText(peak) })}
         onStartShouldSetResponder={() => true}
         onResponderTerminationRequest={() => false}
         onResponderGrant={(e) => setTouchX(e.nativeEvent.locationX)}

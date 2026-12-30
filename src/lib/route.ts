@@ -54,9 +54,24 @@ export function projectRoute(
 export const toPath = (pts: { x: number; y: number }[]) =>
   pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('');
 
+/** 경로 전체가 여유 있게 들어오는 지도 영역 */
+export function routeRegion(route: RoutePoint[]) {
+  const lats = route.map((p) => p.lat);
+  const lons = route.map((p) => p.lon);
+  const [minLat, maxLat] = [Math.min(...lats), Math.max(...lats)];
+  const [minLon, maxLon] = [Math.min(...lons), Math.max(...lons)];
+  return {
+    latitude: (minLat + maxLat) / 2,
+    longitude: (minLon + maxLon) / 2,
+    // 아주 짧은 경로에서 지나치게 확대되지 않도록 하한을 둔다
+    latitudeDelta: Math.max((maxLat - minLat) * 1.3, 0.005),
+    longitudeDelta: Math.max((maxLon - minLon) * 1.3, 0.005),
+  };
+}
+
 /** 속도 구간별로 이어진 선을 묶는다. 구간마다 앞 선의 끝점에서 시작해 끊김이 없다. */
-export function speedSegments(pts: XY[], maxSpeed: number, steps: number) {
-  const out: { step: number; pts: XY[] }[] = [];
+export function speedSegments<T extends { speed: number }>(pts: T[], maxSpeed: number, steps: number) {
+  const out: { step: number; pts: T[] }[] = [];
   for (let i = 1; i < pts.length; i++) {
     const ratio = maxSpeed > 0 ? pts[i].speed / maxSpeed : 0;
     const step = Math.max(0, Math.min(steps - 1, Math.floor(ratio * steps)));

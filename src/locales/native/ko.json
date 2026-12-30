@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "주행 경로와 속도, 거리를 기록하기 위해 위치를 사용합니다. 기록 중에는 화면을 꺼도 위치가 계속 수집됩니다.",
+    "NSCameraUsageDescription": "공유 카드의 배경 사진을 촬영하기 위해 카메라를 사용합니다.",
+    "NSPhotoLibraryUsageDescription": "공유 카드의 배경 사진을 고르기 위해 사진에 접근합니다.",
+    "NSPhotoLibraryAddUsageDescription": "완성한 공유 카드를 사진 앱에 저장합니다."
+  }
+}

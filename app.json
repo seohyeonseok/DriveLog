@@ -9,11 +9,14 @@
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0E1013",
     "ios": {
-      "bundleIdentifier": "com.drivelog.app",
-      "supportsTablet": false
+      "bundleIdentifier": "com.seohyeonseok.drivelog",
+      "supportsTablet": false,
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true
+      }
     },
     "android": {
-      "package": "com.drivelog.app",
+      "package": "com.seohyeonseok.drivelog",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -29,7 +32,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "주행 경로와 속도, 거리를 기록하기 위해 위치를 사용합니다. 기록 중에는 화면을 꺼도 위치가 계속 수집됩니다.",
+          "locationWhenInUsePermission": "Your location is used to record your route, speed and distance. While recording, it continues to be collected with the screen off.",
           "locationAlwaysAndWhenInUsePermission": false,
           "locationAlwaysPermission": false,
           "motionUsagePermission": false,
@@ -41,20 +44,22 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "공유 카드의 배경 사진을 촬영하기 위해 카메라를 사용합니다.",
-          "photosPermission": "공유 카드의 배경 사진을 고르기 위해 사진에 접근합니다.",
+          "cameraPermission": "The camera is used to take background photos for share cards.",
+          "photosPermission": "Your photos are used to choose a background for share cards.",
           "microphonePermission": false
         }
       ],
       [
         "expo-media-library",
         {
-          "photosPermission": "공유 카드의 배경 사진을 고르기 위해 사진에 접근합니다.",
-          "savePhotosPermission": "완성한 공유 카드를 사진 앱에 저장합니다.",
+          "photosPermission": "Your photos are used to choose a background for share cards.",
+          "savePhotosPermission": "Finished share cards are saved to your photo library.",
           "granularPermissions": []
         }
       ]
     ],
-    "experiments": { "typedRoutes": true }
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }

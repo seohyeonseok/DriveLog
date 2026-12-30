@@ -1,0 +1,88 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "retryLater": "Please try again.",
+    "notFound": "Drive not found."
+  },
+  "metric": {
+    "distance": "Distance",
+    "drivingTime": "Driving time",
+    "avgSpeed": "Avg speed",
+    "maxSpeed": "Top speed",
+    "stoppedTime": "Stopped time",
+    "totalTime": "Total time",
+    "elapsedTime": "Elapsed time",
+    "driveCount": "Drives"
+  },
+  "driveTitle": {
+    "lateNight": "Late night drive",
+    "morning": "Morning drive",
+    "afternoon": "Afternoon drive",
+    "evening": "Evening drive",
+    "night": "Night drive"
+  },
+  "home": {
+    "emptyTitle": "No drives yet",
+    "emptyBody": "Tap Start drive before you set off.\nRecording continues with the screen off.",
+    "start": "Start drive",
+    "resume": "View current drive"
+  },
+  "record": {
+    "recording": "Recording",
+    "searchingGps": "Searching for GPS",
+    "finish": "End drive",
+    "backToList": "Back to list (keeps recording)",
+    "confirmTitle": "End this drive?",
+    "confirmKeep": "Keep recording",
+    "confirmFinish": "End",
+    "tooShortTitle": "Drive not saved",
+    "tooShortBody": "The distance was too short.",
+    "finishFailed": "Couldn't end the drive",
+    "openSettings": "Open Settings",
+    "retry": "Try again",
+    "goBack": "Go back",
+    "notificationTitle": "Recording your drive",
+    "notificationBody": "Logging your route and speed."
+  },
+  "problem": {
+    "denied": "Location access is needed to record a drive. Allow it in Settings.",
+    "imprecise": "An approximate location isn't enough to draw your route. Turn on precise location in Settings.",
+    "services-off": "Location services are off on this device. Turn them on and try again.",
+    "error": "Couldn't start location updates. Please try again."
+  },
+  "detail": {
+    "slow": "Slow",
+    "fast": "Fast",
+    "start": "Start",
+    "end": "End",
+    "share": "Create share card",
+    "delete": "Delete drive",
+    "deleteTitle": "Delete this drive?",
+    "deleteBody": "This can't be undone.",
+    "deleteConfirm": "Delete"
+  },
+  "chart": {
+    "title": "Speed",
+    "hint": "Touch the chart for details",
+    "a11y": "Speed over time, top speed %{max}"
+  },
+  "share": {
+    "title": "Share card",
+    "takePhoto": "Take photo",
+    "pickPhoto": "Choose photo",
+    "ratio": "Aspect ratio",
+    "layout": "Layout",
+    "layoutBottom": "Stats",
+    "layoutRoute": "Route",
+    "layoutMinimal": "Minimal",
+    "metrics": "Stats to show",
+    "save": "Save",
+    "share": "Share",
+    "saved": "Saved to Photos",
+    "failed": "Something went wrong",
+    "cameraTitle": "Camera access needed",
+    "cameraBody": "Allow camera access in Settings.",
+    "photosTitle": "Photo access needed",
+    "photosBody": "Allow adding photos in Settings."
+  }
+}
