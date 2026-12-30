@@ -1,7 +1,7 @@
 import * as Location from 'expo-location';
 import { useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import MapView, { type LatLng } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -20,18 +20,21 @@ type Props = {
   bottomInset: number;
 };
 
-async function locate(onFound: (c: LatLng) => void): Promise<boolean> {
+async function locate(onGranted: () => void, onFound: (c: LatLng) => void) {
   // 처음 한 번만 묻는다. 거절한 사람에게 홈에 올 때마다 다시 묻지 않는다.
   let permission = await Location.getForegroundPermissionsAsync();
   if (permission.status === Location.PermissionStatus.UNDETERMINED) {
     permission = await Location.requestForegroundPermissionsAsync();
   }
-  if (!permission.granted) return false;
+  if (!permission.granted) return;
+  onGranted();
   const last = await Location.getLastKnownPositionAsync();
   if (last) onFound(last.coords);
-  const now = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+  // Android의 Balanced는 와이파이·기지국만 써서 실패할 수 있다. 그때만 GPS를 켠다.
+  const now = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }).catch(
+    () => Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High })
+  );
   onFound(now.coords);
-  return true;
 }
 
 /** 홈 화면 배경의 3D 지도. 지도 키나 보여줄 위치가 없으면 그림으로 그린 도시로 대체한다. */
@@ -44,20 +47,22 @@ export function HomeMap({ width, height, fallback, bottomInset }: Props) {
   useEffect(() => {
     if (!canShowMap || !focused) return;
     let cancelled = false;
-    locate((c) => {
-      if (!cancelled) setHere({ latitude: c.latitude, longitude: c.longitude });
-    }).then(
-      (ok) => {
-        if (!cancelled) setGranted(ok);
+    locate(
+      () => {
+        if (!cancelled) setGranted(true);
       },
+      (c) => {
+        if (!cancelled) setHere({ latitude: c.latitude, longitude: c.longitude });
+      }
       // 위치 서비스가 꺼져 있거나 실내라 못 찾은 경우. 배경일 뿐이므로 알리지 않는다.
-      (e) => console.log('홈 지도 위치 확인 실패', e)
-    );
+    ).catch((e) => console.log('홈 지도 위치 확인 실패', e));
     return () => {
       cancelled = true;
     };
   }, [focused]);
 
+  // Apple 지도는 아래 안전 영역을 스스로 더하고, Google 지도는 더하지 않는다
+  const mapBottom = Platform.OS === 'ios' ? bottomInset - insets.bottom : bottomInset;
   const center = here ?? fallback;
   if (!canShowMap || !center) return <CityBackdrop width={width} height={height} />;
 
@@ -70,8 +75,8 @@ export function HomeMap({ width, height, fallback, bottomInset }: Props) {
       <MapView
         style={StyleSheet.absoluteFill}
         // altitude는 Apple 지도, zoom은 Google 지도에서 쓴다
-        camera={{ center, pitch: 60, heading: 20, altitude: 900, zoom: 16.5 }}
-        mapPadding={{ top: 0, left: 8, right: 8, bottom: bottomInset - insets.bottom }}
+        camera={{ center, pitch: 60, heading: 20, altitude: 900, zoom: 17.5 }}
+        mapPadding={{ top: 0, left: 8, right: 8, bottom: mapBottom }}
         userInterfaceStyle="dark"
         showsBuildings
         // 기록 중에는 이 화면이 뒤에 남아 있으므로 위치 표시를 꺼 배터리를 아낀다
