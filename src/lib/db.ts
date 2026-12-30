@@ -1,0 +1,155 @@
+import { openDatabaseSync } from 'expo-sqlite';
+
+import { defaultTitle } from './format';
+import { summarize, type DriveStats, type TrackPoint } from './metrics';
+import { toRoute, type RoutePoint } from './route';
+
+export type Drive = DriveStats & {
+  id: number;
+  title: string;
+  startedAt: number;
+  endedAt: number;
+  /** 목록 썸네일과 공유 카드용으로 솎아낸 경로 */
+  route: RoutePoint[];
+};
+
+/** 이보다 짧으면 주행으로 저장하지 않는다 */
+const MIN_DRIVE_M = 50;
+
+const db = openDatabaseSync('drivelog.db');
+db.execSync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+
+// 스키마를 바꿀 때는 기존 항목을 고치지 말고 뒤에 추가한다
+const MIGRATIONS = [
+  `CREATE TABLE drives (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     title TEXT NOT NULL,
+     started_at INTEGER NOT NULL,
+     ended_at INTEGER,
+     distance_m REAL NOT NULL DEFAULT 0,
+     moving_ms INTEGER NOT NULL DEFAULT 0,
+     max_speed REAL NOT NULL DEFAULT 0,
+     avg_speed REAL NOT NULL DEFAULT 0,
+     route TEXT NOT NULL DEFAULT '[]'
+   );
+   CREATE TABLE points (
+     drive_id INTEGER NOT NULL REFERENCES drives(id) ON DELETE CASCADE,
+     t INTEGER NOT NULL,
+     lat REAL NOT NULL,
+     lon REAL NOT NULL,
+     speed REAL,
+     accuracy REAL,
+     altitude REAL,
+     PRIMARY KEY (drive_id, t)
+   ) WITHOUT ROWID;`,
+];
+
+const version =
+  db.getFirstSync<{ user_version: number }>('PRAGMA user_version')?.user_version ?? 0;
+for (let v = version; v < MIGRATIONS.length; v++) {
+  db.withTransactionSync(() => {
+    db.execSync(`${MIGRATIONS[v]} PRAGMA user_version = ${v + 1};`);
+  });
+}
+
+type DriveRow = {
+  id: number;
+  title: string;
+  started_at: number;
+  ended_at: number;
+  distance_m: number;
+  moving_ms: number;
+  max_speed: number;
+  avg_speed: number;
+  route: string;
+};
+
+const fromRow = (r: DriveRow): Drive => ({
+  id: r.id,
+  title: r.title,
+  startedAt: r.started_at,
+  endedAt: r.ended_at,
+  distanceM: r.distance_m,
+  movingMs: r.moving_ms,
+  maxSpeed: r.max_speed,
+  avgSpeed: r.avg_speed,
+  route: JSON.parse(r.route),
+});
+
+/** 종료되지 않은 주행. 앱이 강제 종료돼도 남아 있어 이어서 기록할 수 있다. */
+export type ActiveDrive = { id: number; startedAt: number };
+
+export const getActiveDrive = (): ActiveDrive | null =>
+  db.getFirstSync<ActiveDrive>(
+    'SELECT id, started_at AS startedAt FROM drives WHERE ended_at IS NULL ORDER BY id DESC LIMIT 1'
+  );
+
+export function createDrive(startedAt: number): ActiveDrive {
+  const { lastInsertRowId } = db.runSync(
+    'INSERT INTO drives (title, started_at) VALUES (?, ?)',
+    defaultTitle(startedAt),
+    startedAt
+  );
+  return { id: lastInsertRowId, startedAt };
+}
+
+export function addPoints(driveId: number, points: TrackPoint[]) {
+  db.withTransactionSync(() => {
+    for (const p of points) {
+      db.runSync(
+        'INSERT OR IGNORE INTO points (drive_id, t, lat, lon, speed, accuracy, altitude) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        driveId,
+        p.t,
+        p.lat,
+        p.lon,
+        p.speed,
+        p.accuracy,
+        p.altitude
+      );
+    }
+  });
+}
+
+export const getPoints = (driveId: number, afterT = 0): TrackPoint[] =>
+  db.getAllSync<TrackPoint>(
+    'SELECT t, lat, lon, speed, accuracy, altitude FROM points WHERE drive_id = ? AND t > ? ORDER BY t',
+    driveId,
+    afterT
+  );
+
+/** 집계를 저장하고 주행을 끝낸다. 너무 짧은 주행은 지우고 false를 돌려준다. */
+export function finishDrive(driveId: number, endedAt: number): boolean {
+  const { stats, points } = summarize(getPoints(driveId));
+  if (stats.distanceM < MIN_DRIVE_M) {
+    deleteDrive(driveId);
+    return false;
+  }
+  db.runSync(
+    'UPDATE drives SET ended_at = ?, distance_m = ?, moving_ms = ?, max_speed = ?, avg_speed = ?, route = ? WHERE id = ?',
+    endedAt,
+    stats.distanceM,
+    stats.movingMs,
+    stats.maxSpeed,
+    stats.avgSpeed,
+    JSON.stringify(toRoute(points)),
+    driveId
+  );
+  return true;
+}
+
+export const listDrives = (): Drive[] =>
+  db
+    .getAllSync<DriveRow>('SELECT * FROM drives WHERE ended_at IS NOT NULL ORDER BY started_at DESC')
+    .map(fromRow);
+
+export function getDrive(id: number): Drive | null {
+  const row = db.getFirstSync<DriveRow>(
+    'SELECT * FROM drives WHERE id = ? AND ended_at IS NOT NULL',
+    id
+  );
+  return row ? fromRow(row) : null;
+}
+
+export function deleteDrive(id: number) {
+  db.runSync('DELETE FROM drives WHERE id = ?', id);
+}

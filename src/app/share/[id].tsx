@@ -1,0 +1,178 @@
+import * as ImagePicker from 'expo-image-picker';
+import * as MediaLibrary from 'expo-media-library';
+import { useLocalSearchParams } from 'expo-router';
+import * as Sharing from 'expo-sharing';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
+import {
+  Alert,
+  PixelRatio,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { captureRef } from 'react-native-view-shot';
+
+import {
+  LAYOUTS,
+  METRICS,
+  RATIOS,
+  ShareCard,
+  type LayoutKey,
+  type MetricKey,
+  type RatioKey,
+} from '@/components/ShareCard';
+import { Button, Chip } from '@/components/ui';
+import { getDrive } from '@/lib/db';
+import { colors } from '@/theme';
+
+const OUTPUT_WIDTH = 1080;
+const PHOTO_OPTIONS: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.9 };
+
+const keysOf = <T extends object>(o: T) => Object.keys(o) as (keyof T)[];
+
+export default function Share() {
+  const id = Number(useLocalSearchParams<{ id: string }>().id);
+  const insets = useSafeAreaInsets();
+  const window = useWindowDimensions();
+  const cardRef = useRef<ComponentRef<typeof View>>(null);
+  const drive = useMemo(() => getDrive(id), [id]);
+
+  const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [photoReady, setPhotoReady] = useState(true);
+  const [ratio, setRatio] = useState<RatioKey>('4:5');
+  const [layout, setLayout] = useState<LayoutKey>('bottom');
+  // 최고 속도는 공개 게시물에 남기기 민감할 수 있어 기본값에서 뺐다
+  const [selected, setSelected] = useState<MetricKey[]>(['distance', 'time', 'avg']);
+  const [busy, setBusy] = useState(false);
+
+  if (!drive) return <Text style={styles.section}>기록을 찾을 수 없어요.</Text>;
+
+  // 9:16에서도 카드 전체가 한 화면에 보이도록 높이를 제한한다
+  const width = Math.min(window.width - 32, window.height * 0.58 * RATIOS[ratio]);
+  const height = width / RATIOS[ratio];
+  const metrics = keysOf(METRICS).filter((k) => selected.includes(k));
+
+  const run = async (action: () => Promise<void>) => {
+    setBusy(true);
+    try {
+      await action();
+    } catch (e) {
+      console.warn(e);
+      Alert.alert('문제가 생겼어요', '다시 시도해 주세요.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const applyPhoto = (result: ImagePicker.ImagePickerResult) => {
+    if (result.canceled || result.assets[0].uri === photoUri) return;
+    setPhotoReady(false);
+    setPhotoUri(result.assets[0].uri);
+  };
+
+  const takePhoto = () =>
+    run(async () => {
+      const permission = await ImagePicker.requestCameraPermissionsAsync();
+      if (!permission.granted) {
+        Alert.alert('카메라 권한이 필요해요', '설정에서 카메라를 허용해 주세요.');
+        return;
+      }
+      applyPhoto(await ImagePicker.launchCameraAsync(PHOTO_OPTIONS));
+    });
+
+  const pickPhoto = () =>
+    run(async () => applyPhoto(await ImagePicker.launchImageLibraryAsync(PHOTO_OPTIONS)));
+
+  const capture = () => {
+    // 출력 크기를 iOS는 포인트로, Android는 픽셀로 받는다
+    const scale = Platform.OS === 'ios' ? PixelRatio.get() : 1;
+    return captureRef(cardRef, {
+      format: 'jpg',
+      quality: 0.95,
+      width: OUTPUT_WIDTH / scale,
+      height: Math.round(OUTPUT_WIDTH / RATIOS[ratio]) / scale,
+    });
+  };
+
+  const share = () =>
+    run(async () => {
+      const uri = await capture();
+      await Sharing.shareAsync(uri.startsWith('file://') ? uri : `file://${uri}`, {
+        mimeType: 'image/jpeg',
+        UTI: 'public.jpeg',
+      });
+    });
+
+  const save = () =>
+    run(async () => {
+      const permission = await MediaLibrary.requestPermissionsAsync(true);
+      if (!permission.granted) {
+        Alert.alert('사진 저장 권한이 필요해요', '설정에서 사진 추가를 허용해 주세요.');
+        return;
+      }
+      const uri = await capture();
+      await MediaLibrary.Asset.create(uri.startsWith('file://') ? uri : `file://${uri}`);
+      Alert.alert('사진 앱에 저장했어요');
+    });
+
+  const toggle = (key: MetricKey) =>
+    setSelected((s) => (s.includes(key) ? s.filter((k) => k !== key) : [...s, key]));
+
+  return (
+    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24 }}>
+      <View style={{ alignItems: 'center' }}>
+        <ShareCard
+          ref={cardRef}
+          drive={drive}
+          photoUri={photoUri}
+          metrics={metrics}
+          layout={layout}
+          width={width}
+          height={height}
+          onPhotoLoad={() => setPhotoReady(true)}
+        />
+      </View>
+
+      <View style={[styles.row, { marginTop: 16 }]}>
+        <Button label="사진 촬영" variant="secondary" onPress={takePhoto} disabled={busy} style={styles.half} />
+        <Button label="앨범에서 선택" variant="secondary" onPress={pickPhoto} disabled={busy} style={styles.half} />
+      </View>
+
+      <Text style={styles.section}>비율</Text>
+      <View style={styles.row}>
+        {keysOf(RATIOS).map((k) => (
+          <Chip key={k} label={k} selected={ratio === k} onPress={() => setRatio(k)} />
+        ))}
+      </View>
+
+      <Text style={styles.section}>레이아웃</Text>
+      <View style={styles.row}>
+        {keysOf(LAYOUTS).map((k) => (
+          <Chip key={k} label={LAYOUTS[k]} selected={layout === k} onPress={() => setLayout(k)} />
+        ))}
+      </View>
+
+      <Text style={styles.section}>표시할 지표</Text>
+      <View style={styles.row}>
+        {keysOf(METRICS).map((k) => (
+          <Chip key={k} label={METRICS[k].label} selected={selected.includes(k)} onPress={() => toggle(k)} />
+        ))}
+      </View>
+
+      <View style={[styles.row, { marginTop: 28 }]}>
+        <Button label="저장" variant="secondary" onPress={save} disabled={busy || !photoReady} style={styles.half} />
+        <Button label="공유하기" onPress={share} disabled={busy || !photoReady} style={styles.half} />
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  section: { color: colors.text, fontSize: 15, fontWeight: '700', marginTop: 20, marginBottom: 10 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  half: { flex: 1 },
+});
