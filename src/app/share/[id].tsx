@@ -71,17 +71,10 @@ export default function Share() {
   const [scrollEnabled, setScrollEnabled] = useState(true);
   const [ratio, setRatio] = useState<RatioKey>('4:5');
   const [layout, setLayout] = useState<LayoutKey>('bottom');
-  // 제스처 시작 시점의 변환과 진행 중인 이동·확대를 함께 들고 있어야
-  // 한 손가락 이동과 두 손가락 확대가 서로를 덮어쓰지 않는다
-  const gestureRef = useRef<{
-    start: PhotoTransform;
-    dx: number;
-    dy: number;
-    factor: number;
-    focalX: number;
-    focalY: number;
-    active: number;
-  } | null>(null);
+  // 지금까지 적용된 변환과, 마지막으로 반영한 이동 거리·배율
+  const gestureRef = useRef<{ transform: PhotoTransform; x: number; y: number; scale: number; active: number } | null>(
+    null
+  );
   // 최고 속도는 공개 게시물에 남기기 민감할 수 있어 기본값에서 뺐다
   const [selected, setSelected] = useState<MetricKey[]>(['distance', 'time', 'avg']);
   const [busy, setBusy] = useState(false);
@@ -99,23 +92,30 @@ export default function Share() {
   // 비율·레이아웃이 바뀌면 새 프레임 기준으로 다시 가둔다
   const shownTransform = photo ? clampPhotoTransform(photoTransform, frame, photo) : photoTransform;
 
-  const applyGesture = () => {
+  // 움직인 만큼만 차례로 더해야 한 손가락 이동과 두 손가락 확대·이동이 서로 어긋나지 않는다
+  const panBy = (x: number, y: number) => {
+    const g = gestureRef.current;
+    if (!g || !photo) return;
+    g.transform = panPhoto(g.transform, x - g.x, y - g.y, frame, photo);
+    Object.assign(g, { x, y });
+    setPhotoTransform(g.transform);
+  };
+
+  const pinchBy = (scale: number, focalX: number, focalY: number) => {
     const g = gestureRef.current;
     if (!g || !photo) return;
     // 사진 영역은 카드 안에서 여백만큼 안쪽에 있다 (필름 다이어리)
-    const { x: offsetX, y: offsetY } = shareBackdropOffset(layout, width, options.position);
-    const focal = {
-      x: g.focalX - offsetX - frame.width / 2,
-      y: g.focalY - offsetY - frame.height / 2,
-    };
-    setPhotoTransform(panPhoto(pinchPhoto(g.start, g.factor, focal, frame, photo), g.dx, g.dy, frame, photo));
+    const offset = shareBackdropOffset(layout, width, options.position);
+    const focal = { x: focalX - offset.x - frame.width / 2, y: focalY - offset.y - frame.height / 2 };
+    g.transform = pinchPhoto(g.transform, scale / g.scale, focal, frame, photo);
+    g.scale = scale;
+    setPhotoTransform(g.transform);
   };
 
-  const beginGesture = () => {
+  const beginGesture = (reset: { x: number; y: number } | { scale: number }) => {
     setScrollEnabled(false);
-    if (!gestureRef.current) {
-      gestureRef.current = { start: shownTransform, dx: 0, dy: 0, factor: 1, focalX: width / 2, focalY: height / 2, active: 0 };
-    }
+    gestureRef.current ??= { transform: shownTransform, x: 0, y: 0, scale: 1, active: 0 };
+    Object.assign(gestureRef.current, reset);
     gestureRef.current.active += 1;
   };
 
@@ -135,28 +135,15 @@ export default function Share() {
     .runOnJS(true)
     .enabled(!!photo)
     .minDistance(2)
-    .onBegin(() => beginGesture())
-    .onUpdate((e) => {
-      const g = gestureRef.current;
-      if (!g) return;
-      g.dx = e.translationX;
-      g.dy = e.translationY;
-      applyGesture();
-    })
+    .onBegin(() => beginGesture({ x: 0, y: 0 }))
+    .onUpdate((e) => panBy(e.translationX, e.translationY))
     .onFinalize(() => endGesture());
 
   const pinch = Gesture.Pinch()
     .runOnJS(true)
     .enabled(!!photo)
-    .onBegin(() => beginGesture())
-    .onUpdate((e) => {
-      const g = gestureRef.current;
-      if (!g) return;
-      g.factor = e.scale;
-      g.focalX = e.focalX;
-      g.focalY = e.focalY;
-      applyGesture();
-    })
+    .onBegin(() => beginGesture({ scale: 1 }))
+    .onUpdate((e) => pinchBy(e.scale, e.focalX, e.focalY))
     .onFinalize(() => endGesture());
 
   const doubleTap = Gesture.Tap()
