@@ -125,7 +125,9 @@ export default function Share() {
     setSelected((s) => (s.includes(key) ? s.filter((k) => k !== key) : [...s, key]));
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24 }}>
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24 }}>
       <View style={{ alignItems: 'center' }}>
         <ShareCard
           ref={cardRef}
