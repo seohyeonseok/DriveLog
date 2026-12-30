@@ -72,6 +72,7 @@ export default function Home() {
   return (
     <View style={{ flex: 1 }}>
       <FlatList
+        contentInsetAdjustmentBehavior="automatic"
         data={drives}
         keyExtractor={(d) => String(d.id)}
         renderItem={({ item }) => <DriveRow drive={item} />}

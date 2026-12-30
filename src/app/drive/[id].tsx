@@ -39,7 +39,9 @@ export default function DriveDetail() {
     ]);
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: insets.bottom + 24 }}>
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: insets.bottom + 24 }}>
       <Stack.Screen options={{ title: driveTitle(t, drive) }} />
       <Text style={styles.muted}>
         {fmt.date(drive.startedAt)} {fmt.time(drive.startedAt)}–{fmt.time(drive.endedAt)}
