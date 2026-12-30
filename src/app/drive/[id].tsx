@@ -8,13 +8,16 @@ import { SpeedChart } from '@/components/SpeedChart';
 import { Button, Card, Stat } from '@/components/ui';
 import { deleteDrive, getDrive, getPoints } from '@/lib/db';
 import { formatDuration } from '@/lib/format';
+import { drivingMetrics } from '@/lib/driveMetrics';
 import { driveTitle, useI18n } from '@/lib/i18n';
+import { driveInsights } from '@/lib/insights';
 import { summarize } from '@/lib/metrics';
 import { toRoute } from '@/lib/route';
 import { colors, SPEED_RAMP } from '@/theme';
 
 export default function DriveDetail() {
-  const { t, fmt } = useI18n();
+  const i18n = useI18n();
+  const { t, fmt } = i18n;
   const id = Number(useLocalSearchParams<{ id: string }>().id);
   const insets = useSafeAreaInsets();
   const inner = useWindowDimensions().width - 64;
@@ -22,6 +25,8 @@ export default function DriveDetail() {
   const points = useMemo(() => summarize(getPoints(id)).points, [id]);
   // 지도는 확대할 수 있어 저장된 썸네일용 경로보다 촘촘하게 그린다
   const route = useMemo(() => toRoute(points, 600), [points]);
+
+  const insights = useMemo(() => driveInsights(points, fmt.units), [points, fmt.units]);
 
   if (!drive) return <Text style={styles.missing}>{t('common.notFound')}</Text>;
 
@@ -73,6 +78,17 @@ export default function DriveDetail() {
           <Stat label={t('metric.totalTime')} value={formatDuration(drive.endedAt - drive.startedAt)} />
         </View>
       </Card>
+      <Card style={{ gap: 16 }}>
+        <Text style={styles.title}>{t('detail.driving')}</Text>
+        <View style={styles.grid}>
+          {drivingMetrics(drive, insights, i18n).map(({ key, ...stat }) => (
+            <View key={key} style={styles.cell}>
+              <Stat {...stat} />
+            </View>
+          ))}
+        </View>
+        <Text style={styles.note}>{t('detail.drivingNote')}</Text>
+      </Card>
       <Card>
         <SpeedChart points={points} width={inner} />
       </Card>
@@ -90,4 +106,8 @@ const styles = StyleSheet.create({
   muted: { color: colors.muted, fontSize: 14 },
   legend: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, marginTop: 12 },
   row: { flexDirection: 'row', gap: 12 },
+  title: { color: colors.text, fontSize: 16, fontWeight: '700' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 16 },
+  cell: { width: '50%', paddingRight: 12, flexDirection: 'row' },
+  note: { color: colors.muted, fontSize: 13, lineHeight: 18 },
 });

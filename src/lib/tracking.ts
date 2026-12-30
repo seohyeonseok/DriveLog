@@ -1,5 +1,6 @@
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
+import { PermissionsAndroid, Platform } from 'react-native';
 
 import { addPoints, createDrive, finishDrive, getActiveDrive } from './db';
 import { getI18n } from './i18n';
@@ -41,6 +42,11 @@ export async function startOrResumeDrive(): Promise<StartResult> {
     return 'imprecise';
   }
   if (!(await Location.hasServicesEnabledAsync())) return 'services-off';
+
+  // Android 13부터는 허용해야 기록 중 알림이 보인다. 거부해도 기록은 계속되므로 결과는 보지 않는다.
+  if (Platform.OS === 'android' && Platform.Version >= 33) {
+    await PermissionsAndroid.request('android.permission.POST_NOTIFICATIONS');
+  }
 
   const { t } = getI18n();
   // 이미 등록돼 있어도 다시 호출한다. 앱이 강제 종료된 뒤에는 등록만 남고

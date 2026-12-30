@@ -12,7 +12,17 @@
     "stoppedTime": "정차 시간",
     "totalTime": "전체 시간",
     "elapsedTime": "경과 시간",
-    "driveCount": "횟수"
+    "driveCount": "횟수",
+    "sprint": "0–%{speed}",
+    "accelG": "최대 가속",
+    "brakeG": "최대 감속",
+    "cornerG": "최대 코너링",
+    "corners": "코너 수",
+    "bestSplit": "최고 %{distance} 평균",
+    "nonstop": "최장 논스톱",
+    "stops": "정차 횟수",
+    "climb": "오른 높이",
+    "elevationRange": "고도 차"
   },
   "driveTitle": {
     "lateNight": "심야 드라이브",
@@ -59,7 +69,9 @@
     "delete": "기록 삭제",
     "deleteTitle": "이 기록을 삭제할까요?",
     "deleteBody": "삭제하면 되돌릴 수 없어요.",
-    "deleteConfirm": "삭제"
+    "deleteConfirm": "삭제",
+    "driving": "드라이빙",
+    "drivingNote": "GPS로 계산한 참고값이에요. 짧고 급한 움직임은 실제보다 작게 나올 수 있어요."
   },
   "chart": {
     "title": "속도",
@@ -83,6 +95,12 @@
     "cameraTitle": "카메라 권한이 필요해요",
     "cameraBody": "설정에서 카메라를 허용해 주세요.",
     "photosTitle": "사진 저장 권한이 필요해요",
-    "photosBody": "설정에서 사진 추가를 허용해 주세요."
+    "photosBody": "설정에서 사진 추가를 허용해 주세요.",
+    "layoutBig": "빅 넘버",
+    "layoutStrip": "하단 띠",
+    "layoutRing": "스피드 링",
+    "layoutTelemetry": "텔레메트리",
+    "layoutSheet": "기록표",
+    "metricsHint": "먼저 고른 지표부터 나와요. 이 레이아웃에는 %{max}개까지 들어가요."
   }
 }

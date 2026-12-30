@@ -1,83 +1,55 @@
-import type { ComponentRef, Ref } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import type { ComponentRef, ReactNode, Ref } from 'react';
+import { Image, StyleSheet, Text, View, type TextStyle } from 'react-native';
+import Svg, { Defs, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import type { Drive } from '@/lib/db';
-import { formatDuration, type Formatter } from '@/lib/format';
+import type { MetricItem } from '@/lib/driveMetrics';
 import { driveTitle, useI18n, type TranslationKey } from '@/lib/i18n';
-import { colors } from '@/theme';
+import { speedProfile, toPath } from '@/lib/route';
+import { colors, SPEED_RAMP } from '@/theme';
 
 import { RouteView } from './RouteView';
-
-type Metric = {
-  label: TranslationKey;
-  value: (d: Drive, fmt: Formatter) => { value: string; unit?: string };
-};
-
-export const METRICS = {
-  distance: { label: 'metric.distance', value: (d, fmt) => fmt.distance(d.distanceM) },
-  time: { label: 'metric.drivingTime', value: (d) => ({ value: formatDuration(d.movingMs) }) },
-  avg: { label: 'metric.avgSpeed', value: (d, fmt) => fmt.speed(d.avgSpeed) },
-  max: { label: 'metric.maxSpeed', value: (d, fmt) => fmt.speed(d.maxSpeed) },
-} satisfies Record<string, Metric>;
-export type MetricKey = keyof typeof METRICS;
 
 /** value = 가로/세로 */
 export const RATIOS = { '4:5': 4 / 5, '1:1': 1, '9:16': 9 / 16 } as const;
 export type RatioKey = keyof typeof RATIOS;
 
+/** max: 들어가는 지표 수, shade: 사진 위를 어둡게 덮는 정도(위, 1/3 지점, 아래) */
 export const LAYOUTS = {
-  bottom: 'share.layoutBottom',
-  route: 'share.layoutRoute',
-  minimal: 'share.layoutMinimal',
-} as const satisfies Record<string, TranslationKey>;
+  bottom: { label: 'share.layoutBottom', max: 4, shade: [0.35, 0, 0.75] },
+  route: { label: 'share.layoutRoute', max: 4, shade: [0.5, 0.4, 0.75] },
+  minimal: { label: 'share.layoutMinimal', max: 1, shade: [0.35, 0, 0.75] },
+  big: { label: 'share.layoutBig', max: 3, shade: [0.45, 0.4, 0.6] },
+  strip: { label: 'share.layoutStrip', max: 4, shade: [0.4, 0.15, 0.85] },
+  ring: { label: 'share.layoutRing', max: 4, shade: [0.5, 0.5, 0.65] },
+  telemetry: { label: 'share.layoutTelemetry', max: 6, shade: [0.4, 0, 0.5] },
+  sheet: { label: 'share.layoutSheet', max: 8, shade: [0.4, 0.3, 0.6] },
+} as const satisfies Record<string, { label: TranslationKey; max: number; shade: [number, number, number] }>;
 export type LayoutKey = keyof typeof LAYOUTS;
 
 type Props = {
   ref?: Ref<ComponentRef<typeof View>>;
   drive: Drive;
   photoUri: string | null;
-  metrics: MetricKey[];
+  metrics: MetricItem[];
   layout: LayoutKey;
   width: number;
   height: number;
   onPhotoLoad: () => void;
 };
 
-/** 화면 미리보기이자 그대로 캡처되는 결과물. 모든 크기는 카드 폭에 비례한다. */
+/** u = 카드 폭의 1/100. 모든 크기를 여기에 비례시켜 미리보기와 결과물이 같게 한다. */
+type BodyProps = { drive: Drive; metrics: MetricItem[]; u: number; width: number; height: number };
+
+const PAD = 6;
+const HEADER = 6;
+
+/** 화면 미리보기이자 그대로 캡처되는 결과물 */
 export function ShareCard({ ref, drive, photoUri, metrics, layout, width, height, onPhotoLoad }: Props) {
   const { t, fmt } = useI18n();
   const u = width / 100;
-  const pad = u * 6;
-  const shadow = {
-    textShadowColor: 'rgba(0,0,0,0.5)',
-    textShadowRadius: u * 1.5,
-    textShadowOffset: { width: 0, height: 0 },
-  };
-  const [hero, ...rest] = metrics;
-
-  const metricText = (key: MetricKey, size: number) => {
-    const { value, unit }: ReturnType<Metric['value']> = METRICS[key].value(drive, fmt);
-    return (
-      <Text allowFontScaling={false} style={[styles.bold, shadow, { fontSize: u * size }]}>
-        {value}
-        {unit ? <Text style={{ fontSize: u * size * 0.45 }}> {unit}</Text> : null}
-      </Text>
-    );
-  };
-
-  const metricRow = (keys: MetricKey[]) => (
-    <View style={{ flexDirection: 'row', gap: u * 5 }}>
-      {keys.map((key) => (
-        <View key={key}>
-          <Text allowFontScaling={false} style={[styles.label, shadow, { fontSize: u * 3 }]}>
-            {t(METRICS[key].label)}
-          </Text>
-          {metricText(key, 6)}
-        </View>
-      ))}
-    </View>
-  );
+  const Body = BODIES[layout];
+  const { shade } = LAYOUTS[layout];
 
   return (
     // collapsable=false: Android가 이 View를 최적화로 없애면 캡처할 수 없다
@@ -91,75 +63,305 @@ export function ShareCard({ ref, drive, photoUri, metrics, layout, width, height
           onLoad={onPhotoLoad}
         />
       )}
-      <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
-        <Defs>
-          <LinearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#000" stopOpacity={layout === 'route' ? 0.5 : 0.35} />
-            <Stop offset="0.35" stopColor="#000" stopOpacity={layout === 'route' ? 0.4 : 0} />
-            <Stop offset="1" stopColor="#000" stopOpacity={0.75} />
-          </LinearGradient>
-        </Defs>
-        {photoUri && <Rect width={width} height={height} fill="url(#shade)" />}
-      </Svg>
+      {photoUri && (
+        // 카드 크기가 소수라 반올림되면 가장자리에 사진이 한 줄 새어 나온다. 조금 넘치게 덮는다.
+        <Svg width={width + 2} height={height + 2} style={styles.shade}>
+          <Defs>
+            <LinearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor="#000" stopOpacity={shade[0]} />
+              <Stop offset="0.35" stopColor="#000" stopOpacity={shade[1]} />
+              <Stop offset="1" stopColor="#000" stopOpacity={shade[2]} />
+            </LinearGradient>
+          </Defs>
+          <Rect width={width + 2} height={height + 2} fill="url(#shade)" />
+        </Svg>
+      )}
 
-      <View style={[StyleSheet.absoluteFill, { padding: pad, justifyContent: 'space-between' }]}>
-        <View style={styles.row}>
-          <Text allowFontScaling={false} style={[styles.bold, shadow, { fontSize: u * 4 }]}>
+      <View style={[StyleSheet.absoluteFill, { padding: u * PAD }]}>
+        <View style={[styles.between, { height: u * HEADER }]}>
+          <Label u={u} size={4} style={styles.bold}>
             {driveTitle(t, drive)}
-          </Text>
-          <Text allowFontScaling={false} style={[styles.label, shadow, { fontSize: u * 3.4 }]}>
+          </Label>
+          <Label u={u} size={3.4}>
             {fmt.date(drive.startedAt)}
-          </Text>
+          </Label>
         </View>
-
-        {layout === 'route' && (
-          <RouteView
-            route={drive.route}
-            width={width - pad * 2}
-            height={height - u * 48}
-            strokeWidth={u * 1.4}
-            color={colors.accent}
-          />
-        )}
-
-        <View style={[styles.row, { alignItems: 'flex-end' }]}>
-          {layout === 'minimal' ? (
-            hero && metricText(hero, 11)
-          ) : (
-            <View style={{ gap: u * 2, flexShrink: 1 }}>
-              {hero && (
-                <View>
-                  <Text allowFontScaling={false} style={[styles.label, shadow, { fontSize: u * 3 }]}>
-                    {t(METRICS[hero].label)}
-                  </Text>
-                  {metricText(hero, 15)}
-                </View>
-              )}
-              {rest.length > 0 && metricRow(rest)}
-            </View>
-          )}
-          {layout === 'bottom' && (
-            <RouteView
-              route={drive.route}
-              width={u * 24}
-              height={u * 24}
-              strokeWidth={u * 0.9}
-              color={colors.accent}
-            />
-          )}
-        </View>
+        <Body
+          drive={drive}
+          metrics={metrics}
+          u={u}
+          width={width - u * PAD * 2}
+          height={height - u * (PAD * 2 + HEADER)}
+        />
       </View>
-      <Text
-        allowFontScaling={false}
-        style={[styles.label, { position: 'absolute', right: pad, bottom: u * 2, fontSize: u * 2.4 }]}>
-        DriveLog
-      </Text>
+      <View style={[styles.brand, { right: u * PAD, bottom: u * 1.8, gap: u * 1.2 }]}>
+        <View style={{ width: u * 4, height: u * 0.7, borderRadius: u, backgroundColor: colors.accent }} />
+        <Label u={u} size={2.4}>
+          DriveLog
+        </Label>
+      </View>
     </View>
   );
 }
 
+function BottomBody({ drive, metrics, u }: BodyProps) {
+  return (
+    <View style={styles.bottomRow}>
+      <HeroAndRow metrics={metrics} u={u} />
+      <RouteView route={drive.route} width={u * 24} height={u * 24} strokeWidth={u * 0.9} color={colors.accent} />
+    </View>
+  );
+}
+
+function RouteBody({ drive, metrics, u, width, height }: BodyProps) {
+  return (
+    <View style={styles.fillBetween}>
+      <RouteView route={drive.route} width={width} height={height - u * 36} strokeWidth={u * 1.4} color={colors.accent} />
+      <HeroAndRow metrics={metrics} u={u} />
+    </View>
+  );
+}
+
+function MinimalBody({ metrics, u }: BodyProps) {
+  return (
+    <View style={styles.bottomRow}>{metrics[0] && <Value item={metrics[0]} u={u} size={11} />}</View>
+  );
+}
+
+/** 가운데에 큰 숫자를 쌓고 아래에 경로 */
+function BigBody({ drive, metrics, u, width, height }: BodyProps) {
+  // 정사각형처럼 낮은 카드에서는 숫자를 줄여 경로 자리를 남긴다
+  const size = height > width * 1.1 ? 17 : 12;
+  const routeHeight = Math.min(u * 60, height - metrics.length * u * (size * 1.25 + 6) - u * 6);
+  return (
+    <View style={[styles.fill, { alignItems: 'center', justifyContent: 'space-evenly' }]}>
+      {metrics.map((m) => (
+        <View key={m.key} style={{ alignItems: 'center' }}>
+          <Label u={u} size={3.6}>
+            {m.label}
+          </Label>
+          <Value item={m} u={u} size={size} />
+        </View>
+      ))}
+      <RouteView route={drive.route} width={width * 0.7} height={routeHeight} strokeWidth={u * 1.3} color={colors.accent} />
+    </View>
+  );
+}
+
+/** 속도별 색 경로와 맨 아래 한 줄 지표 */
+function StripBody({ drive, metrics, u, width, height }: BodyProps) {
+  return (
+    <View style={styles.fillBetween}>
+      <RouteView route={drive.route} width={width} height={height - u * 20} strokeWidth={u * 1.4} />
+      <View style={[styles.line, { flexDirection: 'row', paddingTop: u * 2.5, marginBottom: u * 1.5 }]}>
+        {metrics.map((m) => (
+          <Cell key={m.key} item={m} u={u} size={metrics.length > 3 ? 5.4 : 7} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+const RING_BARS = 90;
+
+/** 출발(12시)부터 시계 방향으로, 막대가 길수록 빨랐던 구간인 고리 */
+function RingBody({ drive, metrics, u, width, height }: BodyProps) {
+  const [hero, ...rest] = metrics;
+  const size = Math.min(width, height - u * (rest.length ? 19 : 6));
+  const c = size / 2;
+  const inner = size * 0.33;
+  const bars = speedProfile(drive.route, RING_BARS);
+  return (
+    <View style={[styles.fill, { alignItems: 'center', justifyContent: 'space-evenly' }]}>
+      <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+        <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
+          {bars.map((v, i) => {
+            const a = (i / RING_BARS) * 2 * Math.PI;
+            const outer = inner + size * (0.02 + 0.14 * v);
+            return (
+              <Line
+                key={i}
+                x1={c + inner * Math.sin(a)}
+                y1={c - inner * Math.cos(a)}
+                x2={c + outer * Math.sin(a)}
+                y2={c - outer * Math.cos(a)}
+                stroke={SPEED_RAMP[Math.min(SPEED_RAMP.length - 1, Math.floor(v * SPEED_RAMP.length))]}
+                strokeWidth={size * 0.012}
+                strokeLinecap="round"
+              />
+            );
+          })}
+        </Svg>
+        {hero && (
+          <View style={{ width: inner * 1.7, alignItems: 'center' }}>
+            <Label u={u} size={3.2}>
+              {hero.label}
+            </Label>
+            <Value item={hero} u={u} size={12} />
+          </View>
+        )}
+      </View>
+      {rest.length > 0 && (
+        <View style={{ flexDirection: 'row' }}>
+          {rest.map((m) => (
+            <Cell key={m.key} item={m} u={u} size={6} center />
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** 속도 그래프와 지표 표를 담은 계기판 */
+function TelemetryBody({ drive, metrics, u, width }: BodyProps) {
+  const inner = width - u * 8;
+  const h = u * 22;
+  const profile = speedProfile(drive.route, 120);
+  const xy = profile.map((v, i) => ({ x: (i / (profile.length - 1)) * inner, y: h - v * h * 0.92 }));
+  return (
+    <View style={styles.fillEnd}>
+      <Panel u={u}>
+        <Svg width={inner} height={h}>
+          {[0.08, 0.38, 0.69].map((y) => (
+            <Line key={y} x1={0} x2={inner} y1={h * y} y2={h * y} stroke="#fff" strokeOpacity={0.15} strokeWidth={u * 0.2} />
+          ))}
+          {xy.length > 1 && (
+            <>
+              <Path d={`${toPath(xy)}L${inner} ${h}L0 ${h}Z`} fill={colors.accent} fillOpacity={0.2} />
+              <Path d={toPath(xy)} stroke={colors.accent} strokeWidth={u * 0.7} strokeLinejoin="round" fill="none" />
+            </>
+          )}
+        </Svg>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: u * 2.5, marginTop: u * 3 }}>
+          {metrics.map((m) => (
+            <View key={m.key} style={{ width: '33.3%', flexDirection: 'row' }}>
+              <Cell item={m} u={u} size={5.6} />
+            </View>
+          ))}
+        </View>
+      </Panel>
+    </View>
+  );
+}
+
+/** 지표를 많이 담는 표. 자리가 남으면 위에 경로를 그린다. */
+function SheetBody({ drive, metrics, u, width, height }: BodyProps) {
+  const routeHeight = height - u * (metrics.length * 7.4 + 12);
+  return (
+    <View style={[styles.fill, { justifyContent: 'flex-end' }]}>
+      {routeHeight > u * 16 && (
+        <View style={[styles.fill, { justifyContent: 'center', alignItems: 'center' }]}>
+          <RouteView route={drive.route} width={width} height={Math.min(routeHeight, u * 80)} strokeWidth={u * 1.2} />
+        </View>
+      )}
+      <Panel u={u}>
+        {metrics.map((m, i) => (
+          <View key={m.key} style={[styles.between, i > 0 && styles.line, { height: u * 7.4 }]}>
+            <Label u={u} size={3.4}>
+              {m.label}
+            </Label>
+            <Value item={m} u={u} size={5} />
+          </View>
+        ))}
+      </Panel>
+    </View>
+  );
+}
+
+const BODIES: Record<LayoutKey, (props: BodyProps) => ReactNode> = {
+  bottom: BottomBody,
+  route: RouteBody,
+  minimal: MinimalBody,
+  big: BigBody,
+  strip: StripBody,
+  ring: RingBody,
+  telemetry: TelemetryBody,
+  sheet: SheetBody,
+};
+
+function HeroAndRow({ metrics, u }: { metrics: MetricItem[]; u: number }) {
+  const [hero, ...rest] = metrics;
+  return (
+    <View style={{ gap: u * 2, flexShrink: 1 }}>
+      {hero && (
+        <View>
+          <Label u={u} size={3}>
+            {hero.label}
+          </Label>
+          <Value item={hero} u={u} size={15} />
+        </View>
+      )}
+      {rest.length > 0 && (
+        <View style={{ flexDirection: 'row', gap: u * 4 }}>
+          {rest.map((m) => (
+            <View key={m.key} style={{ flexShrink: 1 }}>
+              <Label u={u} size={3}>
+                {m.label}
+              </Label>
+              <Value item={m} u={u} size={6} />
+            </View>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+
+function Cell({ item, u, size, center }: { item: MetricItem; u: number; size: number; center?: boolean }) {
+  return (
+    <View style={{ flex: 1, paddingRight: center ? 0 : u, alignItems: center ? 'center' : 'flex-start' }}>
+      <Label u={u} size={2.8}>
+        {item.label}
+      </Label>
+      <Value item={item} u={u} size={size} />
+    </View>
+  );
+}
+
+const Panel = ({ u, children }: { u: number; children: ReactNode }) => (
+  <View style={[styles.panel, { borderRadius: u * 3, padding: u * 4, marginBottom: u * 1.5 }]}>{children}</View>
+);
+
+type LabelProps = { u: number; size: number; style?: TextStyle; children: ReactNode };
+
+const Label = ({ u, size, style, children }: LabelProps) => (
+  <Text
+    allowFontScaling={false}
+    numberOfLines={1}
+    adjustsFontSizeToFit
+    style={[styles.label, shadow(u), { fontSize: u * size }, style]}>
+    {children}
+  </Text>
+);
+
+const Value = ({ item, u, size }: { item: MetricItem; u: number; size: number }) => (
+  <Text
+    allowFontScaling={false}
+    numberOfLines={1}
+    adjustsFontSizeToFit
+    style={[styles.bold, shadow(u), { fontSize: u * size }]}>
+    {item.value}
+    {item.unit ? <Text style={{ fontSize: u * Math.max(size * 0.45, 2.8) }}> {item.unit}</Text> : null}
+  </Text>
+);
+
+const shadow = (u: number): TextStyle => ({
+  textShadowColor: 'rgba(0,0,0,0.5)',
+  textShadowRadius: u * 1.5,
+  textShadowOffset: { width: 0, height: 0 },
+});
+
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  bold: { color: '#fff', fontWeight: '800' },
-  label: { color: 'rgba(255,255,255,0.85)', fontWeight: '600' },
+  shade: { position: 'absolute', top: 0, left: 0 },
+  fill: { flex: 1 },
+  bottomRow: { flex: 1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
+  fillEnd: { flex: 1, justifyContent: 'flex-end' },
+  fillBetween: { flex: 1, justifyContent: 'space-between' },
+  between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  line: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.35)' },
+  panel: { backgroundColor: 'rgba(8,10,13,0.72)' },
+  brand: { position: 'absolute', flexDirection: 'row', alignItems: 'center' },
+  // Android는 글자 위아래에 여백을 더 넣어 iOS보다 자리를 차지한다
+  bold: { color: '#fff', fontWeight: '800', fontVariant: ['tabular-nums'], includeFontPadding: false },
+  label: { color: 'rgba(255,255,255,0.85)', fontWeight: '600', includeFontPadding: false },
 });

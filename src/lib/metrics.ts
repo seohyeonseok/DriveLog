@@ -53,11 +53,16 @@ export function travelHeading(points: LatLon[]): number | null {
   if (!last) return null;
   const from = points.findLast((p) => haversineM(p, last) >= HEADING_BASE_M);
   if (!from) return null;
-  const dLon = rad(last.lon - from.lon);
-  const y = Math.sin(dLon) * Math.cos(rad(last.lat));
+  return headingBetween(from, last);
+}
+
+/** 두 지점을 잇는 방향(북쪽 0, 시계 방향 도) */
+export function headingBetween(from: LatLon, to: LatLon): number {
+  const dLon = rad(to.lon - from.lon);
+  const y = Math.sin(dLon) * Math.cos(rad(to.lat));
   const x =
-    Math.cos(rad(from.lat)) * Math.sin(rad(last.lat)) -
-    Math.sin(rad(from.lat)) * Math.cos(rad(last.lat)) * Math.cos(dLon);
+    Math.cos(rad(from.lat)) * Math.sin(rad(to.lat)) -
+    Math.sin(rad(from.lat)) * Math.cos(rad(to.lat)) * Math.cos(dLon);
   return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
 }
 
