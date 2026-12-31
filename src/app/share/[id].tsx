@@ -518,7 +518,12 @@ export default function Share() {
         Alert.alert(t('share.storyFallback'));
       };
       if (!appId) return fallback();
-      if (Platform.OS === 'ios' && !(await Linking.canOpenURL('instagram-stories://share'))) return fallback();
+      // Android는 인스타가 없으면 라이브러리가 Play 스토어를 열어 버리므로 먼저 확인한다
+      const installed =
+        Platform.OS === 'ios'
+          ? await Linking.canOpenURL('instagram-stories://share')
+          : (await RNShare.isPackageInstalled('com.instagram.android')).isInstalled;
+      if (!installed) return fallback();
       try {
         await RNShare.shareSingle({
           social: Social.InstagramStories,
