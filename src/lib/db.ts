@@ -1,6 +1,11 @@
 import { openDatabaseSync } from 'expo-sqlite';
 
 import { summarize, type DriveStats, type TrackPoint } from './metrics';
+import {
+  parseRecordSettings,
+  serializeRecordSettings,
+  type RecordSettings,
+} from './recordSettings';
 import { toRoute, type RoutePoint } from './route';
 
 export type Drive = DriveStats & {
@@ -50,6 +55,11 @@ const MIGRATIONS: (string | (() => void))[] = [
       if (points.length > 1) saveSummary(id, stats, points);
     }
   },
+  // 기록 화면 꾸미기(지표·경로 색)처럼 앱 전체에 남는 설정
+  `CREATE TABLE settings (
+     key TEXT PRIMARY KEY,
+     value TEXT NOT NULL
+   );`,
 ];
 
 const version =
@@ -167,4 +177,20 @@ export function getDrive(id: number): Drive | null {
 
 export function deleteDrive(id: number) {
   db.runSync('DELETE FROM drives WHERE id = ?', id);
+}
+
+const RECORD_SETTINGS_KEY = 'recordSettings';
+
+export const getRecordSettings = (): RecordSettings =>
+  parseRecordSettings(
+    db.getFirstSync<{ value: string }>('SELECT value FROM settings WHERE key = ?', RECORD_SETTINGS_KEY)
+      ?.value
+  );
+
+export function saveRecordSettings(settings: RecordSettings) {
+  db.runSync(
+    'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+    RECORD_SETTINGS_KEY,
+    serializeRecordSettings(settings)
+  );
 }
