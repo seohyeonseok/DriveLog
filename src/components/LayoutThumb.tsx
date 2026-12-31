@@ -24,7 +24,7 @@ type Props = {
 
 /**
  * 레이아웃 썸네일. 이름을 읽지 않고도 고를 수 있게 레이아웃마다 다른 특징을 그린다.
- * 실제 카드를 12장 그리면 사진·지도까지 겹쳐 무거우므로 하늘 커버 위에 배치만 간략히 얹는다.
+ * 실제 카드를 레이아웃 수만큼 그리면 사진·지도까지 겹쳐 무거우므로 하늘 커버 위에 배치만 간략히 얹는다.
  */
 export function LayoutThumb({ layout, label, selected, startedAt, route, values, onPress }: Props) {
   return (
@@ -73,6 +73,14 @@ function Sketch({ layout, route, values }: Pick<Props, 'layout' | 'route' | 'val
     <RouteView route={route} width={width} height={height} strokeWidth={1.6} color={color} />
   );
   switch (layout) {
+    case 'record':
+      return (
+        <View style={[styles.fill, { alignItems: 'center', gap: 2 }]}>
+          {line(32, 13, colors.accent)}
+          <Num size={17}>{hero}</Num>
+          <NumRow values={rest} size={7} style={{ textAlign: 'center' }} />
+        </View>
+      );
     case 'centerStack':
       return (
         <View style={[styles.fill, styles.center, { gap: 1 }]}>

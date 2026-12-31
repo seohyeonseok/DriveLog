@@ -2,9 +2,11 @@ import * as ImagePicker from 'expo-image-picker';
 import * as MediaLibrary from 'expo-media-library';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
-import { useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
   Alert,
+  BackHandler,
+  Image,
   PixelRatio,
   Platform,
   Pressable,
@@ -21,6 +23,7 @@ import { captureRef } from 'react-native-view-shot';
 import {
   DEFAULT_SHARE_OPTIONS,
   editorialColor,
+  hasStickerColor,
   LAYOUTS,
   RATIOS,
   ShareCard,
@@ -31,6 +34,7 @@ import {
   type ShareCardOptions,
   type SharePhoto,
 } from '@/components/ShareCard';
+import { Checkerboard } from '@/components/Checkerboard';
 import { LayoutThumb } from '@/components/LayoutThumb';
 import { Button, Chip } from '@/components/ui';
 import { getDrive, getPoints, getShareTemplate, saveShareTemplate, type Drive } from '@/lib/db';
@@ -38,6 +42,7 @@ import { deleteDriveCover, getDriveCover, saveDriveCover } from '@/lib/driveCove
 import { allMetrics, type MetricKey } from '@/lib/driveMetrics';
 import { useI18n, type TranslationKey } from '@/lib/i18n';
 import { driveInsights } from '@/lib/insights';
+import { openInstagramStory, type StoryImages } from '@/lib/instagramStory';
 import {
   clampPhotoTransform,
   DEFAULT_PHOTO_TRANSFORM,
@@ -48,6 +53,7 @@ import {
 } from '@/lib/photoFrame';
 import {
   anchorX,
+  BACKGROUNDS,
   centerX,
   ELEMENT_COLORS,
   ELEMENT_FONTS,
@@ -59,6 +65,7 @@ import {
   snapPosition,
   updateElement,
   withMapScale,
+  type CardBackground,
   type ElementAlign,
   type ElementColorKey,
   type ElementFontKey,
@@ -109,13 +116,27 @@ const FONT_LABELS = {
   thin: 'share.fontThin',
   heavy: 'share.fontHeavy',
 } as const satisfies Record<ElementFontKey, TranslationKey>;
-const PRESET_SEEDS = ['centerStack', 'bottomBar', 'editorial'] as const;
+const PRESET_SEEDS = ['record', 'centerStack', 'bottomBar', 'editorial'] as const;
 const ROUTE_STYLE_LABELS = {
   line: 'share.routeLine',
   map: 'share.routeMap',
   off: 'share.routeOff',
 } as const satisfies Record<RouteStyle, TranslationKey>;
 type PresetSeed = (typeof PRESET_SEEDS)[number];
+const BACKGROUND_LABELS = {
+  photo: 'share.backgroundPhoto',
+  sky: 'share.backgroundSky',
+  transparent: 'share.backgroundTransparent',
+} as const satisfies Record<CardBackground, TranslationKey>;
+
+/**
+ * 투명 스티커를 스토리로 보내기 전에 배경 사진을 먼저 고르게 할지.
+ * 스티커만 보냈을 때 인스타그램에서 사진 배경으로 바꿀 수 없다고 실기기에서 확인되면 켠다.
+ */
+const ASK_STORY_PHOTO: boolean = false;
+const STORY_RATIO = 9 / 16;
+
+const fileUri = (uri: string) => (uri.startsWith('file://') ? uri : `file://${uri}`);
 
 export default function Share() {
   const i18n = useI18n();
@@ -135,14 +156,31 @@ export default function Share() {
   const points = useMemo(() => summarize(getPoints(id)).points, [id]);
   const insights = useMemo(() => driveInsights(points, fmt.units), [points, fmt.units]);
 
-  const [photo, setPhoto] = useState<SharePhoto | null>(null);
+  const [pickedPhoto, setPickedPhoto] = useState<SharePhoto | null>(null);
+  // 고르기 전에는 사진이 있으면 사진, 없으면 하늘이다
+  const [backgroundChoice, setBackgroundChoice] = useState<CardBackground | null>(null);
+  // 투명으로 바꾸면서 켜져 있던 지도를 껐을 때 이유를 알린다
+  const [mapTurnedOff, setMapTurnedOff] = useState(false);
+  const [storyFallback, setStoryFallback] = useState(false);
+  const [askingStoryPhoto, setAskingStoryPhoto] = useState(false);
+  const [storyPhoto, setStoryPhoto] = useState<string | null>(null);
+  const storyPhotoRef = useRef<ComponentRef<typeof View>>(null);
+  useEffect(() => {
+    if (!askingStoryPhoto) return;
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      setAskingStoryPhoto(false);
+      return true;
+    });
+    return () => back.remove();
+  }, [askingStoryPhoto]);
   const [photoReady, setPhotoReady] = useState(true);
   const [photoTransform, setPhotoTransform] = useState<PhotoTransform>(DEFAULT_PHOTO_TRANSFORM);
-  const [options, setOptions] = useState<ShareCardOptions>(DEFAULT_SHARE_OPTIONS);
+  const [chosenOptions, setOptions] = useState<ShareCardOptions>(DEFAULT_SHARE_OPTIONS);
+  // 고르기 전에는 레이아웃의 기본값을 따른다. 기록 스티커만 제목·날짜가 꺼져 있다.
+  const [titleChoice, setTitleChoice] = useState<boolean | null>(null);
   const [ratio, setRatio] = useState<RatioKey>('4:5');
-  // 똥손용 기본 감성은 센터 스택. 사진만 넣으면 바로 인스타 감성이 된다.
-  const [layout, setLayout] = useState<LayoutKey>('centerStack');
-  const [lastPreset, setLastPreset] = useState<PresetSeed>('centerStack');
+  const [layout, setLayout] = useState<LayoutKey>('record');
+  const [lastPreset, setLastPreset] = useState<PresetSeed>('record');
   // 저장한 내 템플릿이 있으면 자유 배치는 그 배치로 시작한다
   const [savedTemplate] = useState<FreeTemplate | null>(() => getShareTemplate());
   const [freeTemplate, setFreeTemplate] = useState<FreeTemplate | null>(savedTemplate);
@@ -180,9 +218,27 @@ export default function Share() {
   // 고른 순서를 지켜 첫 지표가 크게 나오게 한다
   const metrics = selected.flatMap((k) => available.find((m) => m.key === k) ?? []).slice(0, max);
   const free = layout === 'free';
+  const background =
+    backgroundChoice === 'photo' && !pickedPhoto ? 'sky' : (backgroundChoice ?? (pickedPhoto ? 'photo' : 'sky'));
+  const transparent = background === 'transparent';
+  const photo = background === 'photo' ? pickedPhoto : null;
+  const ready = !photo || photoReady;
+  const recordTitle = titleChoice ?? false;
+  const options: ShareCardOptions = {
+    ...chosenOptions,
+    background,
+    showTitle: layout === 'record' ? recordTitle : (titleChoice ?? true),
+    routeStyle:
+      chosenOptions.routeStyle === 'map' && (transparent || layout === 'record') ? 'line' : chosenOptions.routeStyle,
+  };
   const showsMap = options.routeStyle === 'map' && (free || layout === 'centerStack');
   const seed = () =>
-    seedFreeTemplate(lastPreset, selected, lastPreset === 'editorial' ? editorialColor(options, !!photo) : 'white');
+    seedFreeTemplate(
+      lastPreset,
+      selected,
+      transparent ? options.stickerColor : lastPreset === 'editorial' ? editorialColor(options, !!photo) : 'white',
+      lastPreset !== 'record' || recordTitle
+    );
   const baseTemplate = freeTemplate ?? seed();
   const shownTemplate = options.routeStyle === 'map' ? withMapScale(baseTemplate) : baseTemplate;
   const elementList = [
@@ -213,9 +269,11 @@ export default function Share() {
     if (key === 'free') {
       // 프리셋 감성에서 넘어오면 그 배치를 시작점으로 자유롭게 옮긴다
       placeMetrics(freeDirty && freeTemplate ? freeTemplate : seed(), selected);
-      if (!templateApplied.current && savedTemplate?.routeStyle) {
-        const { routeStyle } = savedTemplate;
-        setOptions((o) => ({ ...o, routeStyle }));
+      if (!templateApplied.current && savedTemplate) {
+        const { routeStyle, stickerColor, background: saved } = savedTemplate;
+        setOptions((o) => ({ ...o, routeStyle: routeStyle ?? o.routeStyle, stickerColor: stickerColor ?? o.stickerColor }));
+        // 이번에 직접 고른 배경이나 사진이 있으면 그대로 둔다
+        if (saved === 'transparent' && !backgroundChoice) setBackgroundChoice(saved);
       }
       templateApplied.current = true;
     }
@@ -232,6 +290,30 @@ export default function Share() {
   const chooseRouteStyle = (key: RouteStyle) => {
     setOptions((o) => ({ ...o, routeStyle: key }));
     if (free && key !== 'off' && shownTemplate.elements.route?.hidden) patchElement('route', { hidden: false });
+  };
+
+  const pickLibraryPhoto = () => ImagePicker.launchImageLibraryAsync(PHOTO_OPTIONS);
+
+  const chooseBackground = (key: CardBackground) => {
+    setMapTurnedOff(false);
+    if (key === 'photo') {
+      // 고른 사진이 없으면 앨범부터 연다. 취소하면 배경은 그대로다.
+      if (!pickedPhoto) return void pickPhoto();
+      if (background !== 'photo') setPhotoReady(false);
+    }
+    if (key === 'transparent' && chosenOptions.routeStyle === 'map') {
+      setOptions((o) => ({ ...o, routeStyle: 'line' }));
+      setMapTurnedOff(true);
+    }
+    setBackgroundChoice(key);
+  };
+
+  const titleHidden = free && !!shownTemplate.elements.title?.hidden;
+  const titleShown = options.showTitle && !titleHidden;
+  /** 자유 배치에서 숨겨 둔 제목은 요소도 함께 보이게 해야 카드가 바뀐다 */
+  const toggleTitle = () => {
+    setTitleChoice(!titleShown);
+    if (titleHidden) patchElement('title', { hidden: false });
   };
 
   /** 카드에 놓인 요소의 중심과 크기 (카드 비율) */
@@ -285,7 +367,7 @@ export default function Share() {
   // 고른 값이 숨겨지는 조합으로 바뀌면 기본값으로 되돌린다
   if (!positions.includes(options.position) || !aligns.includes(options.align)) {
     setOptions({
-      ...options,
+      ...chosenOptions,
       position: positions.includes(options.position) ? options.position : 'default',
       align: aligns.includes(options.align) ? options.align : 'default',
     });
@@ -404,6 +486,7 @@ export default function Share() {
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
+    setStoryFallback(false);
     try {
       await action();
     } catch (e) {
@@ -417,9 +500,10 @@ export default function Share() {
   const applyPhoto = (result: ImagePicker.ImagePickerResult) => {
     if (result.canceled) return;
     const asset = result.assets[0];
+    setBackgroundChoice('photo');
     if (asset.uri === photo?.uri) return;
     setPhotoReady(false);
-    setPhoto({ uri: asset.uri, width: asset.width, height: asset.height });
+    setPickedPhoto({ uri: asset.uri, width: asset.width, height: asset.height });
     setPhotoTransform(DEFAULT_PHOTO_TRANSFORM);
   };
 
@@ -434,13 +518,14 @@ export default function Share() {
     });
 
   const pickPhoto = () =>
-    run(async () => applyPhoto(await ImagePicker.launchImageLibraryAsync(PHOTO_OPTIONS)));
+    run(async () => applyPhoto(await pickLibraryPhoto()));
 
   const capture = () => {
     // 출력 크기를 iOS는 포인트로, Android는 픽셀로 받는다
     const scale = Platform.OS === 'ios' ? PixelRatio.get() : 1;
     return captureRef(cardRef, {
-      format: 'jpg',
+      // JPG는 투명한 곳을 담지 못한다
+      format: transparent ? 'png' : 'jpg',
       quality: 0.95,
       width: OUTPUT_WIDTH / scale,
       height: Math.round(OUTPUT_WIDTH / RATIOS[ratio]) / scale,
@@ -448,15 +533,16 @@ export default function Share() {
   };
 
   // 카드를 만들면(저장·공유) 그 카드가 홈 커버가 된다. 커버 저장이 실패해도 공유·저장은 계속한다.
-  const captureAsCover = async () => {
+  // 투명 스티커는 배경이 없어 커버로 쓰지 않는다.
+  const captureCard = async () => {
     // 지도 타일이 덜 그려진 채 찍히지 않게 잠시 기다린다. 인터넷이 느려도 저장은 막지 않는다.
     for (let i = 0; showsMap && !mapLoaded.current && i < 30; i++) {
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
-    const uri = await capture();
-    const showsTitle = options.showTitle && !(free && shownTemplate.elements.title?.hidden);
+    const uri = fileUri(await capture());
+    if (transparent) return uri;
     try {
-      await saveDriveCover(id, ratio, uri.startsWith('file://') ? uri : `file://${uri}`, showsTitle);
+      await saveDriveCover(id, ratio, uri, titleShown);
       setHasCover(true);
     } catch (e) {
       console.warn(e);
@@ -464,25 +550,71 @@ export default function Share() {
     return uri;
   };
 
-  const share = () =>
+  const openShareMenu = (uri: string) =>
+    Sharing.shareAsync(
+      uri,
+      transparent ? { mimeType: 'image/png', UTI: 'public.png' } : { mimeType: 'image/jpeg', UTI: 'public.jpeg' }
+    );
+
+  const share = () => run(async () => openShareMenu(await captureCard()));
+
+  /** 카드는 스토리 배경으로, 투명 스티커는 사진 위에 올릴 스티커로 보낸다 */
+  const sendStory = (backgroundPhoto?: string) =>
     run(async () => {
-      const uri = await captureAsCover();
-      await Sharing.shareAsync(uri.startsWith('file://') ? uri : `file://${uri}`, {
-        mimeType: 'image/jpeg',
-        UTI: 'public.jpeg',
-      });
+      const uri = await captureCard();
+      const images: StoryImages = transparent ? { sticker: uri, background: backgroundPhoto } : { background: uri };
+      if (await openInstagramStory(images)) return;
+      setStoryFallback(true);
+      await openShareMenu(uri);
     });
+
+  const shareToStory = () => {
+    if (transparent && ASK_STORY_PHOTO) setAskingStoryPhoto(true);
+    else void sendStory();
+  };
+
+  const pickStoryPhoto = async () => {
+    try {
+      const result = await pickLibraryPhoto();
+      setAskingStoryPhoto(false);
+      // 화면 밖에 스토리 크기로 그려지면 sendStoryPhoto가 이어받는다
+      if (!result.canceled) setStoryPhoto(result.assets[0].uri);
+    } catch (e) {
+      console.warn(e);
+      setAskingStoryPhoto(false);
+      Alert.alert(t('share.failed'), t('common.retryLater'));
+    }
+  };
+
+  /** 고른 사진을 스토리 크기로 줄여 스티커와 함께 보낸다. 원본은 너무 커서 넘기다 실패할 수 있다. */
+  const sendStoryPhoto = async () => {
+    const scale = Platform.OS === 'ios' ? PixelRatio.get() : 1;
+    try {
+      const uri = await captureRef(storyPhotoRef, {
+        format: 'jpg',
+        quality: 0.9,
+        width: OUTPUT_WIDTH / scale,
+        height: OUTPUT_WIDTH / STORY_RATIO / scale,
+      });
+      await sendStory(fileUri(uri));
+    } catch (e) {
+      console.warn(e);
+      Alert.alert(t('share.failed'), t('common.retryLater'));
+    } finally {
+      setStoryPhoto(null);
+    }
+  };
 
   const save = () =>
     run(async () => {
       // 사진 권한이 없어도 카드는 만들어진 것이므로 커버부터 적용한다
-      const uri = await captureAsCover();
+      const uri = await captureCard();
       const permission = await MediaLibrary.requestPermissionsAsync(true);
       if (!permission.granted) {
         Alert.alert(t('share.photosTitle'), t('share.photosBody'));
         return;
       }
-      await MediaLibrary.Asset.create(uri.startsWith('file://') ? uri : `file://${uri}`);
+      await MediaLibrary.Asset.create(uri);
       Alert.alert(t('share.saved'));
     });
 
@@ -502,6 +634,8 @@ export default function Share() {
       <View style={styles.preview}>
         <GestureDetector gesture={photoGesture}>
           <View style={{ width, height }}>
+            {/* 투명한 곳을 알려주는 바둑판. 캡처되는 카드 밖이라 결과물에 남지 않는다 */}
+            {transparent && <Checkerboard width={width} height={height} />}
             <View style={{ width: RENDER_WIDTH, transform: [{ scale: width / RENDER_WIDTH }], transformOrigin: 'top left' }}>
               <ShareCard
                 ref={cardRef}
@@ -570,17 +704,21 @@ export default function Share() {
         </View>
       </View>
 
-      {/* 저장·공유는 항상 보이는 자리에 고정한다 */}
+      {/* 스토리·저장·공유는 항상 보이는 자리에 고정한다 */}
       <View style={styles.actions}>
-        <Button label={t('share.save')} variant="secondary" onPress={save} disabled={busy || !photoReady} style={styles.half} />
-        <Button label={t('share.share')} onPress={share} disabled={busy || !photoReady} style={styles.half} />
+        <Button label={t('share.story')} onPress={shareToStory} disabled={busy || !ready} style={styles.story} />
+        <Button label={t('share.save')} variant="secondary" onPress={save} disabled={busy || !ready} style={styles.action} />
+        <Button label={t('share.share')} variant="secondary" onPress={share} disabled={busy || !ready} style={styles.action} />
       </View>
+      {storyFallback && <Text style={styles.notice}>{t('share.storyFallback')}</Text>}
 
       {/* 패널 안에서만 스크롤한다. 카드와 탭은 고정이라 결과가 사라지지 않는다. */}
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.panel}>
         {tab === 'photo' && (
           <>
-          {free ? (
+          {transparent ? (
+            <Text style={[styles.hint, { textAlign: 'center' }]}>{t('share.transparentPhotoHint')}</Text>
+          ) : free ? (
             <Text style={[styles.hint, { textAlign: 'center' }]}>{t('share.freeHint')}</Text>
           ) : photo ? (
             <>
@@ -600,10 +738,12 @@ export default function Share() {
           )}
 
           <View style={[styles.row, { marginTop: 16 }]}>
-            <Button label={t('share.takePhoto')} variant="secondary" onPress={takePhoto} disabled={busy} style={styles.half} />
-            <Button label={t('share.pickPhoto')} variant="secondary" onPress={pickPhoto} disabled={busy} style={styles.half} />
+            <Button label={t('share.takePhoto')} variant="secondary" onPress={takePhoto} disabled={busy || transparent} style={styles.half} />
+            <Button label={t('share.pickPhoto')} variant="secondary" onPress={pickPhoto} disabled={busy || transparent} style={styles.half} />
           </View>
-          <Text style={[styles.hint, { textAlign: 'center', marginTop: 28 }]}>{t('share.homeCoverHint')}</Text>
+          <Text style={[styles.hint, { textAlign: 'center', marginTop: 28 }]}>
+            {t(transparent ? 'share.transparentCoverHint' : 'share.homeCoverHint')}
+          </Text>
           {hasCover && (
             <View style={[styles.row, { justifyContent: 'center', marginTop: 8 }]}>
               <Chip label={t('share.resetHomeCover')} selected={false} onPress={resetCover} />
@@ -644,6 +784,34 @@ export default function Share() {
         )}
         {tab === 'customize' && (
           <>
+          <Text style={[styles.subSection, { marginTop: 0 }]}>{t('share.background')}</Text>
+          <View style={styles.row}>
+            {BACKGROUNDS.map((key) => (
+              <Chip
+                key={key}
+                label={t(BACKGROUND_LABELS[key])}
+                selected={background === key}
+                onPress={() => chooseBackground(key)}
+              />
+            ))}
+          </View>
+          {transparent && mapTurnedOff && <Text style={styles.hint}>{t('share.transparentMapOff')}</Text>}
+          {transparent && hasStickerColor(layout) && (
+            <>
+              <Text style={styles.subSection}>{t('share.textColor')}</Text>
+              <View style={styles.row}>
+                {(['white', 'black'] as const).map((key) => (
+                  <Chip
+                    key={key}
+                    label={t(COLOR_LABELS[key])}
+                    selected={options.stickerColor === key}
+                    onPress={() => setOptions((o) => ({ ...o, stickerColor: key }))}
+                  />
+                ))}
+              </View>
+            </>
+          )}
+
           {free && (
             <>
               <Text style={styles.subSection}>{t('share.freeElement')}</Text>
@@ -751,7 +919,12 @@ export default function Share() {
                   label={t('share.freeSaveTemplate')}
                   selected={false}
                   onPress={() => {
-                    saveShareTemplate({ ...shownTemplate, routeStyle: options.routeStyle });
+                    saveShareTemplate({
+                      ...shownTemplate,
+                      routeStyle: options.routeStyle,
+                      background,
+                      stickerColor: options.stickerColor,
+                    });
                     Alert.alert(t('share.freeSavedTemplate'));
                   }}
                 />
@@ -800,6 +973,8 @@ export default function Share() {
             </>
           )}
 
+          {!transparent && (
+            <>
           <Text style={styles.subSection}>{t('share.shade')}</Text>
           <View style={styles.row}>
             {(
@@ -817,8 +992,10 @@ export default function Share() {
               />
             ))}
           </View>
+            </>
+          )}
 
-          {layout === 'editorial' && (
+          {layout === 'editorial' && !transparent && (
             <>
               <Text style={styles.subSection}>{t('share.textColor')}</Text>
               <View style={styles.row}>
@@ -834,11 +1011,12 @@ export default function Share() {
             </>
           )}
 
-          {(layout === 'centerStack' || free) && (
+          {(layout === 'record' || layout === 'centerStack' || free) && (
             <>
               <Text style={styles.subSection}>{t('share.routeStyle')}</Text>
               <View style={styles.row}>
-                {ROUTE_STYLES.map((key) => (
+                {/* 투명 배경과 기록 스티커에서는 지도를 쓰지 않는다 */}
+                {ROUTE_STYLES.filter((key) => key !== 'map' || !(transparent || layout === 'record')).map((key) => (
                   <Chip
                     key={key}
                     label={t(ROUTE_STYLE_LABELS[key])}
@@ -854,8 +1032,8 @@ export default function Share() {
           <View style={[styles.row, { marginTop: 14 }]}>
             <Chip
               label={t('share.showTitle')}
-              selected={options.showTitle}
-              onPress={() => setOptions((o) => ({ ...o, showTitle: !o.showTitle }))}
+              selected={titleShown}
+              onPress={toggleTitle}
             />
             <Chip
               label={t('share.showBrand')}
@@ -883,10 +1061,40 @@ export default function Share() {
             accessibilityState={{ selected: tab === key }}
             onPress={() => setTab(key)}
             style={styles.tab}>
-            <Text style={[styles.tabLabel, tab === key && styles.tabLabelSelected]}>{label}</Text>
+            <Text
+              style={[
+                styles.tabLabel,
+                tab === key && styles.tabLabelSelected,
+                key === 'photo' && transparent && styles.tabLabelOff,
+              ]}>{label}</Text>
           </Pressable>
         ))}
       </View>
+
+      {/* 스토리 배경 사진. 보이지 않는 자리에 스토리 크기로 그려 캡처한다 */}
+      {storyPhoto && (
+        <View ref={storyPhotoRef} collapsable={false} style={styles.storyPhoto}>
+          <Image source={{ uri: storyPhoto }} style={StyleSheet.absoluteFill} resizeMode="cover" fadeDuration={0} onLoad={sendStoryPhoto} />
+        </View>
+      )}
+      {/* Modal로 띄우면 닫히는 동안 iOS가 공유 메뉴를 띄우지 못하고 멈춘다. 화면 안에 직접 그린다. */}
+      {askingStoryPhoto && (
+        <View style={StyleSheet.absoluteFill}>
+          <Pressable accessibilityLabel={t('common.cancel')} style={styles.sheetBackdrop} onPress={() => setAskingStoryPhoto(false)} />
+          <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
+            <Text style={styles.sheetTitle}>{t('share.storyPhotoTitle')}</Text>
+            <Button label={t('share.pickPhoto')} onPress={pickStoryPhoto} />
+            <Button
+              label={t('share.storyWithoutPhoto')}
+              variant="secondary"
+              onPress={() => {
+                setAskingStoryPhoto(false);
+                void sendStory();
+              }}
+            />
+          </View>
+        </View>
+      )}
     </View>
   );
 }
@@ -899,7 +1107,14 @@ const styles = StyleSheet.create({
   ratioChipSelected: { backgroundColor: colors.cream },
   ratioLabel: { color: colors.text, fontFamily: fonts.semiBold, fontSize: 12 },
   ratioLabelSelected: { color: colors.ink },
-  actions: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 6 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingBottom: 6 },
+  story: { width: '100%', minHeight: 50 },
+  action: { flex: 1, minHeight: 44 },
+  notice: { color: colors.muted, fontFamily: fonts.regular, fontSize: 13, textAlign: 'center', paddingHorizontal: 16, paddingBottom: 4 },
+  storyPhoto: { position: 'absolute', left: -RENDER_WIDTH * 2, top: 0, width: RENDER_WIDTH, height: RENDER_WIDTH / STORY_RATIO },
+  sheetBackdrop: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.5)' },
+  sheet: { gap: 10, padding: 16, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: colors.bgElevated },
+  sheetTitle: { color: colors.text, fontFamily: fonts.bold, fontSize: 17, textAlign: 'center', marginVertical: 8 },
   panel: { padding: 16, paddingTop: 8, paddingBottom: 20 },
   thumbRow: { gap: 10, paddingVertical: 4, paddingHorizontal: 2 },
   tabBar: {
@@ -910,6 +1125,7 @@ const styles = StyleSheet.create({
   },
   tab: { flex: 1, alignItems: 'center', paddingTop: 12, paddingBottom: 10, minHeight: 48 },
   tabLabel: { color: colors.muted, fontFamily: fonts.semiBold, fontSize: 13 },
+  tabLabelOff: { opacity: 0.45 },
   tabLabelSelected: { color: colors.accentSoft, fontFamily: fonts.bold },
   section: { color: colors.text, fontSize: 15, fontFamily: fonts.bold, marginTop: 20, marginBottom: 10 },
   subSection: { color: colors.muted, fontSize: 13, fontFamily: fonts.semiBold, marginTop: 12, marginBottom: 8 },

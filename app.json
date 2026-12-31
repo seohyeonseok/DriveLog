@@ -46,6 +46,7 @@
         }
       ],
       "expo-sharing",
+      ["react-native-share", { "ios": ["instagram-stories"], "android": ["com.instagram.android"] }],
       "expo-status-bar",
       [
         "expo-build-properties",

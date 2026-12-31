@@ -39,7 +39,18 @@ export type FreeElement = {
 export const ROUTE_STYLES = ['line', 'map', 'off'] as const;
 export type RouteStyle = (typeof ROUTE_STYLES)[number];
 
-export type FreeTemplate = { elements: Record<FreeElementId, FreeElement>; routeStyle?: RouteStyle };
+/** 카드 배경. 투명은 인스타 스토리 사진 위에 올리는 스티커다. */
+export const BACKGROUNDS = ['photo', 'sky', 'transparent'] as const;
+export type CardBackground = (typeof BACKGROUNDS)[number];
+/** 투명 스티커의 글자 색 */
+export type StickerColor = 'white' | 'black';
+
+export type FreeTemplate = {
+  elements: Record<FreeElementId, FreeElement>;
+  routeStyle?: RouteStyle;
+  background?: CardBackground;
+  stickerColor?: StickerColor;
+};
 
 export const MIN_SCALE = 0.6;
 export const MAX_SCALE = 1.8;
@@ -106,7 +117,7 @@ const element = (partial: Partial<FreeElement> & Pick<FreeElement, 'x' | 'y'>): 
 
 export const metricElementId = (key: string) => `metric:${key}`;
 
-export type FreePreset = 'centerStack' | 'bottomBar' | 'editorial';
+export type FreePreset = 'record' | 'centerStack' | 'bottomBar' | 'editorial';
 
 /**
  * 프리셋 감성에서 자유 배치로 넘어올 때의 시작 배치.
@@ -115,14 +126,29 @@ export type FreePreset = 'centerStack' | 'bottomBar' | 'editorial';
 export function seedFreeTemplate(
   preset: FreePreset,
   metricKeys: string[],
-  textColor: ElementColorKey = 'black'
+  textColor: ElementColorKey = 'black',
+  /** 기록 스티커는 제목을 끈 채로 시작한다 */
+  showTitle = true
 ): FreeTemplate {
   const elements: Record<FreeElementId, FreeElement> = {
     title: element({ x: 0.5, y: 0.08, scale: 0.9 }),
     route: element({ x: 0.5, y: 0.74, scale: 0.9, color: 'orange' }),
     brand: element({ x: 0.5, y: 0.94, scale: 0.9 }),
   };
-  if (preset === 'bottomBar') {
+  if (preset === 'record') {
+    // 기록 스티커: 경로, 큰 숫자, 작은 지표 한 줄, 브랜드를 위쪽에 모은다. 지표는 하나씩 따로 옮길 수 있다.
+    const top = showTitle ? 0.1 : 0;
+    // 숨긴 제목은 다시 켰을 때 겹치지 않게 비어 있는 아래쪽에 둔다
+    elements.title = element({ x: 0.5, y: showTitle ? 0.08 : 0.85, scale: 0.7, color: textColor, hidden: !showTitle });
+    elements.route = element({ x: 0.5, y: 0.145 + top, scale: MIN_SCALE, color: 'orange' });
+    elements.brand = element({ x: 0.5, y: 0.71 + top, scale: 0.9, color: textColor, font: 'heavy' });
+    const [hero, ...rest] = metricKeys.slice(0, 4);
+    if (hero) elements[metricElementId(hero)] = element({ x: 0.5, y: 0.395 + top, scale: 1.6, color: textColor, font: 'heavy' });
+    rest.forEach((key, i) => {
+      const x = rest.length === 1 ? 0.5 : rest.length === 2 ? 0.34 + i * 0.32 : 0.21 + i * 0.29;
+      elements[metricElementId(key)] = element({ x, y: 0.605 + top, scale: MIN_SCALE, color: textColor, font: 'heavy' });
+    });
+  } else if (preset === 'bottomBar') {
     elements.title = element({ x: 0.08, y: 0.08, align: 'left', scale: 0.9 });
     elements.brand = element({ x: 0.92, y: 0.08, align: 'right' });
     elements.route = element({ x: 0.5, y: 0.55, color: 'orange', hidden: true });
@@ -297,7 +323,7 @@ function parseElement(raw: unknown): FreeElement | null {
 export function parseFreeTemplate(raw: string | null | undefined): FreeTemplate | null {
   if (!raw) return null;
   try {
-    const data = JSON.parse(raw) as { elements?: unknown; routeStyle?: unknown };
+    const data = JSON.parse(raw) as Record<'elements' | 'routeStyle' | 'background' | 'stickerColor', unknown>;
     if (!data.elements || typeof data.elements !== 'object') return null;
     const elements: Record<FreeElementId, FreeElement> = {};
     for (const [id, value] of Object.entries(data.elements as Record<string, unknown>)) {
@@ -308,7 +334,15 @@ export function parseFreeTemplate(raw: string | null | undefined): FreeTemplate 
     const routeStyle = (ROUTE_STYLES as readonly string[]).includes(data.routeStyle as string)
       ? (data.routeStyle as RouteStyle)
       : undefined;
-    return routeStyle ? { elements, routeStyle } : { elements };
+    // 배경·글자색이 없던 때 저장한 템플릿도 그대로 읽는다
+    const background = BACKGROUNDS.find((b) => b === data.background);
+    const stickerColor = (['white', 'black'] as const).find((c) => c === data.stickerColor);
+    return {
+      elements,
+      ...(routeStyle && { routeStyle }),
+      ...(background && { background }),
+      ...(stickerColor && { stickerColor }),
+    };
   } catch {
     return null;
   }

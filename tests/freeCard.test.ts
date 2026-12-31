@@ -21,7 +21,7 @@ import {
   withMapScale,
   type FreeTemplate,
 } from '../src/lib/freeCard.ts';
-import { projectRoute, routeMapRegion, withMapFooter } from '../src/lib/route.ts';
+import { projectRoute, routeAspect, routeMapRegion, withMapFooter } from '../src/lib/route.ts';
 
 test('가운데·여백 근처로 끌면 스냅되고 가이드가 선다', () => {
   const center = snapPosition(0.49, 0.51);
@@ -193,6 +193,35 @@ test('내 템플릿은 저장했다가 그대로 읽히고, 깨진 값은 버린
   });
 });
 
+test('기록 스티커의 시작 배치는 어느 비율에서도 서로 겹치지 않고 지표마다 따로 놓인다', () => {
+  for (const keys of [['a'], ['a', 'b'], ['a', 'b', 'c'], ['a', 'b', 'c', 'd']]) {
+    for (const showTitle of [true, false]) {
+      const { elements } = seedFreeTemplate('record', keys, 'white', showTitle);
+      assert.equal(elements.title.hidden, !showTitle);
+      for (const key of keys) assert.ok(elements[metricElementId(key)]);
+      for (const ratio of [4 / 5, 1, 9 / 16]) {
+        const boxes = Object.entries(elements).map(([id, e]) => ({ id, x: e.x, y: e.y, ...estimateSize(id, e.scale, ratio) }));
+        boxes.forEach((a, i) => {
+          assert.ok(a.y - a.h / 2 >= 0 && a.y + a.h / 2 <= 1, `${a.id} ${ratio}`);
+          for (const b of boxes.slice(i + 1)) {
+            const apart = Math.abs(a.x - b.x) >= (a.w + b.w) / 2 || Math.abs(a.y - b.y) >= (a.h + b.h) / 2;
+            assert.ok(apart, `${a.id} ${b.id} ${ratio} ${showTitle}`);
+          }
+        });
+      }
+    }
+  }
+});
+
+test('템플릿에 배경과 글자색이 함께 저장되고, 모르는 값은 버린다', () => {
+  const { elements } = seedFreeTemplate('record', ['a']);
+  const saved = parseFreeTemplate(serializeFreeTemplate({ elements, background: 'transparent', stickerColor: 'black' }));
+  assert.equal(saved?.background, 'transparent');
+  assert.equal(saved?.stickerColor, 'black');
+  const broken = parseFreeTemplate(JSON.stringify({ elements, background: 'video', stickerColor: 1 }));
+  assert.ok(broken && !('background' in broken) && !('stickerColor' in broken));
+});
+
 test('옅은 지도 영역은 경로선 투영과 같은 맞춤이라 도로와 어긋나지 않는다', () => {
   const route = [
     { lat: 37.4, lon: 126.85, speed: 0 },
@@ -223,4 +252,13 @@ test('저작권 자리를 덧붙여도 경로 위쪽의 배율과 자리는 그�
   assert.ok(Math.abs(wide.latitudeDelta / 125 - region.latitudeDelta / 100) < 1e-12);
   // 위쪽 끝은 움직이지 않는다
   assert.ok(Math.abs(wide.latitude + wide.latitudeDelta / 2 - 37.55) < 1e-9);
+});
+
+test('경로의 가로세로 비율은 실제 거리 기준이고, 멈춰 있던 기록도 계산된다', () => {
+  const at = (lat: number, lon: number) => ({ lat, lon, speed: 1 });
+  // 위도 60도에서는 경도 1도가 위도 1도의 절반 거리다
+  assert.ok(Math.abs(routeAspect([at(59.95, 10), at(60.05, 10.2)]) - 1) < 0.01);
+  assert.ok(routeAspect([at(37, 127), at(38, 127.1)]) < 0.2);
+  assert.equal(routeAspect([at(37, 127), at(37, 127)]), 1);
+  assert.equal(routeAspect([]), 1);
 });

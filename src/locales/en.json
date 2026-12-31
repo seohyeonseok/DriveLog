@@ -179,6 +179,18 @@
     "routeLine": "Route only",
     "routeMap": "Route + faint map",
     "routeOff": "Hide route",
-    "routeMapHint": "A faint map can reveal where you drove. Check before sharing."
+    "routeMapHint": "A faint map can reveal where you drove. Check before sharing.",
+    "layoutRecord": "Record sticker",
+    "background": "Background",
+    "backgroundPhoto": "Photo",
+    "backgroundSky": "Sky",
+    "backgroundTransparent": "Transparent",
+    "transparentPhotoHint": "Photos aren't used with a transparent background",
+    "transparentMapOff": "Maps aren't available with a transparent background, so only the route is shown.",
+    "transparentCoverHint": "Transparent stickers aren't used as the home cover.",
+    "story": "Share to Story",
+    "storyFallback": "Couldn't open Instagram Stories directly, so the share menu was opened",
+    "storyPhotoTitle": "Choose a background photo for your story",
+    "storyWithoutPhoto": "Send without a photo"
   }
 }

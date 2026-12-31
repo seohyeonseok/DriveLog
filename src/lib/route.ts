@@ -34,6 +34,16 @@ export function toTrail(points: TrackPoint[], recent = 300, older = 300): RouteP
   return [...toRoute(points.slice(0, split), older), ...toRoute(points.slice(split), recent)];
 }
 
+/** 화면에 그렸을 때의 가로/세로. 1보다 작으면 세로로 긴 경로다. 거의 움직이지 않았으면 1 */
+export function routeAspect(route: RoutePoint[]): number {
+  if (route.length < 2) return 1;
+  const box = projectRoute(route, 1000, 1000, 0);
+  const size = (v: number[]) => v.reduce((m, x) => Math.max(m, x), -Infinity) - v.reduce((m, x) => Math.min(m, x), Infinity);
+  const w = size(box.map((p) => p.x));
+  const h = size(box.map((p) => p.y));
+  return w > 0 && h > 0 ? w / h : w > 0 ? Infinity : h > 0 ? 0 : 1;
+}
+
 /** 경로 비율을 유지하며 width×height 안에 가운데 맞춤한다. 위쪽이 북쪽. */
 export function projectRoute(
   route: RoutePoint[],
