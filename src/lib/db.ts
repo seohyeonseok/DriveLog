@@ -6,6 +6,11 @@ import {
   serializeRecordSettings,
   type RecordSettings,
 } from './recordSettings';
+import {
+  parseFreeTemplate,
+  serializeFreeTemplate,
+  type FreeTemplate,
+} from './freeCard';
 import { toRoute, type RoutePoint } from './route';
 
 export type Drive = DriveStats & {
@@ -196,5 +201,22 @@ export function saveRecordSettings(settings: RecordSettings) {
     'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
     RECORD_SETTINGS_KEY,
     serializeRecordSettings(settings)
+  );
+}
+
+const SHARE_TEMPLATE_KEY = 'shareTemplate';
+
+/** 금손 모드에서 저장한 내 템플릿. 없으면 null이라 프리셋 배치로 시작한다. */
+export const getShareTemplate = (): FreeTemplate | null =>
+  parseFreeTemplate(
+    db.getFirstSync<{ value: string }>('SELECT value FROM settings WHERE key = ?', SHARE_TEMPLATE_KEY)
+      ?.value
+  );
+
+export function saveShareTemplate(template: FreeTemplate) {
+  db.runSync(
+    'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+    SHARE_TEMPLATE_KEY,
+    serializeFreeTemplate(template)
   );
 }

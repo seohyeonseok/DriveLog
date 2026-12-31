@@ -49,6 +49,8 @@ export function availablePositions(layout: LayoutKey, { ratio, count, showTitle 
     // 원래 고르게 퍼져 있어서 남는 높이가 넉넉해야 가운데로 모은 것이 달라 보인다
     return spare > 20 ? ['default', 'top', 'center', 'bottom'] : spare > 8 ? ['default', 'top', 'bottom'] : ['default'];
   }
+  // 자유 배치는 요소마다 자리를 정하고, 하단 바는 아래가 원래 자리다
+  if (layout === 'free' || layout === 'bottomBar') return ['default'];
   if (layout === 'sheet') {
     const panel = count * 7.4 + 9.5;
     const routeRoom = height('center') - panel - 2.5;
@@ -64,14 +66,16 @@ export function availablePositions(layout: LayoutKey, { ratio, count, showTitle 
 
 /** 고르면 카드가 실제로 달라지는 정렬만 */
 export function availableAligns(layout: LayoutKey): CardAlign[] {
-  if (layout === 'sheet') return ['default'];
-  return layout === 'big' || layout === 'ring' ? ['default', 'left', 'right'] : ['default', 'center', 'right'];
+  if (layout === 'sheet' || layout === 'free') return ['default'];
+  return layout === 'big' || layout === 'ring' || layout === 'centerStack'
+    ? ['default', 'left', 'right']
+    : ['default', 'center', 'right'];
 }
 
 const SHADE_SCALE: Record<ShadeLevel, number> = { light: 0.55, default: 1, strong: 1.45 };
 
 /** 배경 위에 바로 얹히는 글자 묶음의 높이. 자체 배경이 있거나 카드를 가득 채우는 레이아웃은 없다. */
-const TEXT_HEIGHT: Partial<Record<LayoutKey, number>> = { route: 32, minimal: 24, strip: 17 };
+const TEXT_HEIGHT: Partial<Record<LayoutKey, number>> = { route: 32, minimal: 24, strip: 17, centerStack: 52, editorial: 58 };
 
 /** 글자가 놓인 곳이 가장 어둡고 위아래로 부드럽게 풀리는 그라데이션. offset은 카드 높이에 대한 비율 */
 export function shadeStops(

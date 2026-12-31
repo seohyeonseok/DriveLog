@@ -30,7 +30,7 @@ import {
   type SharePhoto,
 } from '@/components/ShareCard';
 import { Button, Chip } from '@/components/ui';
-import { getDrive, getPoints, type Drive } from '@/lib/db';
+import { getDrive, getPoints, getShareTemplate, saveShareTemplate, type Drive } from '@/lib/db';
 import { deleteDriveCover, getDriveCover, saveDriveCover } from '@/lib/driveCover';
 import { allMetrics, type MetricKey } from '@/lib/driveMetrics';
 import { useI18n, type TranslationKey } from '@/lib/i18n';
@@ -43,6 +43,21 @@ import {
   pinchPhoto,
   type PhotoTransform,
 } from '@/lib/photoFrame';
+import {
+  ELEMENT_COLORS,
+  ELEMENT_FONTS,
+  ensureElements,
+  metricElementId,
+  ROUTE_STYLES,
+  seedFreeTemplate,
+  snapPosition,
+  updateElement,
+  type ElementAlign,
+  type ElementColorKey,
+  type ElementFontKey,
+  type FreeTemplate,
+  type RouteStyle,
+} from '@/lib/freeCard';
 import { summarize } from '@/lib/metrics';
 import {
   availableAligns,
@@ -73,6 +88,27 @@ const ALIGN_LABELS = {
 
 const keysOf = <T extends object>(o: T) => Object.keys(o) as (keyof T)[];
 
+const COLOR_LABELS = {
+  white: 'share.colorWhite',
+  black: 'share.colorBlack',
+  cream: 'share.colorCream',
+  orange: 'share.colorOrange',
+  sky: 'share.colorSky',
+} as const satisfies Record<ElementColorKey, TranslationKey>;
+const FONT_LABELS = {
+  sans: 'share.fontSans',
+  serif: 'share.fontSerif',
+  thin: 'share.fontThin',
+  heavy: 'share.fontHeavy',
+} as const satisfies Record<ElementFontKey, TranslationKey>;
+const PRESET_SEEDS = ['centerStack', 'bottomBar', 'editorial'] as const;
+const ROUTE_STYLE_LABELS = {
+  line: 'share.routeLine',
+  map: 'share.routeMap',
+  off: 'share.routeOff',
+} as const satisfies Record<RouteStyle, TranslationKey>;
+type PresetSeed = (typeof PRESET_SEEDS)[number];
+
 export default function Share() {
   const i18n = useI18n();
   const { t, fmt } = i18n;
@@ -96,7 +132,16 @@ export default function Share() {
   const [photoTransform, setPhotoTransform] = useState<PhotoTransform>(DEFAULT_PHOTO_TRANSFORM);
   const [options, setOptions] = useState<ShareCardOptions>(DEFAULT_SHARE_OPTIONS);
   const [ratio, setRatio] = useState<RatioKey>('4:5');
-  const [layout, setLayout] = useState<LayoutKey>('bottom');
+  // 똥손용 기본 감성은 센터 스택. 사진만 넣으면 바로 인스타 감성이 된다.
+  const [layout, setLayout] = useState<LayoutKey>('centerStack');
+  const [lastPreset, setLastPreset] = useState<PresetSeed>('centerStack');
+  // 저장한 내 템플릿이 있으면 자유 배치는 그 배치로 시작한다
+  const [savedTemplate] = useState<FreeTemplate | null>(() => getShareTemplate());
+  const [freeTemplate, setFreeTemplate] = useState<FreeTemplate | null>(savedTemplate);
+  const [freeDirty, setFreeDirty] = useState(savedTemplate !== null);
+  const [selectedElement, setSelectedElement] = useState<string | null>(null);
+  const [guides, setGuides] = useState<{ x: number | null; y: number | null }>({ x: null, y: null });
+  const dragRef = useRef<{ id: string; x: number; y: number } | null>(null);
   // 지금까지 적용된 변환과, 마지막으로 반영한 이동 거리·배율
   const gestureRef = useRef<{ transform: PhotoTransform; x: number; y: number; scale: number; active: number } | null>(
     null
@@ -115,6 +160,66 @@ export default function Share() {
   const { max } = LAYOUTS[layout];
   // 고른 순서를 지켜 첫 지표가 크게 나오게 한다
   const metrics = selected.flatMap((k) => available.find((m) => m.key === k) ?? []).slice(0, max);
+  const free = layout === 'free';
+  const shownTemplate = ensureElements(
+    freeTemplate ?? seedFreeTemplate(lastPreset, selected),
+    selected
+  );
+  const elementList = [
+    { id: 'title', label: t('share.freeTitle') },
+    ...metrics.map((m) => ({ id: metricElementId(m.key), label: m.label })),
+    { id: 'route', label: t('share.freeRoute') },
+    { id: 'brand', label: t('share.freeBrand') },
+  ];
+  const selectedEl = selectedElement ? shownTemplate.elements[selectedElement] : undefined;
+
+  const chooseLayout = (key: LayoutKey) => {
+    if (key === 'free' && !freeDirty) {
+      // 프리셋 감성에서 넘어오면 그 배치를 시작점으로 자유롭게 옮긴다
+      setFreeTemplate(seedFreeTemplate(lastPreset, selected));
+    }
+    if (key === 'free' && savedTemplate?.routeStyle) {
+      setOptions((o) => ({ ...o, routeStyle: savedTemplate.routeStyle! }));
+    }
+    if ((PRESET_SEEDS as readonly string[]).includes(key)) setLastPreset(key as PresetSeed);
+    setLayout(key);
+  };
+
+  const patchElement = (id: string, patch: Parameters<typeof updateElement>[2]) => {
+    setFreeTemplate((current) => updateElement(ensureElements(current ?? shownTemplate, selected), id, patch));
+    setFreeDirty(true);
+  };
+
+  /** 요소 상자 크기(카드 비율). 렌더링 상자와 같은 값을 쓴다. */
+  const elementBox = (id: string) => {
+    const e = shownTemplate.elements[id];
+    if (!e) return null;
+    const ratioValue = RATIOS[ratio];
+    if (id === 'title') return { w: 0.84, h: 0.1 * e.scale * ratioValue };
+    if (id === 'route') return { w: 0.46 * e.scale, h: 0.34 * e.scale * ratioValue };
+    if (id === 'brand') return { w: 0.44, h: 0.05 * e.scale * ratioValue };
+    return { w: 0.72, h: 0.14 * e.scale * ratioValue };
+  };
+
+  /** 눌린 자리(미리보기 좌표)에 있는 요소. 겹치면 가장 작은 상자를 고른다. */
+  const elementAt = (px: number, py: number): string | null => {
+    const fx = px / width;
+    const fy = py / height;
+    let best: { id: string; area: number } | null = null;
+    for (const { id } of elementList) {
+      const e = shownTemplate.elements[id];
+      const box = elementBox(id);
+      if (!e || !box || e.hidden) continue;
+      if (id === 'title' && !options.showTitle) continue;
+      if (id === 'brand' && !options.showBrand) continue;
+      if (Math.abs(fx - e.x) <= box.w / 2 && Math.abs(fy - e.y) <= Math.max(box.h, 0.07) / 2) {
+        const area = box.w * box.h;
+        if (!best || area < best.area) best = { id, area };
+      }
+    }
+    return best?.id ?? null;
+  };
+
   const positions = availablePositions(layout, {
     ratio: RATIOS[ratio],
     count: metrics.length,
@@ -170,11 +275,35 @@ export default function Share() {
   /* eslint-disable react-hooks/refs */
   const pan = Gesture.Pan()
     .runOnJS(true)
-    .enabled(!!photo)
+    .enabled(!!photo || free)
     .minDistance(2)
-    .onBegin(() => beginGesture({ x: 0, y: 0 }))
-    .onUpdate((e) => panBy(e.translationX, e.translationY))
-    .onFinalize(() => endGesture());
+    .onBegin((e) => {
+      // 자유 배치에서는 요소를 잡으면 요소가, 빈 곳을 잡으면 사진이 움직인다
+      const hit = free ? elementAt(e.x, e.y) : null;
+      if (hit) {
+        const el = shownTemplate.elements[hit];
+        dragRef.current = { id: hit, x: el.x, y: el.y };
+        setSelectedElement(hit);
+      } else {
+        dragRef.current = null;
+        beginGesture({ x: 0, y: 0 });
+      }
+    })
+    .onUpdate((e) => {
+      const drag = dragRef.current;
+      if (drag) {
+        const snapped = snapPosition(drag.x + e.translationX / width, drag.y + e.translationY / height);
+        setGuides({ x: snapped.guideX, y: snapped.guideY });
+        patchElement(drag.id, { x: snapped.x, y: snapped.y });
+      } else {
+        panBy(e.translationX, e.translationY);
+      }
+    })
+    .onFinalize(() => {
+      dragRef.current = null;
+      setGuides({ x: null, y: null });
+      endGesture();
+    });
 
   const pinch = Gesture.Pinch()
     .runOnJS(true)
@@ -185,12 +314,26 @@ export default function Share() {
 
   const doubleTap = Gesture.Tap()
     .runOnJS(true)
-    .enabled(!!photo)
+    .enabled(!!photo || free)
     .numberOfTaps(2)
     .maxDistance(24)
-    .onEnd(() => setPhotoTransform(DEFAULT_PHOTO_TRANSFORM));
+    .onEnd((e) => {
+      const hit = free ? elementAt(e.x, e.y) : null;
+      if (hit) {
+        const seed = seedFreeTemplate(lastPreset, selected).elements[hit];
+        if (seed) patchElement(hit, { x: seed.x, y: seed.y });
+      } else {
+        setPhotoTransform(DEFAULT_PHOTO_TRANSFORM);
+      }
+    });
 
-  const photoGesture = Gesture.Simultaneous(pan, pinch, doubleTap);
+  const singleTap = Gesture.Tap()
+    .runOnJS(true)
+    .enabled(free)
+    .maxDistance(24)
+    .onEnd((e) => setSelectedElement(elementAt(e.x, e.y)));
+
+  const photoGesture = Gesture.Simultaneous(pan, pinch, Gesture.Exclusive(doubleTap, singleTap));
   /* eslint-enable react-hooks/refs */
 
   const run = async (action: () => Promise<void>) => {
@@ -292,6 +435,7 @@ export default function Share() {
                 photo={photo}
                 photoTransform={shownTransform}
                 options={options}
+                freeTemplate={shownTemplate}
                 metrics={metrics}
                 layout={layout}
                 width={RENDER_WIDTH}
@@ -301,10 +445,41 @@ export default function Share() {
             </View>
           </View>
         </GestureDetector>
+        {/* 선택 상자와 스냅 가이드는 캡처되는 카드 밖에 그려 결과물에 남지 않는다 */}
+        {free && guides.x !== null && (
+          <View pointerEvents="none" style={[styles.guideV, { left: (window.width - width) / 2 + guides.x * width, top: 8, height }]} />
+        )}
+        {free && guides.y !== null && (
+          <View pointerEvents="none" style={[styles.guideH, { top: 8 + guides.y * height, left: (window.width - width) / 2, width }]} />
+        )}
+        {free &&
+          selectedElement &&
+          selectedEl &&
+          !selectedEl.hidden &&
+          (() => {
+            const box = elementBox(selectedElement);
+            if (!box) return null;
+            return (
+              <View
+                pointerEvents="none"
+                style={[
+                  styles.selection,
+                  {
+                    left: (window.width - width) / 2 + (selectedEl.x - box.w / 2) * width,
+                    top: 8 + (selectedEl.y - box.h / 2) * height,
+                    width: box.w * width,
+                    height: box.h * height,
+                  },
+                ]}
+              />
+            );
+          })()}
       </View>
 
       <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: insets.bottom + 24 }}>
-        {photo ? (
+        {free ? (
+          <Text style={[styles.hint, { textAlign: 'center' }]}>{t('share.freeHint')}</Text>
+        ) : photo ? (
           <>
             <Text style={[styles.hint, { textAlign: 'center' }]}>{t('share.photoHint')}</Text>
             {!isDefaultPhotoTransform(shownTransform) && (
@@ -336,7 +511,7 @@ export default function Share() {
         <Text style={styles.section}>{t('share.layout')}</Text>
         <View style={styles.row}>
           {keysOf(LAYOUTS).map((k) => (
-            <Chip key={k} label={t(LAYOUTS[k].label)} selected={layout === k} onPress={() => setLayout(k)} />
+            <Chip key={k} label={t(LAYOUTS[k].label)} selected={layout === k} onPress={() => chooseLayout(k)} />
           ))}
         </View>
 
@@ -348,6 +523,129 @@ export default function Share() {
         </View>
 
         <Text style={styles.hint}>{t('share.metricsHint', { max })}</Text>
+
+        {free && (
+          <>
+            <Text style={styles.section}>{t('share.layoutFree')}</Text>
+            <Text style={styles.subSection}>{t('share.freeElement')}</Text>
+            <View style={styles.row}>
+              {elementList.map(({ id, label }) => (
+                <Chip
+                  key={id}
+                  label={label}
+                  selected={selectedElement === id}
+                  onPress={() => setSelectedElement(id)}
+                />
+              ))}
+            </View>
+
+            {selectedElement && selectedEl && (
+              <>
+                <Text style={styles.subSection}>{t('share.freeSize')}</Text>
+                <View style={styles.row}>
+                  <Chip
+                    label="−"
+                    selected={false}
+                    onPress={() => patchElement(selectedElement, { scale: selectedEl.scale - 0.1 })}
+                  />
+                  <Chip label={`${Math.round(selectedEl.scale * 100)}%`} selected onPress={() => {}} />
+                  <Chip
+                    label="+"
+                    selected={false}
+                    onPress={() => patchElement(selectedElement, { scale: selectedEl.scale + 0.1 })}
+                  />
+                </View>
+
+                <Text style={styles.subSection}>{t('share.freeColor')}</Text>
+                <View style={styles.row}>
+                  {keysOf(ELEMENT_COLORS).map((key) => (
+                    <Chip
+                      key={key}
+                      label={t(COLOR_LABELS[key])}
+                      selected={selectedEl.color === key}
+                      onPress={() => patchElement(selectedElement, { color: key })}
+                    />
+                  ))}
+                </View>
+
+                {selectedElement !== 'route' && (
+                  <>
+                    <Text style={styles.subSection}>{t('share.freeFont')}</Text>
+                    <View style={styles.row}>
+                      {ELEMENT_FONTS.map((key) => (
+                        <Chip
+                          key={key}
+                          label={t(FONT_LABELS[key])}
+                          selected={selectedEl.font === key}
+                          onPress={() => patchElement(selectedElement, { font: key })}
+                        />
+                      ))}
+                    </View>
+
+                    <Text style={styles.subSection}>{t('share.align')}</Text>
+                    <View style={styles.row}>
+                      {(['left', 'center', 'right'] as ElementAlign[]).map((key) => (
+                        <Chip
+                          key={key}
+                          label={t(ALIGN_LABELS[key])}
+                          selected={selectedEl.align === key}
+                          onPress={() => patchElement(selectedElement, { align: key })}
+                        />
+                      ))}
+                    </View>
+                  </>
+                )}
+
+                <Text style={styles.subSection}>{t('share.freeOpacity')}</Text>
+                <View style={styles.row}>
+                  {[1, 0.7, 0.4].map((value) => (
+                    <Chip
+                      key={value}
+                      label={`${Math.round(value * 100)}%`}
+                      selected={Math.abs(selectedEl.opacity - value) < 0.01}
+                      onPress={() => patchElement(selectedElement, { opacity: value })}
+                    />
+                  ))}
+                </View>
+
+                <View style={[styles.row, { marginTop: 14 }]}>
+                  <Chip
+                    label={t(selectedEl.hidden ? 'share.freeShow' : 'share.freeHide')}
+                    selected={selectedEl.hidden}
+                    onPress={() => patchElement(selectedElement, { hidden: !selectedEl.hidden })}
+                  />
+                  <Chip
+                    label={t('share.freeResetElement')}
+                    selected={false}
+                    onPress={() => {
+                      const seed = seedFreeTemplate(lastPreset, selected).elements[selectedElement];
+                      if (seed) patchElement(selectedElement, { x: seed.x, y: seed.y });
+                    }}
+                  />
+                </View>
+              </>
+            )}
+
+            <View style={[styles.row, { marginTop: 16 }]}>
+              <Chip
+                label={t('share.freeSaveTemplate')}
+                selected={false}
+                onPress={() => {
+                  saveShareTemplate({ ...shownTemplate, routeStyle: options.routeStyle });
+                  Alert.alert(t('share.freeSavedTemplate'));
+                }}
+              />
+              <Chip
+                label={t('share.freeResetPreset')}
+                selected={false}
+                onPress={() => {
+                  setFreeTemplate(seedFreeTemplate(lastPreset, selected));
+                  setFreeDirty(false);
+                }}
+              />
+            </View>
+          </>
+        )}
 
         <Text style={styles.section}>{t('share.customize')}</Text>
 
@@ -401,6 +699,23 @@ export default function Share() {
           ))}
         </View>
 
+        {(layout === 'centerStack' || free) && (
+          <>
+            <Text style={styles.subSection}>{t('share.routeStyle')}</Text>
+            <View style={styles.row}>
+              {ROUTE_STYLES.map((key) => (
+                <Chip
+                  key={key}
+                  label={t(ROUTE_STYLE_LABELS[key])}
+                  selected={options.routeStyle === key}
+                  onPress={() => setOptions((o) => ({ ...o, routeStyle: key }))}
+                />
+              ))}
+            </View>
+            {options.routeStyle === 'map' && <Text style={styles.hint}>{t('share.routeMapHint')}</Text>}
+          </>
+        )}
+
         <View style={[styles.row, { marginTop: 14 }]}>
           <Chip
             label={t('share.showTitle')}
@@ -436,4 +751,13 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   hint: { color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 10 },
   half: { flex: 1 },
+  guideV: { position: 'absolute', width: 1, backgroundColor: colors.accent, opacity: 0.8 },
+  guideH: { position: 'absolute', height: 1, backgroundColor: colors.accent, opacity: 0.8 },
+  selection: {
+    position: 'absolute',
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: colors.accent,
+    borderRadius: 6,
+  },
 });
