@@ -22,12 +22,20 @@ export const colors = {
   danger: '#FF7A7A',
 };
 
+/**
+ * 앱 전체 글꼴은 Pretendard 하나로 통일한다 (iOS·Android 동일).
+ * 굵기는 fontWeight가 아니라 굵기별 파일로 고른다. 커스텀 글꼴에 fontWeight를 얹으면
+ * Android가 한 번 더 두껍게 그린다. 명조는 공유 카드 자유 배치 옵션으로만 남긴다.
+ */
 export const fonts = {
-  /**
-   * 제목처럼 일기 같은 문장에만 쓴다. 숫자와 날짜는 기본 글꼴이 더 잘 읽힌다.
-   * 이미 굵은 글꼴이므로 fontWeight는 'normal'로 둔다. 굵게 하면 Android가 한 번 더 두껍게 그린다.
-   */
-  display: 'NotoSerifKR-Bold',
+  regular: 'Pretendard-Regular',
+  semiBold: 'Pretendard-SemiBold',
+  bold: 'Pretendard-Bold',
+  extraBold: 'Pretendard-ExtraBold',
+  /** 제목용. 자간을 조여 쓰는 쪽이 모던하게 보인다. */
+  display: 'Pretendard-ExtraBold',
+  /** 공유 카드 자유 배치의 명조 옵션 전용 */
+  serif: 'NotoSerifKR-Bold',
 };
 
 export type CoverPalette = {

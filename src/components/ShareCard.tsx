@@ -787,10 +787,10 @@ function EditorialBody({ metrics, u, hasPhoto, options, align }: BodyProps) {
 }
 
 const FONT_STYLES: Record<ElementFontKey, TextStyle> = {
-  sans: { fontWeight: '800' },
-  serif: { fontFamily: fonts.display, fontWeight: 'normal' },
-  thin: { fontWeight: '300', letterSpacing: 1.5 },
-  heavy: { fontWeight: '900', letterSpacing: -0.5 },
+  sans: { fontFamily: fonts.extraBold },
+  serif: { fontFamily: fonts.serif },
+  thin: { fontFamily: fonts.regular, letterSpacing: 1.5 },
+  heavy: { fontFamily: fonts.extraBold, letterSpacing: -0.5 },
 };
 
 /**
@@ -1178,16 +1178,16 @@ const styles = StyleSheet.create({
   panel: { backgroundColor: 'rgba(24,17,27,0.72)' },
   brand: { position: 'absolute', flexDirection: 'row', alignItems: 'center' },
   // Android는 글자 위아래에 여백을 더 넣어 iOS보다 자리를 차지한다
-  bold: { color: colors.text, fontWeight: '800', fontVariant: ['tabular-nums'], includeFontPadding: false },
-  label: { color: 'rgba(255,247,234,0.88)', fontWeight: '600', includeFontPadding: false },
+  bold: { color: colors.text, fontFamily: fonts.extraBold, fontVariant: ['tabular-nums'], includeFontPadding: false },
+  label: { color: 'rgba(255,247,234,0.88)', fontFamily: fonts.semiBold, includeFontPadding: false },
   ink: { color: colors.ink },
   // 제목이 길어도 날짜는 밀려나지 않고, 제목만 줄어든다
-  title: { fontFamily: fonts.display, fontWeight: 'normal', flexShrink: 1 },
+  title: { fontFamily: fonts.display, letterSpacing: -0.4, flexShrink: 1 },
   headerDate: { flexShrink: 0 },
-  brandWord: { color: colors.text, fontWeight: '900', letterSpacing: 1, includeFontPadding: false },
+  brandWord: { color: colors.text, fontFamily: fonts.extraBold, letterSpacing: -0.3, includeFontPadding: false },
   condensed: {
     color: colors.text,
-    fontWeight: '900',
+    fontFamily: fonts.extraBold,
     letterSpacing: -0.5,
     fontVariant: ['tabular-nums'],
     includeFontPadding: false,

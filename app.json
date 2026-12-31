@@ -32,7 +32,18 @@
     "plugins": [
       "expo-router",
       "expo-sqlite",
-      ["expo-font", { "fonts": ["./assets/fonts/NotoSerifKR-Bold.ttf"] }],
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./node_modules/pretendard/dist/public/static/Pretendard-Regular.otf",
+            "./node_modules/pretendard/dist/public/static/Pretendard-SemiBold.otf",
+            "./node_modules/pretendard/dist/public/static/Pretendard-Bold.otf",
+            "./node_modules/pretendard/dist/public/static/Pretendard-ExtraBold.otf",
+            "./assets/fonts/NotoSerifKR-Bold.ttf"
+          ]
+        }
+      ],
       "expo-sharing",
       "expo-status-bar",
       [

@@ -70,11 +70,12 @@ function DriveCard({ drive, width, cover }: { drive: Drive; width: number; cover
       onPress={() => router.push({ pathname: '/drive/[id]', params: { id: drive.id } })}
       style={({ pressed }) => [styles.driveCard, pressed && { opacity: 0.88 }]}>
       {image ? (
-        // 카드 이미지 위에는 글자를 겹치지 않는다. 이미지에 제목이 없으면 아래 줄에 적는다.
+        // 공유 카드 자체가 커버다. 제목이 박힌 카드는 아래 메타를 또 붙이지 않는다.
+        // 이미지에 제목이 없으면 아래 줄에 날짜·제목·거리·시간을 적는다.
         <Image
           key={image.uri}
           source={{ uri: image.uri }}
-          style={{ width, height: coverHeightFor(width, image.aspect) }}
+          style={{ width, height: coverHeightFor(width, image.aspect), borderRadius: image.titled ? 30 : 0 }}
           resizeMode="cover"
           onError={() => setFailedCoverUri(image.uri)}
         />
@@ -97,6 +98,7 @@ function DriveCard({ drive, width, cover }: { drive: Drive; width: number; cover
           </View>
         </DriveCover>
       )}
+      {(!image || !image.titled) && (
       <View style={styles.driveMeta}>
         <View style={{ flex: 1 }}>
           {image && !image.titled && (
@@ -114,6 +116,7 @@ function DriveCard({ drive, width, cover }: { drive: Drive; width: number; cover
         </View>
         <Text style={styles.arrow}>›</Text>
       </View>
+      )}
     </Pressable>
   );
 }
@@ -188,8 +191,8 @@ const styles = StyleSheet.create({
   eyebrow: {
     color: colors.accentSoft,
     fontSize: 12,
-    fontWeight: '800',
-    letterSpacing: 2.2,
+    fontFamily: fonts.bold,
+    letterSpacing: 0.6,
     textTransform: 'uppercase',
   },
   greeting: {
@@ -197,10 +200,10 @@ const styles = StyleSheet.create({
     fontFamily: fonts.display,
     fontSize: 34,
     lineHeight: 40,
-    fontWeight: 'normal',
+    letterSpacing: -0.8,
     marginTop: 8,
   },
-  subtitle: { color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 8 },
+  subtitle: { color: colors.muted, fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, marginTop: 8 },
   totals: { backgroundColor: colors.surfaceSolid },
   totalsHeader: {
     flexDirection: 'row',
@@ -208,8 +211,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 13,
   },
-  section: { color: colors.text, fontSize: 20, fontWeight: '700' },
-  caption: { color: colors.accentSoft, fontSize: 12, fontWeight: '700', letterSpacing: 0.6 },
+  section: { color: colors.text, fontSize: 20, fontFamily: fonts.bold },
+  caption: { color: colors.accentSoft, fontSize: 12, fontFamily: fonts.bold, letterSpacing: 0.6 },
   driveCard: {
     borderRadius: 30,
     overflow: 'hidden',
@@ -226,7 +229,7 @@ const styles = StyleSheet.create({
   coverDate: {
     color: 'rgba(255,247,234,0.88)',
     fontSize: 14,
-    fontWeight: '600',
+    fontFamily: fonts.semiBold,
     textShadowColor: 'rgba(0,0,0,0.45)',
     textShadowRadius: 8,
   },
@@ -235,7 +238,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.display,
     fontSize: 30,
     lineHeight: 35,
-    fontWeight: 'normal',
+    letterSpacing: -0.8,
     marginTop: 3,
     textShadowColor: 'rgba(0,0,0,0.45)',
     textShadowRadius: 10,
@@ -247,12 +250,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 14,
   },
-  metaDate: { color: colors.muted, fontSize: 14, fontWeight: '600' },
-  metaTitle: { color: colors.text, fontFamily: fonts.display, fontSize: 24, lineHeight: 30, fontWeight: 'normal', marginTop: 2 },
-  metaDistance: { color: colors.text, fontSize: 22, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  metaUnit: { color: colors.muted, fontSize: 14, fontWeight: '700' },
-  muted: { color: colors.muted, fontSize: 14, marginTop: 3 },
-  arrow: { color: colors.accentSoft, fontSize: 34, lineHeight: 34, fontWeight: '300' },
+  metaDate: { color: colors.muted, fontSize: 14, fontFamily: fonts.semiBold },
+  metaTitle: { color: colors.text, fontFamily: fonts.display, fontSize: 24, lineHeight: 30, letterSpacing: -0.8, marginTop: 2 },
+  metaDistance: { color: colors.text, fontSize: 22, fontFamily: fonts.extraBold, fontVariant: ['tabular-nums'] },
+  metaUnit: { color: colors.muted, fontSize: 14, fontFamily: fonts.bold },
+  muted: { color: colors.muted, fontFamily: fonts.regular, fontSize: 14, marginTop: 3 },
+  arrow: { color: colors.accentSoft, fontSize: 34, lineHeight: 34, fontFamily: fonts.regular },
   backdrop: { position: 'absolute', left: 0, bottom: 0 },
   start: { position: 'absolute', left: 20, right: 20 },
 });

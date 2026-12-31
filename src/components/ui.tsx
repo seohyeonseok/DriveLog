@@ -2,7 +2,7 @@ import { useId, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 export const BUTTON_HEIGHT = 56;
 
@@ -66,7 +66,7 @@ export function Chip({
       accessibilityState={{ selected }}
       onPress={onPress}
       style={[styles.chip, selected && styles.chipSelected]}>
-      <Text style={{ color: selected ? colors.ink : colors.text, fontWeight: '700' }}>{label}</Text>
+      <Text style={{ color: selected ? colors.ink : colors.text, fontFamily: fonts.semiBold, fontSize: 15 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
   },
-  buttonText: { fontSize: 17, fontWeight: '800' },
+  buttonText: { fontSize: 17, fontFamily: fonts.bold, letterSpacing: -0.3 },
   chip: {
     minHeight: 42,
     justifyContent: 'center',
@@ -120,9 +120,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   chipSelected: { backgroundColor: colors.cream, borderColor: colors.cream },
-  statLabel: { color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.4, marginBottom: 3 },
-  statValue: { color: colors.text, fontSize: 25, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  statUnit: { color: colors.muted, fontSize: 14, fontWeight: '600' },
+  statLabel: { color: colors.muted, fontSize: 12, fontFamily: fonts.semiBold, letterSpacing: 0.2, marginBottom: 3 },
+  statValue: { color: colors.text, fontSize: 25, fontFamily: fonts.extraBold, fontVariant: ['tabular-nums'] },
+  statUnit: { color: colors.muted, fontSize: 14, fontFamily: fonts.semiBold },
   card: {
     backgroundColor: colors.surface,
     borderWidth: 1,
