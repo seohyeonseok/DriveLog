@@ -57,7 +57,11 @@
       ],
       [
         "expo-splash-screen",
-        { "image": "./assets/splash-icon.png", "imageWidth": 180, "backgroundColor": "#17121D" }
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "backgroundColor": "#17121D"
+        }
       ],
       [
         "expo-location",
@@ -85,6 +89,17 @@
           "photosPermission": "Your photos are used to choose a background for share cards.",
           "savePhotosPermission": "Finished share cards are saved to your photo library.",
           "granularPermissions": []
+        }
+      ],
+      [
+        "react-native-share",
+        {
+          "ios": [
+            "instagram-stories"
+          ],
+          "android": [
+            "com.instagram.android"
+          ]
         }
       ]
     ],

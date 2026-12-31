@@ -179,6 +179,13 @@
     "routeLine": "Route only",
     "routeMap": "Route + faint map",
     "routeOff": "Hide route",
-    "routeMapHint": "A faint map can reveal where you drove. Check before sharing."
+    "routeMapHint": "A faint map can reveal where you drove. Check before sharing.",
+    "background": "Background",
+    "backgroundPhoto": "Photo",
+    "backgroundSky": "Sky",
+    "backgroundTransparent": "Transparent",
+    "backgroundTransparentHint": "Saved with a transparent background, it works as a sticker over an Instagram story photo. Your home cover stays as is.",
+    "story": "Story",
+    "storyFallback": "Couldn't share straight to Instagram Stories, so the regular share sheet opened instead."
   }
 }

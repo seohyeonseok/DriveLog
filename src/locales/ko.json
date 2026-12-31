@@ -179,6 +179,13 @@
     "routeLine": "경로만",
     "routeMap": "경로+옅은 지도",
     "routeOff": "경로 끄기",
-    "routeMapHint": "옅은 지도는 위치가 드러날 수 있어요. 공유 전에 확인해 주세요."
+    "routeMapHint": "옅은 지도는 위치가 드러날 수 있어요. 공유 전에 확인해 주세요.",
+    "background": "배경",
+    "backgroundPhoto": "사진",
+    "backgroundSky": "하늘",
+    "backgroundTransparent": "투명",
+    "backgroundTransparentHint": "투명 배경으로 저장하면 인스타 스토리 사진 위에 스티커처럼 얹을 수 있어요. 홈 커버는 바뀌지 않아요.",
+    "story": "스토리",
+    "storyFallback": "인스타 스토리로 바로 공유할 수 없어 일반 공유로 열었어요."
   }
 }

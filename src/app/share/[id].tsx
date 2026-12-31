@@ -1,10 +1,13 @@
 import * as ImagePicker from 'expo-image-picker';
 import * as MediaLibrary from 'expo-media-library';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import Constants from 'expo-constants';
 import * as Sharing from 'expo-sharing';
+import RNShare, { Social } from 'react-native-share';
 import { useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
   Alert,
+  Linking,
   PixelRatio,
   Platform,
   Pressable,
@@ -26,6 +29,7 @@ import {
   ShareCard,
   shareBackdropOffset,
   shareBackdropSize,
+  type CardBackground,
   type LayoutKey,
   type RatioKey,
   type ShareCardOptions,
@@ -116,6 +120,11 @@ const ROUTE_STYLE_LABELS = {
   off: 'share.routeOff',
 } as const satisfies Record<RouteStyle, TranslationKey>;
 type PresetSeed = (typeof PRESET_SEEDS)[number];
+const BACKGROUND_LABELS = {
+  photo: 'share.backgroundPhoto',
+  sky: 'share.backgroundSky',
+  transparent: 'share.backgroundTransparent',
+} as const satisfies Record<CardBackground, TranslationKey>;
 
 export default function Share() {
   const i18n = useI18n();
@@ -439,9 +448,11 @@ export default function Share() {
   const capture = () => {
     // 출력 크기를 iOS는 포인트로, Android는 픽셀로 받는다
     const scale = Platform.OS === 'ios' ? PixelRatio.get() : 1;
+    const transparent = options.background === 'transparent';
     return captureRef(cardRef, {
-      format: 'jpg',
-      quality: 0.95,
+      // 투명 스티커는 PNG여야 투명도가 남는다
+      format: transparent ? 'png' : 'jpg',
+      quality: transparent ? 1 : 0.95,
       width: OUTPUT_WIDTH / scale,
       height: Math.round(OUTPUT_WIDTH / RATIOS[ratio]) / scale,
     });
@@ -454,6 +465,8 @@ export default function Share() {
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
     const uri = await capture();
+    // 투명 카드는 홈 커버로 쓰면 배경이 비어 보이므로 기존 커버를 유지한다
+    if (options.background === 'transparent') return uri;
     const showsTitle = options.showTitle && !(free && shownTemplate.elements.title?.hidden);
     try {
       await saveDriveCover(id, ratio, uri.startsWith('file://') ? uri : `file://${uri}`, showsTitle);
@@ -467,9 +480,10 @@ export default function Share() {
   const share = () =>
     run(async () => {
       const uri = await captureAsCover();
+      const transparent = options.background === 'transparent';
       await Sharing.shareAsync(uri.startsWith('file://') ? uri : `file://${uri}`, {
-        mimeType: 'image/jpeg',
-        UTI: 'public.jpeg',
+        mimeType: transparent ? 'image/png' : 'image/jpeg',
+        UTI: transparent ? 'public.png' : 'public.jpeg',
       });
     });
 
@@ -484,6 +498,39 @@ export default function Share() {
       }
       await MediaLibrary.Asset.create(uri.startsWith('file://') ? uri : `file://${uri}`);
       Alert.alert(t('share.saved'));
+    });
+
+  /**
+   * 인스타 스토리로 바로 공유한다. 투명 배경이면 스티커로, 아니면 배경 이미지로 넘긴다.
+   * Meta App ID가 없거나 인스타가 없으면 일반 공유 시트로 넘기고 안내한다.
+   */
+  const shareStory = () =>
+    run(async () => {
+      const uri = await captureAsCover();
+      const fileUri = uri.startsWith('file://') ? uri : `file://${uri}`;
+      const transparent = options.background === 'transparent';
+      const appId = Constants.expoConfig?.extra?.metaAppId as string | undefined;
+      const fallback = async () => {
+        await Sharing.shareAsync(fileUri, {
+          mimeType: transparent ? 'image/png' : 'image/jpeg',
+          UTI: transparent ? 'public.png' : 'public.jpeg',
+        });
+        Alert.alert(t('share.storyFallback'));
+      };
+      if (!appId) return fallback();
+      if (Platform.OS === 'ios' && !(await Linking.canOpenURL('instagram-stories://share'))) return fallback();
+      try {
+        await RNShare.shareSingle({
+          social: Social.InstagramStories,
+          appId,
+          ...(transparent
+            ? { stickerImage: fileUri, backgroundTopColor: '#2B1B3A', backgroundBottomColor: '#17121D' }
+            : { backgroundImage: fileUri }),
+        });
+      } catch (e) {
+        console.warn(e);
+        await fallback();
+      }
     });
 
   const resetCover = () => {
@@ -502,6 +549,14 @@ export default function Share() {
       <View style={styles.preview}>
         <GestureDetector gesture={photoGesture}>
           <View style={{ width, height }}>
+            {/* 투명 미리보기용 체크무늬. 캡처되는 카드 밖에 있어 결과물에는 들어가지 않는다. */}
+            {options.background === 'transparent' && (
+              <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.checker]}>
+                {Array.from({ length: 96 }, (_, i) => (
+                  <View key={i} style={[styles.checkerCell, i % 2 === Math.floor(i / 8) % 2 && styles.checkerDark]} />
+                ))}
+              </View>
+            )}
             <View style={{ width: RENDER_WIDTH, transform: [{ scale: width / RENDER_WIDTH }], transformOrigin: 'top left' }}>
               <ShareCard
                 ref={cardRef}
@@ -574,6 +629,7 @@ export default function Share() {
       <View style={styles.actions}>
         <Button label={t('share.save')} variant="secondary" onPress={save} disabled={busy || !photoReady} style={styles.half} />
         <Button label={t('share.share')} onPress={share} disabled={busy || !photoReady} style={styles.half} />
+        <Button label={t('share.story')} variant="secondary" onPress={shareStory} disabled={busy || !photoReady} style={styles.half} />
       </View>
 
       {/* 패널 안에서만 스크롤한다. 카드와 탭은 고정이라 결과가 사라지지 않는다. */}
@@ -768,6 +824,19 @@ export default function Share() {
           )}
 
 
+          <Text style={styles.subSection}>{t('share.background')}</Text>
+          <View style={styles.row}>
+            {keysOf(BACKGROUND_LABELS).map((key) => (
+              <Chip
+                key={key}
+                label={t(BACKGROUND_LABELS[key])}
+                selected={options.background === key}
+                onPress={() => setOptions((o) => ({ ...o, background: key }))}
+              />
+            ))}
+          </View>
+          {options.background === 'transparent' && <Text style={styles.hint}>{t('share.backgroundTransparentHint')}</Text>}
+
           {positions.length > 1 && (
             <>
               <Text style={styles.subSection}>{t('share.position')}</Text>
@@ -800,6 +869,8 @@ export default function Share() {
             </>
           )}
 
+          {options.background !== 'transparent' && (
+            <>
           <Text style={styles.subSection}>{t('share.shade')}</Text>
           <View style={styles.row}>
             {(
@@ -817,6 +888,9 @@ export default function Share() {
               />
             ))}
           </View>
+
+            </>
+          )}
 
           {layout === 'editorial' && (
             <>
@@ -916,6 +990,9 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   hint: { color: colors.muted, fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, marginTop: 10 },
   half: { flex: 1 },
+  checker: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: '#3A3444' },
+  checkerCell: { width: '12.5%', height: '8.34%' },
+  checkerDark: { backgroundColor: '#2A2434' },
   guideV: { position: 'absolute', width: 1, backgroundColor: colors.accent, opacity: 0.8 },
   guideH: { position: 'absolute', height: 1, backgroundColor: colors.accent, opacity: 0.8 },
   selection: {

@@ -72,7 +72,11 @@ export type ShareCardOptions = {
   routeStyle: RouteStyle;
   /** 에디토리얼 글자 색. auto는 사진이 있으면 검정, 없으면 흰색이다. */
   textColor: 'auto' | 'black' | 'white';
+  /** 배경. photo는 사진(없으면 하늘), sky는 사진이 있어도 하늘, transparent는 투명 스티커다. */
+  background: CardBackground;
 };
+
+export type CardBackground = 'photo' | 'sky' | 'transparent';
 
 export const DEFAULT_SHARE_OPTIONS: ShareCardOptions = {
   position: 'default',
@@ -82,6 +86,7 @@ export const DEFAULT_SHARE_OPTIONS: ShareCardOptions = {
   showBrand: true,
   routeStyle: 'line',
   textColor: 'auto',
+  background: 'photo',
 };
 
 export const editorialColor = (options: ShareCardOptions, hasPhoto: boolean) =>
@@ -158,6 +163,9 @@ export function ShareCard({ ref, layout, width, height, options = DEFAULT_SHARE_
   const Body = BODIES[layout];
   const align = resolveAlign(layout, options.align);
   const backdrop = shareBackdropSize(layout, width, height, options.position);
+  const transparent = options.background === 'transparent';
+  // 하늘 배경을 고르면 사진이 있어도 하늘을 깐다. 투명이면 배경 자체가 없다.
+  const photo = options.background === 'photo' ? props.photo : null;
   const gap = headerGap(layout, options.position, options.showTitle);
   const header = (options.showTitle ? HEADER : 0) + gap;
 
@@ -166,7 +174,8 @@ export function ShareCard({ ref, layout, width, height, options = DEFAULT_SHARE_
     <View
       ref={ref}
       collapsable={false}
-      style={{ width, height, backgroundColor: film ? colors.cream : colors.surfaceSolid, overflow: 'hidden' }}>
+      // 투명 스티커는 배경색을 칠하지 않는다. 필름 다이어리는 크림 프레임이 디자인의 일부라 유지한다.
+      style={{ width, height, backgroundColor: transparent && !film ? 'transparent' : film ? colors.cream : colors.surfaceSolid, overflow: 'hidden' }}>
       {film ? (
         <>
           <View
@@ -176,13 +185,13 @@ export function ShareCard({ ref, layout, width, height, options = DEFAULT_SHARE_
               borderRadius: u * 1.2,
               overflow: 'hidden',
             }}>
-            <Backdrop {...props} layout={layout} options={options} width={backdrop.width} height={backdrop.height} />
+            <Backdrop {...props} photo={photo} layout={layout} options={options} width={backdrop.width} height={backdrop.height} />
           </View>
           <FilmCaption drive={drive} metrics={metrics} u={u} options={options} align={align} />
         </>
       ) : free ? (
         <>
-          <Backdrop {...props} layout={layout} options={options} width={width} height={height} />
+          <Backdrop {...props} photo={photo} layout={layout} options={options} width={width} height={height} />
           <FreeLayer
             drive={drive}
             metrics={metrics}
@@ -196,21 +205,21 @@ export function ShareCard({ ref, layout, width, height, options = DEFAULT_SHARE_
         </>
       ) : (
         <>
-          <Backdrop {...props} layout={layout} options={options} width={width} height={height} />
+          <Backdrop {...props} photo={photo} layout={layout} options={options} width={width} height={height} />
           <View style={[StyleSheet.absoluteFill, { padding: u * PAD }]}>
             {options.showTitle && (
               <Header
                 drive={drive}
                 u={u}
                 align={align}
-                ink={layout === 'editorial' && editorialColor(options, !!props.photo) === 'black'}
+                ink={layout === 'editorial' && editorialColor(options, !!photo) === 'black'}
               />
             )}
             <View style={{ flex: 1, marginTop: u * gap }}>
               <Body
                 drive={drive}
                 metrics={metrics}
-                hasPhoto={!!props.photo}
+                hasPhoto={!!photo}
                 onMapLoad={props.onMapLoad}
                 u={u}
                 width={width - u * PAD * 2}
@@ -267,6 +276,8 @@ function Backdrop({
     ratio: width / height,
     showTitle: options.showTitle,
   });
+  // 투명 배경에서는 사진·하늘·어둡기를 모두 그리지 않는다. 요소만 남아 스티커가 된다.
+  if (options.background === 'transparent') return <View style={{ width, height }} />;
   const shadeColor = photo ? '#000' : colors.bg;
   const rect = photo ? photoRect(photoTransform, { width, height }, photo) : null;
   return (
