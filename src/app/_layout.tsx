@@ -34,7 +34,11 @@ export default function Layout() {
           <Stack.Screen name="index" options={{ title: 'DriveLog' }} />
           <Stack.Screen name="record" options={{ headerShown: false, gestureEnabled: false }} />
           <Stack.Screen name="drive/[id]" options={{ title: '' }} />
-          <Stack.Screen name="share/[id]" options={{ title: t('share.title') }} />
+          {/* 카드를 화면 위에 고정하므로 iOS 26에서도 내용이 헤더 아래에서 시작해야 한다 */}
+          <Stack.Screen
+            name="share/[id]"
+            options={{ title: t('share.title'), headerTransparent: false, headerStyle: { backgroundColor: colors.bg } }}
+          />
         </Stack>
       </ThemeProvider>
     </GestureHandlerRootView>

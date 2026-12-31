@@ -7,6 +7,18 @@ import { DEFAULT_PHOTO_TRANSFORM, photoRect, type PhotoTransform } from '@/lib/p
 import type { MetricItem } from '@/lib/driveMetrics';
 import { driveTitle, useI18n, type TranslationKey } from '@/lib/i18n';
 import { speedProfile, toPath } from '@/lib/route';
+import {
+  bigSizes,
+  HEADER,
+  headerGap,
+  PAD,
+  ringSizes,
+  shadeStops,
+  type CardAlign,
+  type CardPosition,
+  type Shade,
+  type ShadeLevel,
+} from '@/lib/shareOptions';
 import { colors, fonts, SPEED_RAMP } from '@/theme';
 
 import { DriveCover } from './DriveCover';
@@ -15,8 +27,6 @@ import { RouteView } from './RouteView';
 /** value = 가로/세로 */
 export const RATIOS = { '4:5': 4 / 5, '1:1': 1, '9:16': 9 / 16 } as const;
 export type RatioKey = keyof typeof RATIOS;
-
-type Shade = [number, number, number];
 
 /** max: 들어가는 지표 수, shade·skyShade: 사진·하늘 위를 어둡게 덮는 정도(위, 1/3 지점, 아래) */
 export const LAYOUTS = {
@@ -30,11 +40,6 @@ export const LAYOUTS = {
   sheet: { label: 'share.layoutSheet', max: 8, shade: [0.4, 0.3, 0.6], skyShade: [0.5, 0.1, 0.2] },
 } as const satisfies Record<string, { label: TranslationKey; max: number; shade: Shade; skyShade: Shade }>;
 export type LayoutKey = keyof typeof LAYOUTS;
-
-/** default는 레이아웃이 원래 갖고 있던 자리·정렬을 그대로 쓴다 */
-export type CardPosition = 'default' | 'top' | 'center' | 'bottom';
-export type CardAlign = 'default' | 'left' | 'center' | 'right';
-export type ShadeLevel = 'light' | 'default' | 'strong';
 
 /** 템플릿 구성 커스텀. 기본값은 기존 카드 모습 그대로다. */
 export type ShareCardOptions = {
@@ -82,9 +87,6 @@ type BodyProps = {
 /** 노을 하늘과 사진 위에서 모두 보이는 경로 색 */
 const ROUTE = colors.cream;
 
-const PAD = 6;
-const HEADER = 6;
-
 /** 필름 다이어리 레이아웃의 크림색 테두리와 아래 글 자리 */
 const FRAME = 3.2;
 const CAPTION = 33;
@@ -118,7 +120,8 @@ export function ShareCard({ ref, layout, width, height, options = DEFAULT_SHARE_
   const Body = BODIES[layout];
   const align = resolveAlign(layout, options.align);
   const backdrop = shareBackdropSize(layout, width, height, options.position);
-  const header = options.showTitle ? HEADER : 0;
+  const gap = headerGap(layout, options.position, options.showTitle);
+  const header = (options.showTitle ? HEADER : 0) + gap;
 
   return (
     // collapsable=false: Android가 이 View를 최적화로 없애면 캡처할 수 없다
@@ -144,15 +147,17 @@ export function ShareCard({ ref, layout, width, height, options = DEFAULT_SHARE_
           <Backdrop {...props} layout={layout} options={options} width={width} height={height} />
           <View style={[StyleSheet.absoluteFill, { padding: u * PAD }]}>
             {options.showTitle && <Header drive={drive} u={u} align={align} />}
-            <Body
-              drive={drive}
-              metrics={metrics}
-              u={u}
-              width={width - u * PAD * 2}
-              height={height - u * (PAD * 2 + header)}
-              options={options}
-              align={align}
-            />
+            <View style={{ flex: 1, marginTop: u * gap }}>
+              <Body
+                drive={drive}
+                metrics={metrics}
+                u={u}
+                width={width - u * PAD * 2}
+                height={height - u * (PAD * 2 + header)}
+                options={options}
+                align={align}
+              />
+            </View>
           </View>
           {options.showBrand && <Brand u={u} />}
         </>
@@ -181,8 +186,6 @@ function justifyOf(position: CardPosition, fallback: 'flex-start' | 'center' | '
         : fallback;
 }
 
-const SHADE_SCALE: Record<ShadeLevel, number> = { light: 0.55, default: 1, strong: 1.45 };
-
 /** 사진, 없으면 달린 시간대의 하늘. 위에 글자가 읽히도록 어둡게 덮는다. */
 function Backdrop({
   drive,
@@ -194,8 +197,12 @@ function Backdrop({
   height,
   onPhotoLoad,
 }: Omit<Props, 'ref' | 'metrics'> & { options: ShareCardOptions }) {
-  const base = LAYOUTS[layout][photo ? 'shade' : 'skyShade'];
-  const shade = base.map((v) => Math.min(0.92, v * SHADE_SCALE[options.shade]));
+  const stops = shadeStops(layout, LAYOUTS[layout][photo ? 'shade' : 'skyShade'], {
+    position: options.position,
+    level: options.shade,
+    ratio: width / height,
+    showTitle: options.showTitle,
+  });
   const shadeColor = photo ? '#000' : colors.bg;
   const rect = photo ? photoRect(photoTransform, { width, height }, photo) : null;
   return (
@@ -215,9 +222,9 @@ function Backdrop({
       <Svg width={width + 2} height={height + 2} style={styles.shade}>
         <Defs>
           <LinearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={shadeColor} stopOpacity={shade[0]} />
-            <Stop offset="0.35" stopColor={shadeColor} stopOpacity={shade[1]} />
-            <Stop offset="1" stopColor={shadeColor} stopOpacity={shade[2]} />
+            {stops.map(({ offset, opacity }) => (
+              <Stop key={offset} offset={offset} stopColor={shadeColor} stopOpacity={opacity} />
+            ))}
           </LinearGradient>
         </Defs>
         <Rect width={width + 2} height={height + 2} fill="url(#shade)" />
@@ -330,7 +337,7 @@ function RouteBody({ drive, metrics, u, width, height, options, align }: BodyPro
   if (options.position === 'center') {
     return (
       <View style={styles.fill}>
-        <View style={{ flex: 1, justifyContent: 'center' }}>{route((height - u * 36) * 0.62)}</View>
+        <View style={{ flex: 1, justifyContent: 'center' }}>{route((height - u * 38) / 2)}</View>
         {block}
         <View style={{ flex: 1 }} />
       </View>
@@ -374,16 +381,19 @@ function MinimalBody({ drive, metrics, u, options, align }: BodyProps) {
 
 /** 가운데에 큰 숫자를 쌓고 아래에 경로 */
 function BigBody({ drive, metrics, u, width, height, options, align }: BodyProps) {
-  // 정사각형처럼 낮은 카드에서는 숫자를 줄여 경로 자리를 남긴다
-  const size = height > width * 1.1 ? 17 : 12;
-  const routeHeight = Math.max(0, Math.min(u * 60, height - metrics.length * u * (size * 1.25 + 6) - u * 6));
+  const grouped = options.position !== 'default';
+  const sizes = bigSizes(metrics.length, height / u);
+  const size = sizes.value;
+  const routeHeight = grouped
+    ? sizes.route * u
+    : Math.max(0, Math.min(u * 60, height - metrics.length * u * (size * 1.25 + 6) - u * 6));
   return (
     <View
       style={[
         styles.fill,
         options.position === 'default'
           ? { alignItems: alignItemsOf(align), justifyContent: 'space-evenly' }
-          : { alignItems: alignItemsOf(align), justifyContent: justifyOf(options.position, 'center'), gap: u * 5 },
+          : { alignItems: alignItemsOf(align), justifyContent: justifyOf(options.position, 'center'), gap: u * sizes.gap },
       ]}>
       {metrics.map((m) => (
         <View key={m.key} style={{ alignItems: alignItemsOf(align) }}>
@@ -440,7 +450,7 @@ const RING_BARS = 90;
 /** 출발(12시)부터 시계 방향으로, 막대가 길수록 빨랐던 구간인 고리 */
 function RingBody({ drive, metrics, u, width, height, options, align }: BodyProps) {
   const [hero, ...rest] = metrics;
-  const size = Math.max(0, Math.min(width, height - u * (rest.length ? 19 : 6)));
+  const size = ringSizes(metrics.length, height / u).size * u;
   const c = size / 2;
   const inner = size * 0.33;
   const bars = speedProfile(drive.route, RING_BARS);

@@ -24,18 +24,15 @@ import {
   ShareCard,
   shareBackdropOffset,
   shareBackdropSize,
-  type CardAlign,
-  type CardPosition,
   type LayoutKey,
   type RatioKey,
-  type ShadeLevel,
   type ShareCardOptions,
   type SharePhoto,
 } from '@/components/ShareCard';
 import { Button, Chip } from '@/components/ui';
 import { getDrive, getPoints } from '@/lib/db';
 import { allMetrics, type MetricKey } from '@/lib/driveMetrics';
-import { useI18n } from '@/lib/i18n';
+import { useI18n, type TranslationKey } from '@/lib/i18n';
 import { driveInsights } from '@/lib/insights';
 import {
   clampPhotoTransform,
@@ -46,10 +43,32 @@ import {
   type PhotoTransform,
 } from '@/lib/photoFrame';
 import { summarize } from '@/lib/metrics';
+import {
+  availableAligns,
+  availablePositions,
+  type CardAlign,
+  type CardPosition,
+  type ShadeLevel,
+} from '@/lib/shareOptions';
 import { colors } from '@/theme';
 
 const OUTPUT_WIDTH = 1080;
+/** 카드는 저장할 크기 그대로 그리고 미리보기에서만 줄여 보인다. 작은 미리보기를 늘리면 저장한 사진이 흐려진다. */
+const RENDER_WIDTH = OUTPUT_WIDTH / PixelRatio.get();
 const PHOTO_OPTIONS: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.9 };
+
+const POSITION_LABELS = {
+  default: 'share.optionDefault',
+  top: 'share.positionTop',
+  center: 'share.positionCenter',
+  bottom: 'share.positionBottom',
+} as const satisfies Record<CardPosition, TranslationKey>;
+const ALIGN_LABELS = {
+  default: 'share.optionDefault',
+  left: 'share.alignLeft',
+  center: 'share.alignCenter',
+  right: 'share.alignRight',
+} as const satisfies Record<CardAlign, TranslationKey>;
 
 const keysOf = <T extends object>(o: T) => Object.keys(o) as (keyof T)[];
 
@@ -68,7 +87,6 @@ export default function Share() {
   const [photoReady, setPhotoReady] = useState(true);
   const [photoTransform, setPhotoTransform] = useState<PhotoTransform>(DEFAULT_PHOTO_TRANSFORM);
   const [options, setOptions] = useState<ShareCardOptions>(DEFAULT_SHARE_OPTIONS);
-  const [scrollEnabled, setScrollEnabled] = useState(true);
   const [ratio, setRatio] = useState<RatioKey>('4:5');
   const [layout, setLayout] = useState<LayoutKey>('bottom');
   // 지금까지 적용된 변환과, 마지막으로 반영한 이동 거리·배율
@@ -81,13 +99,27 @@ export default function Share() {
 
   if (!drive) return <Text style={styles.section}>{t('common.notFound')}</Text>;
 
-  // 9:16에서도 카드 전체가 한 화면에 보이도록 높이를 제한한다
-  const width = Math.min(window.width - 32, window.height * 0.58 * RATIOS[ratio]);
+  // 고정된 카드 아래로 옵션이 함께 보이도록 높이를 제한한다
+  const width = Math.min(window.width - 32, window.height * 0.42 * RATIOS[ratio]);
   const height = width / RATIOS[ratio];
   const available = allMetrics(drive, insights, i18n);
   const { max } = LAYOUTS[layout];
   // 고른 순서를 지켜 첫 지표가 크게 나오게 한다
   const metrics = selected.flatMap((k) => available.find((m) => m.key === k) ?? []).slice(0, max);
+  const positions = availablePositions(layout, {
+    ratio: RATIOS[ratio],
+    count: metrics.length,
+    showTitle: options.showTitle,
+  });
+  const aligns = availableAligns(layout);
+  // 고른 값이 숨겨지는 조합으로 바뀌면 기본값으로 되돌린다
+  if (!positions.includes(options.position) || !aligns.includes(options.align)) {
+    setOptions({
+      ...options,
+      position: positions.includes(options.position) ? options.position : 'default',
+      align: aligns.includes(options.align) ? options.align : 'default',
+    });
+  }
   const frame = shareBackdropSize(layout, width, height, options.position);
   // 비율·레이아웃이 바뀌면 새 프레임 기준으로 다시 가둔다
   const shownTransform = photo ? clampPhotoTransform(photoTransform, frame, photo) : photoTransform;
@@ -113,7 +145,6 @@ export default function Share() {
   };
 
   const beginGesture = (reset: { x: number; y: number } | { scale: number }) => {
-    setScrollEnabled(false);
     gestureRef.current ??= { transform: shownTransform, x: 0, y: 0, scale: 1, active: 0 };
     Object.assign(gestureRef.current, reset);
     gestureRef.current.active += 1;
@@ -123,10 +154,7 @@ export default function Share() {
     const g = gestureRef.current;
     if (!g) return;
     g.active -= 1;
-    if (g.active <= 0) {
-      gestureRef.current = null;
-      setScrollEnabled(true);
-    }
+    if (g.active <= 0) gestureRef.current = null;
   };
 
   // 제스처 콜백은 렌더링이 아니라 터치 이벤트에서 실행된다
@@ -226,154 +254,151 @@ export default function Share() {
     setSelected((s) => (s.includes(key) ? s.filter((k) => k !== key) : [...s, key]));
 
   return (
-    <ScrollView
-      scrollEnabled={scrollEnabled}
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24 }}>
-      <View style={{ alignItems: 'center' }}>
+    <View style={{ flex: 1 }}>
+      {/* 꾸미는 동안 결과가 계속 보이도록 카드는 스크롤 밖에 고정한다 */}
+      <View style={styles.preview}>
         <GestureDetector gesture={photoGesture}>
           <View style={{ width, height }}>
-            <ShareCard
-              ref={cardRef}
-              drive={drive}
-              photo={photo}
-              photoTransform={shownTransform}
-              options={options}
-              metrics={metrics}
-              layout={layout}
-              width={width}
-              height={height}
-              onPhotoLoad={() => setPhotoReady(true)}
-            />
+            <View style={{ width: RENDER_WIDTH, transform: [{ scale: width / RENDER_WIDTH }], transformOrigin: 'top left' }}>
+              <ShareCard
+                ref={cardRef}
+                drive={drive}
+                photo={photo}
+                photoTransform={shownTransform}
+                options={options}
+                metrics={metrics}
+                layout={layout}
+                width={RENDER_WIDTH}
+                height={RENDER_WIDTH / RATIOS[ratio]}
+                onPhotoLoad={() => setPhotoReady(true)}
+              />
+            </View>
           </View>
         </GestureDetector>
       </View>
 
-      {photo ? (
-        <>
-          <Text style={[styles.hint, { textAlign: 'center' }]}>{t('share.photoHint')}</Text>
-          {!isDefaultPhotoTransform(shownTransform) && (
-            <View style={[styles.row, { justifyContent: 'center', marginTop: 8 }]}>
-              <Chip
-                label={t('share.resetPhoto')}
-                selected={false}
-                onPress={() => setPhotoTransform(DEFAULT_PHOTO_TRANSFORM)}
-              />
+      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: insets.bottom + 24 }}>
+        {photo ? (
+          <>
+            <Text style={[styles.hint, { textAlign: 'center' }]}>{t('share.photoHint')}</Text>
+            {!isDefaultPhotoTransform(shownTransform) && (
+              <View style={[styles.row, { justifyContent: 'center', marginTop: 8 }]}>
+                <Chip
+                  label={t('share.resetPhoto')}
+                  selected={false}
+                  onPress={() => setPhotoTransform(DEFAULT_PHOTO_TRANSFORM)}
+                />
+              </View>
+            )}
+          </>
+        ) : (
+          <Text style={[styles.hint, { textAlign: 'center' }]}>{t('share.coverHint')}</Text>
+        )}
+
+        <View style={[styles.row, { marginTop: 16 }]}>
+          <Button label={t('share.takePhoto')} variant="secondary" onPress={takePhoto} disabled={busy} style={styles.half} />
+          <Button label={t('share.pickPhoto')} variant="secondary" onPress={pickPhoto} disabled={busy} style={styles.half} />
+        </View>
+
+        <Text style={styles.section}>{t('share.ratio')}</Text>
+        <View style={styles.row}>
+          {keysOf(RATIOS).map((k) => (
+            <Chip key={k} label={k} selected={ratio === k} onPress={() => setRatio(k)} />
+          ))}
+        </View>
+
+        <Text style={styles.section}>{t('share.layout')}</Text>
+        <View style={styles.row}>
+          {keysOf(LAYOUTS).map((k) => (
+            <Chip key={k} label={t(LAYOUTS[k].label)} selected={layout === k} onPress={() => setLayout(k)} />
+          ))}
+        </View>
+
+        <Text style={styles.section}>{t('share.metrics')}</Text>
+        <View style={styles.row}>
+          {available.map(({ key, label }) => (
+            <Chip key={key} label={label} selected={selected.includes(key)} onPress={() => toggle(key)} />
+          ))}
+        </View>
+
+        <Text style={styles.hint}>{t('share.metricsHint', { max })}</Text>
+
+        <Text style={styles.section}>{t('share.customize')}</Text>
+
+        {positions.length > 1 && (
+          <>
+            <Text style={styles.subSection}>{t('share.position')}</Text>
+            <View style={styles.row}>
+              {positions.map((key) => (
+                <Chip
+                  key={key}
+                  label={t(POSITION_LABELS[key])}
+                  selected={options.position === key}
+                  onPress={() => setOptions((o) => ({ ...o, position: key }))}
+                />
+              ))}
             </View>
-          )}
-        </>
-      ) : (
-        <Text style={[styles.hint, { textAlign: 'center' }]}>{t('share.coverHint')}</Text>
-      )}
+          </>
+        )}
 
-      <View style={[styles.row, { marginTop: 16 }]}>
-        <Button label={t('share.takePhoto')} variant="secondary" onPress={takePhoto} disabled={busy} style={styles.half} />
-        <Button label={t('share.pickPhoto')} variant="secondary" onPress={pickPhoto} disabled={busy} style={styles.half} />
-      </View>
+        {aligns.length > 1 && (
+          <>
+            <Text style={styles.subSection}>{t('share.align')}</Text>
+            <View style={styles.row}>
+              {aligns.map((key) => (
+                <Chip
+                  key={key}
+                  label={t(ALIGN_LABELS[key])}
+                  selected={options.align === key}
+                  onPress={() => setOptions((o) => ({ ...o, align: key }))}
+                />
+              ))}
+            </View>
+          </>
+        )}
 
-      <Text style={styles.section}>{t('share.ratio')}</Text>
-      <View style={styles.row}>
-        {keysOf(RATIOS).map((k) => (
-          <Chip key={k} label={k} selected={ratio === k} onPress={() => setRatio(k)} />
-        ))}
-      </View>
+        <Text style={styles.subSection}>{t('share.shade')}</Text>
+        <View style={styles.row}>
+          {(
+            [
+              ['light', t('share.shadeLight')],
+              ['default', t('share.optionDefault')],
+              ['strong', t('share.shadeStrong')],
+            ] as [ShadeLevel, string][]
+          ).map(([key, label]) => (
+            <Chip
+              key={key}
+              label={label}
+              selected={options.shade === key}
+              onPress={() => setOptions((o) => ({ ...o, shade: key }))}
+            />
+          ))}
+        </View>
 
-      <Text style={styles.section}>{t('share.layout')}</Text>
-      <View style={styles.row}>
-        {keysOf(LAYOUTS).map((k) => (
-          <Chip key={k} label={t(LAYOUTS[k].label)} selected={layout === k} onPress={() => setLayout(k)} />
-        ))}
-      </View>
-
-      <Text style={styles.section}>{t('share.metrics')}</Text>
-      <View style={styles.row}>
-        {available.map(({ key, label }) => (
-          <Chip key={key} label={label} selected={selected.includes(key)} onPress={() => toggle(key)} />
-        ))}
-      </View>
-
-      <Text style={styles.hint}>{t('share.metricsHint', { max })}</Text>
-
-      <Text style={styles.section}>{t('share.customize')}</Text>
-
-      <Text style={styles.subSection}>{t('share.position')}</Text>
-      <View style={styles.row}>
-        {(
-          [
-            ['default', t('share.optionDefault')],
-            ['top', t('share.positionTop')],
-            ['center', t('share.positionCenter')],
-            ['bottom', t('share.positionBottom')],
-          ] as [CardPosition, string][]
-        ).map(([key, label]) => (
+        <View style={[styles.row, { marginTop: 14 }]}>
           <Chip
-            key={key}
-            label={label}
-            selected={options.position === key}
-            onPress={() => setOptions((o) => ({ ...o, position: key }))}
+            label={t('share.showTitle')}
+            selected={options.showTitle}
+            onPress={() => setOptions((o) => ({ ...o, showTitle: !o.showTitle }))}
           />
-        ))}
-      </View>
-
-      <Text style={styles.subSection}>{t('share.align')}</Text>
-      <View style={styles.row}>
-        {(
-          [
-            ['default', t('share.optionDefault')],
-            ['left', t('share.alignLeft')],
-            ['center', t('share.alignCenter')],
-            ['right', t('share.alignRight')],
-          ] as [CardAlign, string][]
-        ).map(([key, label]) => (
           <Chip
-            key={key}
-            label={label}
-            selected={options.align === key}
-            onPress={() => setOptions((o) => ({ ...o, align: key }))}
+            label={t('share.showBrand')}
+            selected={options.showBrand}
+            onPress={() => setOptions((o) => ({ ...o, showBrand: !o.showBrand }))}
           />
-        ))}
-      </View>
+        </View>
 
-      <Text style={styles.subSection}>{t('share.shade')}</Text>
-      <View style={styles.row}>
-        {(
-          [
-            ['light', t('share.shadeLight')],
-            ['default', t('share.optionDefault')],
-            ['strong', t('share.shadeStrong')],
-          ] as [ShadeLevel, string][]
-        ).map(([key, label]) => (
-          <Chip
-            key={key}
-            label={label}
-            selected={options.shade === key}
-            onPress={() => setOptions((o) => ({ ...o, shade: key }))}
-          />
-        ))}
-      </View>
-
-      <View style={[styles.row, { marginTop: 14 }]}>
-        <Chip
-          label={t('share.showTitle')}
-          selected={options.showTitle}
-          onPress={() => setOptions((o) => ({ ...o, showTitle: !o.showTitle }))}
-        />
-        <Chip
-          label={t('share.showBrand')}
-          selected={options.showBrand}
-          onPress={() => setOptions((o) => ({ ...o, showBrand: !o.showBrand }))}
-        />
-      </View>
-
-      <View style={[styles.row, { marginTop: 28 }]}>
-        <Button label={t('share.save')} variant="secondary" onPress={save} disabled={busy || !photoReady} style={styles.half} />
-        <Button label={t('share.share')} onPress={share} disabled={busy || !photoReady} style={styles.half} />
-      </View>
-    </ScrollView>
+        <View style={[styles.row, { marginTop: 28 }]}>
+          <Button label={t('share.save')} variant="secondary" onPress={save} disabled={busy || !photoReady} style={styles.half} />
+          <Button label={t('share.share')} onPress={share} disabled={busy || !photoReady} style={styles.half} />
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  preview: { alignItems: 'center', paddingTop: 8, paddingBottom: 12 },
   section: { color: colors.text, fontSize: 15, fontWeight: '700', marginTop: 20, marginBottom: 10 },
   subSection: { color: colors.muted, fontSize: 13, fontWeight: '600', marginTop: 12, marginBottom: 8 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
