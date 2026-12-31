@@ -7,6 +7,7 @@ import { RouteMap } from '@/components/RouteMap';
 import { SpeedChart } from '@/components/SpeedChart';
 import { Button, Card, Stat } from '@/components/ui';
 import { deleteDrive, getDrive, getPoints } from '@/lib/db';
+import { deleteDriveCover } from '@/lib/driveCover';
 import { formatDuration } from '@/lib/format';
 import { drivingMetrics } from '@/lib/driveMetrics';
 import { driveTitle, useI18n } from '@/lib/i18n';
@@ -38,6 +39,7 @@ export default function DriveDetail() {
         style: 'destructive',
         onPress: () => {
           deleteDrive(id);
+          deleteDriveCover(id);
           router.back();
         },
       },

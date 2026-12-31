@@ -2,6 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
   FlatList,
+  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -13,7 +14,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DriveCover } from '@/components/DriveCover';
 import { HomeMap } from '@/components/HomeMap';
 import { Button, BUTTON_HEIGHT, Card, Stat } from '@/components/ui';
+import { coverHeightFor } from '@/lib/coverImage';
 import { getActiveDrive, listDrives, type Drive } from '@/lib/db';
+import { listDriveCovers, type DriveCoverImage } from '@/lib/driveCover';
 import { formatDuration } from '@/lib/format';
 import { driveTitle, useI18n } from '@/lib/i18n';
 import { colors, fonts } from '@/theme';
@@ -49,11 +52,12 @@ function Header({ drives }: { drives: Drive[] }) {
   );
 }
 
-function DriveCard({ drive, width }: { drive: Drive; width: number }) {
+function DriveCard({ drive, width, cover }: { drive: Drive; width: number; cover?: DriveCoverImage }) {
   const { t, fmt } = useI18n();
   const distance = fmt.distance(drive.distanceM);
   const title = driveTitle(t, drive);
   const coverHeight = Math.round(width * 0.62);
+  const [failedCoverUri, setFailedCoverUri] = useState<string | null>(null);
 
   return (
     <Pressable
@@ -61,19 +65,30 @@ function DriveCard({ drive, width }: { drive: Drive; width: number }) {
       accessibilityLabel={`${title}, ${fmt.date(drive.startedAt)}, ${distance.value} ${distance.unit}`}
       onPress={() => router.push({ pathname: '/drive/[id]', params: { id: drive.id } })}
       style={({ pressed }) => [styles.driveCard, pressed && { opacity: 0.88 }]}>
-      <DriveCover
-        startedAt={drive.startedAt}
-        width={width}
-        height={coverHeight}
-        route={drive.route}
-        routeStrokeWidth={4}>
-        <View style={styles.coverText}>
-          <Text style={styles.coverDate}>
-            {fmt.date(drive.startedAt)} · {fmt.time(drive.startedAt)}
-          </Text>
-          <Text style={styles.coverTitle}>{title}</Text>
-        </View>
-      </DriveCover>
+      {cover && cover.uri !== failedCoverUri ? (
+        // 공유 카드가 이미 제목·날짜를 담고 있어 글자를 겹치지 않는다
+        <Image
+          key={cover.uri}
+          source={{ uri: cover.uri }}
+          style={{ width, height: coverHeightFor(width, cover.aspect) }}
+          resizeMode="cover"
+          onError={() => setFailedCoverUri(cover.uri)}
+        />
+      ) : (
+        <DriveCover
+          startedAt={drive.startedAt}
+          width={width}
+          height={coverHeight}
+          route={drive.route}
+          routeStrokeWidth={4}>
+          <View style={styles.coverText}>
+            <Text style={styles.coverDate}>
+              {fmt.date(drive.startedAt)} · {fmt.time(drive.startedAt)}
+            </Text>
+            <Text style={styles.coverTitle}>{title}</Text>
+          </View>
+        </DriveCover>
+      )}
       <View style={styles.driveMeta}>
         <View>
           <Text style={styles.metaDistance}>
@@ -95,11 +110,13 @@ export default function Home() {
   const window = useWindowDimensions();
   const [drives, setDrives] = useState<Drive[]>([]);
   const [active, setActive] = useState(false);
+  const [covers, setCovers] = useState<Record<number, DriveCoverImage>>({});
   const lastPoint = drives[0]?.route.at(-1);
 
   useFocusEffect(
     useCallback(() => {
       setDrives(listDrives());
+      setCovers(listDriveCovers());
       setActive(getActiveDrive() !== null);
     }, [])
   );
@@ -118,7 +135,7 @@ export default function Home() {
         contentInsetAdjustmentBehavior="automatic"
         data={drives}
         keyExtractor={(d) => String(d.id)}
-        renderItem={({ item }) => <DriveCard drive={item} width={window.width - 34} />}
+        renderItem={({ item }) => <DriveCard drive={item} width={window.width - 34} cover={covers[item.id]} />}
         contentContainerStyle={{
           padding: 16,
           gap: 16,

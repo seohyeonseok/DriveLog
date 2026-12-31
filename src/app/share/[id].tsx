@@ -31,6 +31,7 @@ import {
 } from '@/components/ShareCard';
 import { Button, Chip } from '@/components/ui';
 import { getDrive, getPoints } from '@/lib/db';
+import { deleteDriveCover, getDriveCover, saveDriveCover } from '@/lib/driveCover';
 import { allMetrics, type MetricKey } from '@/lib/driveMetrics';
 import { useI18n, type TranslationKey } from '@/lib/i18n';
 import { driveInsights } from '@/lib/insights';
@@ -96,6 +97,7 @@ export default function Share() {
   // 최고 속도는 공개 게시물에 남기기 민감할 수 있어 기본값에서 뺐다
   const [selected, setSelected] = useState<MetricKey[]>(['distance', 'time', 'avg']);
   const [busy, setBusy] = useState(false);
+  const [hasCover, setHasCover] = useState(() => getDriveCover(id) !== null);
 
   if (!drive) return <Text style={styles.section}>{t('common.notFound')}</Text>;
 
@@ -229,9 +231,21 @@ export default function Share() {
     });
   };
 
+  // 카드를 만들면(저장·공유) 그 카드가 홈 커버가 된다. 커버 저장이 실패해도 공유·저장은 계속한다.
+  const captureAsCover = async () => {
+    const uri = await capture();
+    try {
+      await saveDriveCover(id, ratio, uri.startsWith('file://') ? uri : `file://${uri}`);
+      setHasCover(true);
+    } catch (e) {
+      console.warn(e);
+    }
+    return uri;
+  };
+
   const share = () =>
     run(async () => {
-      const uri = await capture();
+      const uri = await captureAsCover();
       await Sharing.shareAsync(uri.startsWith('file://') ? uri : `file://${uri}`, {
         mimeType: 'image/jpeg',
         UTI: 'public.jpeg',
@@ -240,15 +254,20 @@ export default function Share() {
 
   const save = () =>
     run(async () => {
+      // 사진 권한이 없어도 카드는 만들어진 것이므로 커버부터 적용한다
+      const uri = await captureAsCover();
       const permission = await MediaLibrary.requestPermissionsAsync(true);
       if (!permission.granted) {
         Alert.alert(t('share.photosTitle'), t('share.photosBody'));
         return;
       }
-      const uri = await capture();
       await MediaLibrary.Asset.create(uri.startsWith('file://') ? uri : `file://${uri}`);
       Alert.alert(t('share.saved'));
     });
+
+  const resetCover = () => {
+    if (deleteDriveCover(id)) setHasCover(false);
+  };
 
   const toggle = (key: MetricKey) =>
     setSelected((s) => (s.includes(key) ? s.filter((k) => k !== key) : [...s, key]));
@@ -388,7 +407,13 @@ export default function Share() {
           />
         </View>
 
-        <View style={[styles.row, { marginTop: 28 }]}>
+        <Text style={[styles.hint, { textAlign: 'center', marginTop: 28 }]}>{t('share.homeCoverHint')}</Text>
+        {hasCover && (
+          <View style={[styles.row, { justifyContent: 'center', marginTop: 8 }]}>
+            <Chip label={t('share.resetHomeCover')} selected={false} onPress={resetCover} />
+          </View>
+        )}
+        <View style={[styles.row, { marginTop: 14 }]}>
           <Button label={t('share.save')} variant="secondary" onPress={save} disabled={busy || !photoReady} style={styles.half} />
           <Button label={t('share.share')} onPress={share} disabled={busy || !photoReady} style={styles.half} />
         </View>

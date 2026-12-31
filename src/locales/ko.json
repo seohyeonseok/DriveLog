@@ -123,6 +123,8 @@
     "showTitle": "제목·날짜",
     "showBrand": "DriveLog 표시",
     "photoHint": "사진을 끌어서 위치를, 두 손가락으로 크기를 조절해요. 두 번 누르면 원래대로 돌아가요.",
-    "resetPhoto": "사진 위치 초기화"
+    "resetPhoto": "사진 위치 초기화",
+    "homeCoverHint": "저장하거나 공유하면 이 카드가 홈 커버가 돼요.",
+    "resetHomeCover": "기본 커버로 되돌리기"
   }
 }

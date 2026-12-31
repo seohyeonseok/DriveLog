@@ -123,6 +123,8 @@
     "showTitle": "Title & date",
     "showBrand": "DriveLog mark",
     "photoHint": "Drag to move the photo, pinch to zoom. Double-tap to reset.",
-    "resetPhoto": "Reset photo position"
+    "resetPhoto": "Reset photo position",
+    "homeCoverHint": "Saving or sharing makes this card the home cover.",
+    "resetHomeCover": "Restore default cover"
   }
 }
