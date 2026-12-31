@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, {
   Circle,
+  Ellipse,
   Defs,
   LinearGradient,
   Path,
@@ -28,7 +29,7 @@ type Props = {
 
 /**
  * 사진이 없을 때 쓰는 시간대별 기본 커버.
- * 노을/밤 하늘, 지평선, 길 실루엣 위에 경로를 서명처럼 얹는다.
+ * 시간대 하늘, 지평선, 길 위에 경로를 서명처럼 얹는다. 아침·낮은 밝은 파랑, 저녁은 노을, 밤은 별이 뜬다.
  * 공유 카드에서도 쓰므로 지도는 넣지 않고 경로 선만 그린다.
  */
 export function DriveCover({
@@ -57,25 +58,33 @@ export function DriveCover({
             <Stop offset="0.48" stopColor={palette.sky[1]} />
             <Stop offset="1" stopColor={palette.sky[2]} />
           </LinearGradient>
-          <RadialGradient id={glowId} cx="0.74" cy="0.24" r="0.42">
+          <RadialGradient id={glowId} cx={palette.sun.x} cy={palette.sun.y} r="0.42">
             <Stop offset="0" stopColor={palette.glow} stopOpacity={0.95} />
             <Stop offset="0.35" stopColor={palette.glow} stopOpacity={0.38} />
             <Stop offset="1" stopColor={palette.glow} stopOpacity={0} />
           </RadialGradient>
           <LinearGradient id={shadeId} x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0.42" stopColor="#000" stopOpacity={0} />
-            <Stop offset="1" stopColor="#000" stopOpacity={0.58} />
+            <Stop offset="1" stopColor="#000" stopOpacity={palette.shade} />
           </LinearGradient>
         </Defs>
         <Rect width={width} height={height} fill={`url(#${skyId})`} />
         <Rect width={width} height={height} fill={`url(#${glowId})`} />
-        <Circle cx={width * 0.74} cy={height * 0.24} r={Math.min(width, height) * 0.075} fill={palette.glow} opacity={0.92} />
+        <Circle cx={width * palette.sun.x} cy={height * palette.sun.y} r={Math.min(width, height) * palette.sun.r} fill={palette.glow} opacity={0.92} />
+        {palette.clouds > 0 &&
+          [
+            [0.2, 0.18, 0.16],
+            [0.48, 0.3, 0.12],
+            [0.86, 0.38, 0.14],
+          ].map(([x, y, r], i) => (
+            <Ellipse key={i} cx={width * x} cy={height * y} rx={width * r} ry={height * 0.035} fill="#FFFFFF" opacity={palette.clouds * 0.35} />
+          ))}
         <Path
           d={`M0 ${horizon} C ${width * 0.22} ${horizon - height * 0.05}, ${width * 0.38} ${horizon + height * 0.02}, ${width * 0.58} ${horizon - height * 0.025} C ${width * 0.76} ${horizon - height * 0.06}, ${width * 0.88} ${horizon}, ${width} ${horizon - height * 0.03} L ${width} ${height} L 0 ${height} Z`}
           fill={palette.ground}
           opacity={0.92}
         />
-        <Path d={road.surface} fill="#17141C" opacity={0.88} />
+        <Path d={road.surface} fill={palette.road} opacity={0.88} />
         <Path
           d={road.line}
           fill="none"
@@ -92,7 +101,7 @@ export function DriveCover({
             cy={((i * 41) % 100) / 100 * height}
             r={width * (i % 3 === 0 ? 0.003 : 0.002)}
             fill="#FFF7EA"
-            opacity={0.16}
+            opacity={palette.stars}
           />
         ))}
         <Rect width={width} height={height} fill={`url(#${shadeId})`} />
