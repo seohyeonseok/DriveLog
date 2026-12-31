@@ -10,7 +10,7 @@
     "backgroundColor": "#17121D",
     "ios": {
       "bundleIdentifier": "com.seohyeonseok.drivelog",
-      "buildNumber": "8",
+      "buildNumber": "9",
       "supportsTablet": false,
       "config": {
         "usesNonExemptEncryption": false
@@ -21,7 +21,7 @@
     },
     "android": {
       "package": "com.seohyeonseok.drivelog",
-      "versionCode": 8,
+      "versionCode": 9,
       "adaptiveIcon": {
         "backgroundColor": "#3A1A33",
         "foregroundImage": "./assets/android-icon-foreground.png",
