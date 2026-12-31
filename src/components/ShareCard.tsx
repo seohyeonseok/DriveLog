@@ -787,9 +787,9 @@ function EditorialBody({ metrics, u, hasPhoto, options, align }: BodyProps) {
 }
 
 const FONT_STYLES: Record<ElementFontKey, TextStyle> = {
-  sans: { fontFamily: fonts.extraBold },
+  sans: { fontFamily: fonts.bold },
   serif: { fontFamily: fonts.serif },
-  thin: { fontFamily: fonts.regular, letterSpacing: 1.5 },
+  thin: { fontFamily: fonts.light, letterSpacing: 1.5 },
   heavy: { fontFamily: fonts.extraBold, letterSpacing: -0.5 },
 };
 

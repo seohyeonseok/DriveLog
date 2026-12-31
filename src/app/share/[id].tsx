@@ -31,7 +31,7 @@ import {
   type ShareCardOptions,
   type SharePhoto,
 } from '@/components/ShareCard';
-import { DriveCover } from '@/components/DriveCover';
+import { LayoutThumb } from '@/components/LayoutThumb';
 import { Button, Chip } from '@/components/ui';
 import { getDrive, getPoints, getShareTemplate, saveShareTemplate, type Drive } from '@/lib/db';
 import { deleteDriveCover, getDriveCover, saveDriveCover } from '@/lib/driveCover';
@@ -117,68 +117,6 @@ const ROUTE_STYLE_LABELS = {
 } as const satisfies Record<RouteStyle, TranslationKey>;
 type PresetSeed = (typeof PRESET_SEEDS)[number];
 
-
-/** 레이아웃 썸네일. 실제 카드를 12장 그리면 사진·지도까지 겹쳐 무거우므로 하늘 커버 위에 배치만 간략히 얹는다. */
-function LayoutThumb({
-  layout,
-  label,
-  selected,
-  startedAt,
-  route,
-  onPress,
-}: {
-  layout: LayoutKey;
-  label: string;
-  selected: boolean;
-  startedAt: number;
-  route: Parameters<typeof DriveCover>[0]['route'];
-  onPress: () => void;
-}) {
-  const bar = (style: object) => <View style={[styles.thumbBar, style]} />;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={[styles.thumb, selected && styles.thumbSelected]}>
-      <DriveCover startedAt={startedAt} width={64} height={80} route={route} routeStrokeWidth={2} />
-      <View style={styles.thumbOverlay} pointerEvents="none">
-        {(layout === 'centerStack' || layout === 'big' || layout === 'minimal' || layout === 'ring') && (
-          <View style={{ alignItems: 'center', gap: 3, marginTop: 26 }}>
-            {bar({ width: 34, height: 7 })}
-            {bar({ width: 22, height: 4, opacity: 0.75 })}
-          </View>
-        )}
-        {(layout === 'bottomBar' || layout === 'strip') && (
-          <View style={{ position: 'absolute', left: 6, right: 6, bottom: 16, flexDirection: 'row', gap: 4 }}>
-            {bar({ flex: 1, height: 6 })}
-            {bar({ flex: 1, height: 6, opacity: 0.75 })}
-            {bar({ flex: 1, height: 6, opacity: 0.55 })}
-          </View>
-        )}
-        {layout === 'editorial' && (
-          <View style={{ marginTop: 12, marginLeft: 7, gap: 3 }}>
-            {bar({ width: 40, height: 10 })}
-            {bar({ width: 26, height: 4, opacity: 0.75 })}
-          </View>
-        )}
-        {(layout === 'telemetry' || layout === 'sheet' || layout === 'route' || layout === 'free') && (
-          <View style={{ marginTop: 10, marginHorizontal: 7, gap: 3 }}>
-            {bar({ width: '80%', height: 4 })}
-            {bar({ width: '60%', height: 4, opacity: 0.75 })}
-            {bar({ width: '70%', height: 4, opacity: 0.55 })}
-          </View>
-        )}
-        {layout === 'bottom' && <View style={styles.thumbCaption} />}
-      </View>
-      <Text numberOfLines={1} style={styles.thumbLabel}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
 export default function Share() {
   const i18n = useI18n();
   const { t, fmt } = i18n;
@@ -238,6 +176,7 @@ export default function Share() {
   const height = width / RATIOS[ratio];
   const available = allMetrics(drive, insights, i18n);
   const { max } = LAYOUTS[layout];
+  const thumbValues = available.slice(0, 3).map((m) => m.value);
   // 고른 순서를 지켜 첫 지표가 크게 나오게 한다
   const metrics = selected.flatMap((k) => available.find((m) => m.key === k) ?? []).slice(0, max);
   const free = layout === 'free';
@@ -611,14 +550,18 @@ export default function Share() {
               />
             );
           })()}
-        {/* 비율은 카드 모서리에서 바로 바꾼다 */}
-        <View style={[styles.ratioBar, { right: (window.width - width) / 2 + 8 }]}>
+      </View>
+
+      {/* 카드 위에는 아무것도 얹지 않는다. 얹으면 제목이 가려지고 그 아래 요소를 누를 수 없다. */}
+      <View style={styles.ratioRow}>
+        <View style={styles.ratioBar}>
           {keysOf(RATIOS).map((k) => (
             <Pressable
               key={k}
               accessibilityRole="button"
               accessibilityState={{ selected: ratio === k }}
               accessibilityLabel={`${t('share.ratio')} ${k}`}
+              hitSlop={{ top: 6, bottom: 6 }}
               onPress={() => setRatio(k)}
               style={[styles.ratioChip, ratio === k && styles.ratioChipSelected]}>
               <Text style={[styles.ratioLabel, ratio === k && styles.ratioLabelSelected]}>{k}</Text>
@@ -679,6 +622,7 @@ export default function Share() {
                   selected={layout === k}
                   startedAt={drive.startedAt}
                   route={drive.route}
+                  values={thumbValues}
                   onPress={() => chooseLayout(k)}
                 />
               ))}
@@ -949,42 +893,15 @@ export default function Share() {
 
 const styles = StyleSheet.create({
   preview: { alignItems: 'center', paddingTop: 8, paddingBottom: 10 },
-  ratioBar: {
-    position: 'absolute',
-    top: 16,
-    flexDirection: 'row',
-    gap: 2,
-    padding: 3,
-    borderRadius: 999,
-    backgroundColor: 'rgba(20, 14, 24, 0.62)',
-  },
-  ratioChip: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999 },
+  ratioRow: { alignItems: 'center', paddingBottom: 10 },
+  ratioBar: { flexDirection: 'row', gap: 2, padding: 3, borderRadius: 999, backgroundColor: colors.surface },
+  ratioChip: { paddingHorizontal: 16, paddingVertical: 6, borderRadius: 999 },
   ratioChipSelected: { backgroundColor: colors.cream },
   ratioLabel: { color: colors.text, fontFamily: fonts.semiBold, fontSize: 12 },
   ratioLabelSelected: { color: colors.ink },
   actions: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 6 },
   panel: { padding: 16, paddingTop: 8, paddingBottom: 20 },
   thumbRow: { gap: 10, paddingVertical: 4, paddingHorizontal: 2 },
-  thumb: {
-    width: 68,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: 'transparent',
-    overflow: 'hidden',
-    backgroundColor: colors.surfaceSolid,
-  },
-  thumbSelected: { borderColor: colors.accentSoft },
-  thumbOverlay: { position: 'absolute', top: 0, left: 0, right: 0, height: 80 },
-  thumbBar: { height: 4, borderRadius: 2, backgroundColor: 'rgba(255,247,234,0.92)' },
-  thumbCaption: { position: 'absolute', left: 0, right: 0, bottom: 14, height: 20, backgroundColor: colors.cream },
-  thumbLabel: {
-    color: colors.text,
-    fontFamily: fonts.semiBold,
-    fontSize: 10,
-    textAlign: 'center',
-    paddingVertical: 5,
-    paddingHorizontal: 2,
-  },
   tabBar: {
     flexDirection: 'row',
     borderTopWidth: 1,

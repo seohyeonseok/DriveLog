@@ -28,6 +28,8 @@ export const colors = {
  * Android가 한 번 더 두껍게 그린다. 명조는 공유 카드 자유 배치 옵션으로만 남긴다.
  */
 export const fonts = {
+  /** 공유 카드 자유 배치의 '얇게' 옵션 전용 */
+  light: 'Pretendard-Light',
   regular: 'Pretendard-Regular',
   semiBold: 'Pretendard-SemiBold',
   bold: 'Pretendard-Bold',
