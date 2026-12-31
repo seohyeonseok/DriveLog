@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { travelHeading } from '@/lib/metrics';
 import type { RoutePoint } from '@/lib/route';
-import { colors, ROUTE_GLOW } from '@/theme';
+
 
 type Props = {
   trail: RoutePoint[];
@@ -14,13 +14,15 @@ type Props = {
   topInset: number;
   /** 아래쪽 카드가 가리는 높이 (안전 영역 포함) */
   bottomInset: number;
+  routeColor: string;
+  routeGlow: string;
 };
 
 // 좌표는 1초마다 온다. 같은 시간 동안 옮겨 끊김 없이 따라가게 한다.
 const FOLLOW_MS = 1000;
 
 /** 기록 중인 지도. 진행 방향을 위로 두고 현재 위치를 따라가며 지나온 길을 그린다. */
-export function LiveMap({ trail, topInset, bottomInset }: Props) {
+export function LiveMap({ trail, topInset, bottomInset, routeColor, routeGlow }: Props) {
   const map = useRef<MapView>(null);
   const insets = useSafeAreaInsets();
   const heading = useRef(0);
@@ -63,7 +65,7 @@ export function LiveMap({ trail, topInset, bottomInset }: Props) {
       {trail.length > 1 && (
         <Polyline
           coordinates={trail.map(toLatLng)}
-          strokeColor={ROUTE_GLOW}
+          strokeColor={routeGlow}
           strokeWidth={15}
           lineCap="round"
           lineJoin="round"
@@ -72,7 +74,7 @@ export function LiveMap({ trail, topInset, bottomInset }: Props) {
       {trail.length > 1 && (
         <Polyline
           coordinates={trail.map(toLatLng)}
-          strokeColor={colors.accent}
+          strokeColor={routeColor}
           strokeWidth={7}
           lineCap="round"
           lineJoin="round"

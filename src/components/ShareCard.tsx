@@ -238,27 +238,27 @@ function Header({ drive, u, align }: { drive: Drive; u: number; align: Exclude<C
   if (align === 'center') {
     return (
       <View style={{ height: u * HEADER, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: u * 3 }}>
-        <Label u={u} size={5} align={align} style={styles.display}>
+        <Label u={u} size={5} align={align} ellipsis style={styles.title}>
           {driveTitle(t, drive)}
         </Label>
-        <Label u={u} size={3.4} align={align}>
+        <Label u={u} size={3.4} align={align} style={styles.headerDate}>
           {fmt.date(drive.startedAt)}
         </Label>
       </View>
     );
   }
   const title = (
-    <Label key="title" u={u} size={5} align={align} style={styles.display}>
+    <Label key="title" u={u} size={5} align={align} ellipsis style={styles.title}>
       {driveTitle(t, drive)}
     </Label>
   );
   const date = (
-    <Label key="date" u={u} size={3.4} align={align}>
+    <Label key="date" u={u} size={3.4} align={align} style={styles.headerDate}>
       {fmt.date(drive.startedAt)}
     </Label>
   );
   return (
-    <View style={[styles.between, { height: u * HEADER }]}>
+    <View style={[styles.between, { height: u * HEADER, gap: u * 3 }]}>
       {align === 'right' ? [date, title] : [title, date]}
     </View>
   );
@@ -301,7 +301,7 @@ function FilmCaption({
       <View style={{ flex: 1, gap: u * 1.6 }}>
         {options.showTitle && (
           <View style={{ alignItems: alignItemsOf(align) }}>
-            <Label u={u} size={6} ink align={align} style={styles.display}>
+            <Label u={u} size={6} ink align={align} ellipsis style={styles.title}>
               {driveTitle(t, drive)}
             </Label>
             <Label u={u} size={3} ink align={align}>
@@ -659,15 +659,17 @@ type LabelProps = {
   size: number;
   ink?: boolean;
   align?: Exclude<CardAlign, 'default'>;
+  /** 넘칠 때 글자를 줄이지 않고 끝을 …로 자른다 */
+  ellipsis?: boolean;
   style?: TextStyle;
   children: ReactNode;
 };
 
-const Label = ({ u, size, ink, align = 'left', style, children }: LabelProps) => (
+const Label = ({ u, size, ink, align = 'left', ellipsis, style, children }: LabelProps) => (
   <Text
     allowFontScaling={false}
     numberOfLines={1}
-    adjustsFontSizeToFit
+    adjustsFontSizeToFit={!ellipsis}
     style={[styles.label, ink ? styles.ink : shadow(u), { fontSize: u * size, textAlign: align }, style]}>
     {children}
   </Text>
@@ -703,5 +705,7 @@ const styles = StyleSheet.create({
   bold: { color: colors.text, fontWeight: '800', fontVariant: ['tabular-nums'], includeFontPadding: false },
   label: { color: 'rgba(255,247,234,0.88)', fontWeight: '600', includeFontPadding: false },
   ink: { color: colors.ink },
-  display: { fontFamily: fonts.display, fontWeight: 'normal' },
+  // 제목이 길어도 날짜는 밀려나지 않고, 제목만 줄어든다
+  title: { fontFamily: fonts.display, fontWeight: 'normal', flexShrink: 1 },
+  headerDate: { flexShrink: 0 },
 });

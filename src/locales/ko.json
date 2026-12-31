@@ -43,7 +43,6 @@
     "recording": "기록 중",
     "searchingGps": "GPS 신호를 찾는 중",
     "finish": "주행 종료",
-    "backToList": "목록으로 (기록은 계속됩니다)",
     "confirmTitle": "주행을 종료할까요?",
     "confirmKeep": "계속 기록",
     "confirmFinish": "종료",
@@ -55,7 +54,21 @@
     "goBack": "돌아가기",
     "notificationTitle": "주행 기록 중",
     "notificationBody": "경로와 속도를 기록하고 있어요.",
-    "screenOff": "화면을 꺼도 계속 기록해요"
+    "screenOff": "화면을 꺼도 계속 기록해요",
+    "back": "목록",
+    "backHint": "목록으로 돌아가도 기록은 계속돼요",
+    "customize": "꾸미기",
+    "customizeTitle": "기록 화면 꾸미기",
+    "customizeMetrics": "아래 지표 3개",
+    "customizeMetricsHint": "고른 순서대로 놓여요. 새 지표를 고르면 가장 먼저 고른 것이 빠져요.",
+    "customizeRouteColor": "경로 색",
+    "done": "완료",
+    "colorOrange": "주황",
+    "colorCream": "크림",
+    "colorSky": "하늘",
+    "colorMint": "민트",
+    "colorRose": "로즈",
+    "colorViolet": "보라"
   },
   "problem": {
     "denied": "주행을 기록하려면 위치 권한이 필요해요. 설정에서 위치를 허용해 주세요.",
@@ -75,7 +88,13 @@
     "deleteConfirm": "삭제",
     "driving": "드라이빙",
     "drivingNote": "GPS로 계산한 참고값이에요. 짧고 급한 움직임은 실제보다 작게 나올 수 있어요.",
-    "storyCaption": "그날의 길"
+    "storyCaption": "그날의 길",
+    "editTitle": "제목 수정",
+    "editTitleLabel": "제목 수정: %{title}",
+    "editTitleHint": "비워 두면 출발 시간대에 맞는 자동 제목으로 돌아가요.",
+    "editTitlePlaceholder": "예: 점심 드라이브",
+    "saveTitle": "저장",
+    "resetTitle": "자동 제목으로 되돌리기"
   },
   "chart": {
     "title": "속도",
@@ -123,6 +142,8 @@
     "showTitle": "제목·날짜",
     "showBrand": "DriveLog 표시",
     "photoHint": "사진을 끌어서 위치를, 두 손가락으로 크기를 조절해요. 두 번 누르면 원래대로 돌아가요.",
-    "resetPhoto": "사진 위치 초기화"
+    "resetPhoto": "사진 위치 초기화",
+    "homeCoverHint": "저장하거나 공유하면 이 카드가 홈 커버가 돼요.",
+    "resetHomeCover": "기본 커버로 되돌리기"
   }
 }
