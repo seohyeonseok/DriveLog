@@ -32,7 +32,7 @@ import {
 } from '@/lib/recordSettings';
 import { startOrResumeDrive, stopDrive, type StartResult } from '@/lib/tracking';
 import { useLiveDrive } from '@/lib/useLiveDrive';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 const FADE_HEIGHT = 40;
 /** 지도 저작권 표시가 아래 카드에 가리지 않게 띄우는 간격 */
@@ -261,7 +261,7 @@ export default function Record() {
 
 const styles = StyleSheet.create({
   problemScreen: { flex: 1, paddingHorizontal: 20, justifyContent: 'center', gap: 12 },
-  problem: { color: colors.text, fontSize: 18, lineHeight: 27, textAlign: 'center', marginBottom: 12 },
+  problem: { color: colors.text, fontFamily: fonts.regular, fontSize: 18, lineHeight: 27, textAlign: 'center', marginBottom: 12 },
   screen: { flex: 1, backgroundColor: colors.bg },
   top: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center' },
   fade: { position: 'absolute', top: 0, left: 0 },
@@ -277,17 +277,17 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
   },
   statusDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: colors.rose },
-  statusText: { color: colors.text, fontSize: 14, fontWeight: '800' },
+  statusText: { color: colors.text, fontSize: 14, fontFamily: fonts.bold },
   speed: {
     color: colors.text,
     fontSize: 96,
     lineHeight: 104,
-    fontWeight: '800',
+    fontFamily: fonts.extraBold,
     fontVariant: ['tabular-nums'],
     letterSpacing: -3,
   },
-  unit: { color: colors.text, fontSize: 19, fontWeight: '800', opacity: 0.88, marginTop: -6 },
-  screenOff: { color: colors.muted, fontSize: 13, fontWeight: '600', marginTop: 6 },
+  unit: { color: colors.text, fontSize: 19, fontFamily: fonts.extraBold, opacity: 0.88, marginTop: -6 },
+  screenOff: { color: colors.muted, fontSize: 13, fontFamily: fonts.semiBold, marginTop: 6 },
   sheet: {
     position: 'absolute',
     left: 12,
@@ -317,8 +317,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
   },
-  navChevron: { color: colors.text, fontSize: 28, lineHeight: 30, fontWeight: '600', marginTop: -2 },
-  navLabel: { color: colors.text, fontSize: 16, fontWeight: '700' },
+  navChevron: { color: colors.text, fontSize: 28, lineHeight: 30, fontFamily: fonts.semiBold, marginTop: -2 },
+  navLabel: { color: colors.text, fontSize: 16, fontFamily: fonts.bold },
   pressed: { opacity: 0.62 },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)' },
   editor: {
@@ -329,11 +329,11 @@ const styles = StyleSheet.create({
     paddingTop: 18,
   },
   editorHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  editorTitle: { color: colors.text, fontSize: 19, fontWeight: '800' },
-  done: { color: colors.accentSoft, fontSize: 16, fontWeight: '800', padding: 6 },
-  section: { color: colors.text, fontSize: 15, fontWeight: '700', marginTop: 20, marginBottom: 10 },
+  editorTitle: { color: colors.text, fontSize: 19, fontFamily: fonts.bold, letterSpacing: -0.4 },
+  done: { color: colors.accentSoft, fontSize: 16, fontFamily: fonts.bold, padding: 6 },
+  section: { color: colors.text, fontSize: 15, fontFamily: fonts.bold, marginTop: 20, marginBottom: 10 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  hint: { color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 10 },
+  hint: { color: colors.muted, fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, marginTop: 10 },
   swatches: { flexDirection: 'row', gap: 14, paddingVertical: 4 },
   swatch: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: 'transparent' },
   swatchSelected: { borderColor: colors.text, transform: [{ scale: 1.08 }] },

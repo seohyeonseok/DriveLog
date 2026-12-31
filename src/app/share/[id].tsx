@@ -7,6 +7,7 @@ import {
   Alert,
   PixelRatio,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -30,6 +31,7 @@ import {
   type ShareCardOptions,
   type SharePhoto,
 } from '@/components/ShareCard';
+import { LayoutThumb } from '@/components/LayoutThumb';
 import { Button, Chip } from '@/components/ui';
 import { getDrive, getPoints, getShareTemplate, saveShareTemplate, type Drive } from '@/lib/db';
 import { deleteDriveCover, getDriveCover, saveDriveCover } from '@/lib/driveCover';
@@ -72,7 +74,7 @@ import {
   type CardPosition,
   type ShadeLevel,
 } from '@/lib/shareOptions';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 const OUTPUT_WIDTH = 1080;
 /** 카드는 저장할 크기 그대로 그리고 미리보기에서만 줄여 보인다. 작은 미리보기를 늘리면 저장한 사진이 흐려진다. */
@@ -163,15 +165,18 @@ export default function Share() {
   // 최고 속도는 공개 게시물에 남기기 민감할 수 있어 기본값에서 뺐다
   const [selected, setSelected] = useState<MetricKey[]>(['distance', 'time', 'avg']);
   const [busy, setBusy] = useState(false);
+  // 편집 옵션은 나열하지 않고 탭으로 나눈다. 카드는 위에 고정된 채 한 번에 한 가지만 정한다.
+  const [tab, setTab] = useState<'photo' | 'layout' | 'metrics' | 'customize'>('layout');
   const [hasCover, setHasCover] = useState(() => getDriveCover(id) !== null);
 
   if (!drive) return <Text style={styles.section}>{t('common.notFound')}</Text>;
 
   // 고정된 카드 아래로 옵션이 함께 보이도록 높이를 제한한다
-  const width = Math.min(window.width - 32, window.height * 0.42 * RATIOS[ratio]);
+  const width = Math.min(window.width - 32, window.height * 0.36 * RATIOS[ratio]);
   const height = width / RATIOS[ratio];
   const available = allMetrics(drive, insights, i18n);
   const { max } = LAYOUTS[layout];
+  const thumbValues = available.slice(0, 3).map((m) => m.value);
   // 고른 순서를 지켜 첫 지표가 크게 나오게 한다
   const metrics = selected.flatMap((k) => available.find((m) => m.key === k) ?? []).slice(0, max);
   const free = layout === 'free';
@@ -335,6 +340,7 @@ export default function Share() {
       if (hit && box) {
         dragRef.current = { id: hit, x: box.x, y: box.y, size: { w: box.w, h: box.h } };
         setSelectedElement(hit);
+        setTab('customize');
       } else {
         dragRef.current = null;
         beginGesture({ x: 0, y: 0 });
@@ -387,7 +393,11 @@ export default function Share() {
     .runOnJS(true)
     .enabled(free)
     .maxDistance(24)
-    .onEnd((e) => setSelectedElement(elementAt(e.x, e.y)));
+    .onEnd((e) => {
+      const hit = elementAt(e.x, e.y);
+      setSelectedElement(hit);
+      if (hit) setTab('customize');
+    });
 
   const photoGesture = Gesture.Simultaneous(pan, pinch, Gesture.Exclusive(doubleTap, singleTap));
   /* eslint-enable react-hooks/refs */
@@ -542,297 +552,369 @@ export default function Share() {
           })()}
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: insets.bottom + 24 }}>
-        {free ? (
-          <Text style={[styles.hint, { textAlign: 'center' }]}>{t('share.freeHint')}</Text>
-        ) : photo ? (
+      {/* 카드 위에는 아무것도 얹지 않는다. 얹으면 제목이 가려지고 그 아래 요소를 누를 수 없다. */}
+      <View style={styles.ratioRow}>
+        <View style={styles.ratioBar}>
+          {keysOf(RATIOS).map((k) => (
+            <Pressable
+              key={k}
+              accessibilityRole="button"
+              accessibilityState={{ selected: ratio === k }}
+              accessibilityLabel={`${t('share.ratio')} ${k}`}
+              hitSlop={{ top: 6, bottom: 6 }}
+              onPress={() => setRatio(k)}
+              style={[styles.ratioChip, ratio === k && styles.ratioChipSelected]}>
+              <Text style={[styles.ratioLabel, ratio === k && styles.ratioLabelSelected]}>{k}</Text>
+            </Pressable>
+          ))}
+        </View>
+      </View>
+
+      {/* 저장·공유는 항상 보이는 자리에 고정한다 */}
+      <View style={styles.actions}>
+        <Button label={t('share.save')} variant="secondary" onPress={save} disabled={busy || !photoReady} style={styles.half} />
+        <Button label={t('share.share')} onPress={share} disabled={busy || !photoReady} style={styles.half} />
+      </View>
+
+      {/* 패널 안에서만 스크롤한다. 카드와 탭은 고정이라 결과가 사라지지 않는다. */}
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.panel}>
+        {tab === 'photo' && (
           <>
-            <Text style={[styles.hint, { textAlign: 'center' }]}>{t('share.photoHint')}</Text>
-            {!isDefaultPhotoTransform(shownTransform) && (
-              <View style={[styles.row, { justifyContent: 'center', marginTop: 8 }]}>
+          {free ? (
+            <Text style={[styles.hint, { textAlign: 'center' }]}>{t('share.freeHint')}</Text>
+          ) : photo ? (
+            <>
+              <Text style={[styles.hint, { textAlign: 'center' }]}>{t('share.photoHint')}</Text>
+              {!isDefaultPhotoTransform(shownTransform) && (
+                <View style={[styles.row, { justifyContent: 'center', marginTop: 8 }]}>
+                  <Chip
+                    label={t('share.resetPhoto')}
+                    selected={false}
+                    onPress={() => setPhotoTransform(DEFAULT_PHOTO_TRANSFORM)}
+                  />
+                </View>
+              )}
+            </>
+          ) : (
+            <Text style={[styles.hint, { textAlign: 'center' }]}>{t('share.coverHint')}</Text>
+          )}
+
+          <View style={[styles.row, { marginTop: 16 }]}>
+            <Button label={t('share.takePhoto')} variant="secondary" onPress={takePhoto} disabled={busy} style={styles.half} />
+            <Button label={t('share.pickPhoto')} variant="secondary" onPress={pickPhoto} disabled={busy} style={styles.half} />
+          </View>
+          <Text style={[styles.hint, { textAlign: 'center', marginTop: 28 }]}>{t('share.homeCoverHint')}</Text>
+          {hasCover && (
+            <View style={[styles.row, { justifyContent: 'center', marginTop: 8 }]}>
+              <Chip label={t('share.resetHomeCover')} selected={false} onPress={resetCover} />
+            </View>
+          )}
+          </>
+        )}
+        {tab === 'layout' && (
+          <>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.thumbRow}>
+              {keysOf(LAYOUTS).map((k) => (
+                <LayoutThumb
+                  key={k}
+                  layout={k}
+                  label={t(LAYOUTS[k].label)}
+                  selected={layout === k}
+                  startedAt={drive.startedAt}
+                  route={drive.route}
+                  values={thumbValues}
+                  onPress={() => chooseLayout(k)}
+                />
+              ))}
+            </ScrollView>
+            {free && <Text style={[styles.hint, { textAlign: 'center' }]}>{t('share.freeHint')}</Text>}
+          </>
+        )}
+        {tab === 'metrics' && (
+          <>
+          <View style={styles.row}>
+            {available.map(({ key, label }) => (
+              <Chip key={key} label={label} selected={selected.includes(key)} onPress={() => toggle(key)} />
+            ))}
+          </View>
+
+          <Text style={styles.hint}>{t('share.metricsHint', { max })}</Text>
+
+          </>
+        )}
+        {tab === 'customize' && (
+          <>
+          {free && (
+            <>
+              <Text style={styles.subSection}>{t('share.freeElement')}</Text>
+              <View style={styles.row}>
+                {elementList.map(({ id, label }) => (
+                  <Chip
+                    key={id}
+                    label={label}
+                    selected={selectedElement === id}
+                    onPress={() => setSelectedElement(id)}
+                  />
+                ))}
+              </View>
+
+              {selectedElement && selectedEl && (
+                <>
+                  <Text style={styles.subSection}>{t('share.freeSize')}</Text>
+                  <View style={styles.row}>
+                    <Chip
+                      label="−"
+                      selected={false}
+                      onPress={() => patchElement(selectedElement, { scale: selectedEl.scale - 0.1 })}
+                    />
+                    <Chip label={`${Math.round(selectedEl.scale * 100)}%`} selected onPress={() => {}} />
+                    <Chip
+                      label="+"
+                      selected={false}
+                      onPress={() => patchElement(selectedElement, { scale: selectedEl.scale + 0.1 })}
+                    />
+                  </View>
+
+                  <Text style={styles.subSection}>{t('share.freeColor')}</Text>
+                  <View style={styles.row}>
+                    {keysOf(ELEMENT_COLORS).map((key) => (
+                      <Chip
+                        key={key}
+                        label={t(COLOR_LABELS[key])}
+                        selected={selectedEl.color === key}
+                        onPress={() => patchElement(selectedElement, { color: key })}
+                      />
+                    ))}
+                  </View>
+
+                  {selectedElement !== 'route' && (
+                    <>
+                      <Text style={styles.subSection}>{t('share.freeFont')}</Text>
+                      <View style={styles.row}>
+                        {ELEMENT_FONTS.map((key) => (
+                          <Chip
+                            key={key}
+                            label={t(FONT_LABELS[key])}
+                            selected={selectedEl.font === key}
+                            onPress={() => patchElement(selectedElement, { font: key })}
+                          />
+                        ))}
+                      </View>
+
+                      <Text style={styles.subSection}>{t('share.align')}</Text>
+                      <View style={styles.row}>
+                        {(['left', 'center', 'right'] as ElementAlign[]).map((key) => (
+                          <Chip
+                            key={key}
+                            label={t(ALIGN_LABELS[key])}
+                            selected={selectedEl.align === key}
+                            onPress={() => {
+                              // 정렬만 바꾸고 보이는 자리는 그대로 둔다
+                              const box = elementBox(selectedElement);
+                              if (box) patchElement(selectedElement, { align: key, x: anchorX(box.x, key, box.w) });
+                            }}
+                          />
+                        ))}
+                      </View>
+                    </>
+                  )}
+
+                  <Text style={styles.subSection}>{t('share.freeOpacity')}</Text>
+                  <View style={styles.row}>
+                    {[1, 0.7, 0.4].map((value) => (
+                      <Chip
+                        key={value}
+                        label={`${Math.round(value * 100)}%`}
+                        selected={Math.abs(selectedEl.opacity - value) < 0.01}
+                        onPress={() => patchElement(selectedElement, { opacity: value })}
+                      />
+                    ))}
+                  </View>
+
+                  <View style={[styles.row, { marginTop: 14 }]}>
+                    <Chip
+                      label={t(selectedEl.hidden ? 'share.freeShow' : 'share.freeHide')}
+                      selected={selectedEl.hidden}
+                      onPress={() => patchElement(selectedElement, { hidden: !selectedEl.hidden })}
+                    />
+                    <Chip
+                      label={t('share.freeResetElement')}
+                      selected={false}
+                      onPress={() => resetElement(selectedElement)}
+                    />
+                  </View>
+                </>
+              )}
+
+              <View style={[styles.row, { marginTop: 16 }]}>
                 <Chip
-                  label={t('share.resetPhoto')}
+                  label={t('share.freeSaveTemplate')}
                   selected={false}
-                  onPress={() => setPhotoTransform(DEFAULT_PHOTO_TRANSFORM)}
+                  onPress={() => {
+                    saveShareTemplate({ ...shownTemplate, routeStyle: options.routeStyle });
+                    Alert.alert(t('share.freeSavedTemplate'));
+                  }}
+                />
+                <Chip
+                  label={t('share.freeResetPreset')}
+                  selected={false}
+                  onPress={() => {
+                    placeMetrics(seed(), selected);
+                    setFreeDirty(false);
+                  }}
                 />
               </View>
-            )}
-          </>
-        ) : (
-          <Text style={[styles.hint, { textAlign: 'center' }]}>{t('share.coverHint')}</Text>
-        )}
+            </>
+          )}
 
-        <View style={[styles.row, { marginTop: 16 }]}>
-          <Button label={t('share.takePhoto')} variant="secondary" onPress={takePhoto} disabled={busy} style={styles.half} />
-          <Button label={t('share.pickPhoto')} variant="secondary" onPress={pickPhoto} disabled={busy} style={styles.half} />
-        </View>
 
-        <Text style={styles.section}>{t('share.ratio')}</Text>
-        <View style={styles.row}>
-          {keysOf(RATIOS).map((k) => (
-            <Chip key={k} label={k} selected={ratio === k} onPress={() => setRatio(k)} />
-          ))}
-        </View>
-
-        <Text style={styles.section}>{t('share.layout')}</Text>
-        <View style={styles.row}>
-          {keysOf(LAYOUTS).map((k) => (
-            <Chip key={k} label={t(LAYOUTS[k].label)} selected={layout === k} onPress={() => chooseLayout(k)} />
-          ))}
-        </View>
-
-        <Text style={styles.section}>{t('share.metrics')}</Text>
-        <View style={styles.row}>
-          {available.map(({ key, label }) => (
-            <Chip key={key} label={label} selected={selected.includes(key)} onPress={() => toggle(key)} />
-          ))}
-        </View>
-
-        <Text style={styles.hint}>{t('share.metricsHint', { max })}</Text>
-
-        {free && (
-          <>
-            <Text style={styles.section}>{t('share.layoutFree')}</Text>
-            <Text style={styles.subSection}>{t('share.freeElement')}</Text>
-            <View style={styles.row}>
-              {elementList.map(({ id, label }) => (
-                <Chip
-                  key={id}
-                  label={label}
-                  selected={selectedElement === id}
-                  onPress={() => setSelectedElement(id)}
-                />
-              ))}
-            </View>
-
-            {selectedElement && selectedEl && (
-              <>
-                <Text style={styles.subSection}>{t('share.freeSize')}</Text>
-                <View style={styles.row}>
+          {positions.length > 1 && (
+            <>
+              <Text style={styles.subSection}>{t('share.position')}</Text>
+              <View style={styles.row}>
+                {positions.map((key) => (
                   <Chip
-                    label="−"
-                    selected={false}
-                    onPress={() => patchElement(selectedElement, { scale: selectedEl.scale - 0.1 })}
+                    key={key}
+                    label={t(POSITION_LABELS[key])}
+                    selected={options.position === key}
+                    onPress={() => setOptions((o) => ({ ...o, position: key }))}
                   />
-                  <Chip label={`${Math.round(selectedEl.scale * 100)}%`} selected onPress={() => {}} />
+                ))}
+              </View>
+            </>
+          )}
+
+          {aligns.length > 1 && (
+            <>
+              <Text style={styles.subSection}>{t('share.align')}</Text>
+              <View style={styles.row}>
+                {aligns.map((key) => (
                   <Chip
-                    label="+"
-                    selected={false}
-                    onPress={() => patchElement(selectedElement, { scale: selectedEl.scale + 0.1 })}
+                    key={key}
+                    label={t(ALIGN_LABELS[key])}
+                    selected={options.align === key}
+                    onPress={() => setOptions((o) => ({ ...o, align: key }))}
                   />
-                </View>
+                ))}
+              </View>
+            </>
+          )}
 
-                <Text style={styles.subSection}>{t('share.freeColor')}</Text>
-                <View style={styles.row}>
-                  {keysOf(ELEMENT_COLORS).map((key) => (
-                    <Chip
-                      key={key}
-                      label={t(COLOR_LABELS[key])}
-                      selected={selectedEl.color === key}
-                      onPress={() => patchElement(selectedElement, { color: key })}
-                    />
-                  ))}
-                </View>
-
-                {selectedElement !== 'route' && (
-                  <>
-                    <Text style={styles.subSection}>{t('share.freeFont')}</Text>
-                    <View style={styles.row}>
-                      {ELEMENT_FONTS.map((key) => (
-                        <Chip
-                          key={key}
-                          label={t(FONT_LABELS[key])}
-                          selected={selectedEl.font === key}
-                          onPress={() => patchElement(selectedElement, { font: key })}
-                        />
-                      ))}
-                    </View>
-
-                    <Text style={styles.subSection}>{t('share.align')}</Text>
-                    <View style={styles.row}>
-                      {(['left', 'center', 'right'] as ElementAlign[]).map((key) => (
-                        <Chip
-                          key={key}
-                          label={t(ALIGN_LABELS[key])}
-                          selected={selectedEl.align === key}
-                          onPress={() => {
-                            // 정렬만 바꾸고 보이는 자리는 그대로 둔다
-                            const box = elementBox(selectedElement);
-                            if (box) patchElement(selectedElement, { align: key, x: anchorX(box.x, key, box.w) });
-                          }}
-                        />
-                      ))}
-                    </View>
-                  </>
-                )}
-
-                <Text style={styles.subSection}>{t('share.freeOpacity')}</Text>
-                <View style={styles.row}>
-                  {[1, 0.7, 0.4].map((value) => (
-                    <Chip
-                      key={value}
-                      label={`${Math.round(value * 100)}%`}
-                      selected={Math.abs(selectedEl.opacity - value) < 0.01}
-                      onPress={() => patchElement(selectedElement, { opacity: value })}
-                    />
-                  ))}
-                </View>
-
-                <View style={[styles.row, { marginTop: 14 }]}>
-                  <Chip
-                    label={t(selectedEl.hidden ? 'share.freeShow' : 'share.freeHide')}
-                    selected={selectedEl.hidden}
-                    onPress={() => patchElement(selectedElement, { hidden: !selectedEl.hidden })}
-                  />
-                  <Chip
-                    label={t('share.freeResetElement')}
-                    selected={false}
-                    onPress={() => resetElement(selectedElement)}
-                  />
-                </View>
-              </>
-            )}
-
-            <View style={[styles.row, { marginTop: 16 }]}>
+          <Text style={styles.subSection}>{t('share.shade')}</Text>
+          <View style={styles.row}>
+            {(
+              [
+                ['light', t('share.shadeLight')],
+                ['default', t('share.optionDefault')],
+                ['strong', t('share.shadeStrong')],
+              ] as [ShadeLevel, string][]
+            ).map(([key, label]) => (
               <Chip
-                label={t('share.freeSaveTemplate')}
-                selected={false}
-                onPress={() => {
-                  saveShareTemplate({ ...shownTemplate, routeStyle: options.routeStyle });
-                  Alert.alert(t('share.freeSavedTemplate'));
-                }}
+                key={key}
+                label={label}
+                selected={options.shade === key}
+                onPress={() => setOptions((o) => ({ ...o, shade: key }))}
               />
-              <Chip
-                label={t('share.freeResetPreset')}
-                selected={false}
-                onPress={() => {
-                  placeMetrics(seed(), selected);
-                  setFreeDirty(false);
-                }}
-              />
-            </View>
-          </>
-        )}
-
-        <Text style={styles.section}>{t('share.customize')}</Text>
-
-        {positions.length > 1 && (
-          <>
-            <Text style={styles.subSection}>{t('share.position')}</Text>
-            <View style={styles.row}>
-              {positions.map((key) => (
-                <Chip
-                  key={key}
-                  label={t(POSITION_LABELS[key])}
-                  selected={options.position === key}
-                  onPress={() => setOptions((o) => ({ ...o, position: key }))}
-                />
-              ))}
-            </View>
-          </>
-        )}
-
-        {aligns.length > 1 && (
-          <>
-            <Text style={styles.subSection}>{t('share.align')}</Text>
-            <View style={styles.row}>
-              {aligns.map((key) => (
-                <Chip
-                  key={key}
-                  label={t(ALIGN_LABELS[key])}
-                  selected={options.align === key}
-                  onPress={() => setOptions((o) => ({ ...o, align: key }))}
-                />
-              ))}
-            </View>
-          </>
-        )}
-
-        <Text style={styles.subSection}>{t('share.shade')}</Text>
-        <View style={styles.row}>
-          {(
-            [
-              ['light', t('share.shadeLight')],
-              ['default', t('share.optionDefault')],
-              ['strong', t('share.shadeStrong')],
-            ] as [ShadeLevel, string][]
-          ).map(([key, label]) => (
-            <Chip
-              key={key}
-              label={label}
-              selected={options.shade === key}
-              onPress={() => setOptions((o) => ({ ...o, shade: key }))}
-            />
-          ))}
-        </View>
-
-        {layout === 'editorial' && (
-          <>
-            <Text style={styles.subSection}>{t('share.textColor')}</Text>
-            <View style={styles.row}>
-              {(['black', 'white'] as const).map((key) => (
-                <Chip
-                  key={key}
-                  label={t(COLOR_LABELS[key])}
-                  selected={editorialColor(options, !!photo) === key}
-                  onPress={() => setOptions((o) => ({ ...o, textColor: key }))}
-                />
-              ))}
-            </View>
-          </>
-        )}
-
-        {(layout === 'centerStack' || free) && (
-          <>
-            <Text style={styles.subSection}>{t('share.routeStyle')}</Text>
-            <View style={styles.row}>
-              {ROUTE_STYLES.map((key) => (
-                <Chip
-                  key={key}
-                  label={t(ROUTE_STYLE_LABELS[key])}
-                  selected={options.routeStyle === key}
-                  onPress={() => chooseRouteStyle(key)}
-                />
-              ))}
-            </View>
-            {options.routeStyle === 'map' && <Text style={styles.hint}>{t('share.routeMapHint')}</Text>}
-          </>
-        )}
-
-        <View style={[styles.row, { marginTop: 14 }]}>
-          <Chip
-            label={t('share.showTitle')}
-            selected={options.showTitle}
-            onPress={() => setOptions((o) => ({ ...o, showTitle: !o.showTitle }))}
-          />
-          <Chip
-            label={t('share.showBrand')}
-            selected={options.showBrand}
-            onPress={() => setOptions((o) => ({ ...o, showBrand: !o.showBrand }))}
-          />
-        </View>
-
-        <Text style={[styles.hint, { textAlign: 'center', marginTop: 28 }]}>{t('share.homeCoverHint')}</Text>
-        {hasCover && (
-          <View style={[styles.row, { justifyContent: 'center', marginTop: 8 }]}>
-            <Chip label={t('share.resetHomeCover')} selected={false} onPress={resetCover} />
+            ))}
           </View>
+
+          {layout === 'editorial' && (
+            <>
+              <Text style={styles.subSection}>{t('share.textColor')}</Text>
+              <View style={styles.row}>
+                {(['black', 'white'] as const).map((key) => (
+                  <Chip
+                    key={key}
+                    label={t(COLOR_LABELS[key])}
+                    selected={editorialColor(options, !!photo) === key}
+                    onPress={() => setOptions((o) => ({ ...o, textColor: key }))}
+                  />
+                ))}
+              </View>
+            </>
+          )}
+
+          {(layout === 'centerStack' || free) && (
+            <>
+              <Text style={styles.subSection}>{t('share.routeStyle')}</Text>
+              <View style={styles.row}>
+                {ROUTE_STYLES.map((key) => (
+                  <Chip
+                    key={key}
+                    label={t(ROUTE_STYLE_LABELS[key])}
+                    selected={options.routeStyle === key}
+                    onPress={() => chooseRouteStyle(key)}
+                  />
+                ))}
+              </View>
+              {options.routeStyle === 'map' && <Text style={styles.hint}>{t('share.routeMapHint')}</Text>}
+            </>
+          )}
+
+          <View style={[styles.row, { marginTop: 14 }]}>
+            <Chip
+              label={t('share.showTitle')}
+              selected={options.showTitle}
+              onPress={() => setOptions((o) => ({ ...o, showTitle: !o.showTitle }))}
+            />
+            <Chip
+              label={t('share.showBrand')}
+              selected={options.showBrand}
+              onPress={() => setOptions((o) => ({ ...o, showBrand: !o.showBrand }))}
+            />
+          </View>
+
+          </>
         )}
-        <View style={[styles.row, { marginTop: 14 }]}>
-          <Button label={t('share.save')} variant="secondary" onPress={save} disabled={busy || !photoReady} style={styles.half} />
-          <Button label={t('share.share')} onPress={share} disabled={busy || !photoReady} style={styles.half} />
-        </View>
       </ScrollView>
+
+      <View style={[styles.tabBar, { paddingBottom: insets.bottom }]}>
+        {(
+          [
+            ['photo', t('share.tabPhoto')],
+            ['layout', t('share.layout')],
+            ['metrics', t('share.metrics')],
+            ['customize', t('share.customize')],
+          ] as const
+        ).map(([key, label]) => (
+          <Pressable
+            key={key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: tab === key }}
+            onPress={() => setTab(key)}
+            style={styles.tab}>
+            <Text style={[styles.tabLabel, tab === key && styles.tabLabelSelected]}>{label}</Text>
+          </Pressable>
+        ))}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  preview: { alignItems: 'center', paddingTop: 8, paddingBottom: 12 },
-  section: { color: colors.text, fontSize: 15, fontWeight: '700', marginTop: 20, marginBottom: 10 },
-  subSection: { color: colors.muted, fontSize: 13, fontWeight: '600', marginTop: 12, marginBottom: 8 },
+  preview: { alignItems: 'center', paddingTop: 8, paddingBottom: 10 },
+  ratioRow: { alignItems: 'center', paddingBottom: 10 },
+  ratioBar: { flexDirection: 'row', gap: 2, padding: 3, borderRadius: 999, backgroundColor: colors.surface },
+  ratioChip: { paddingHorizontal: 16, paddingVertical: 6, borderRadius: 999 },
+  ratioChipSelected: { backgroundColor: colors.cream },
+  ratioLabel: { color: colors.text, fontFamily: fonts.semiBold, fontSize: 12 },
+  ratioLabelSelected: { color: colors.ink },
+  actions: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 6 },
+  panel: { padding: 16, paddingTop: 8, paddingBottom: 20 },
+  thumbRow: { gap: 10, paddingVertical: 4, paddingHorizontal: 2 },
+  tabBar: {
+    flexDirection: 'row',
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+    backgroundColor: colors.bgElevated,
+  },
+  tab: { flex: 1, alignItems: 'center', paddingTop: 12, paddingBottom: 10, minHeight: 48 },
+  tabLabel: { color: colors.muted, fontFamily: fonts.semiBold, fontSize: 13 },
+  tabLabelSelected: { color: colors.accentSoft, fontFamily: fonts.bold },
+  section: { color: colors.text, fontSize: 15, fontFamily: fonts.bold, marginTop: 20, marginBottom: 10 },
+  subSection: { color: colors.muted, fontSize: 13, fontFamily: fonts.semiBold, marginTop: 12, marginBottom: 8 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  hint: { color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 10 },
+  hint: { color: colors.muted, fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, marginTop: 10 },
   half: { flex: 1 },
   guideV: { position: 'absolute', width: 1, backgroundColor: colors.accent, opacity: 0.8 },
   guideH: { position: 'absolute', height: 1, backgroundColor: colors.accent, opacity: 0.8 },

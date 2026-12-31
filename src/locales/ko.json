@@ -103,6 +103,7 @@
   },
   "share": {
     "title": "공유 카드",
+    "tabPhoto": "사진",
     "takePhoto": "사진 촬영",
     "pickPhoto": "앨범에서 선택",
     "ratio": "비율",

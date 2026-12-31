@@ -6,7 +6,7 @@ import { formatDuration } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import type { TrackPoint } from '@/lib/metrics';
 import { downsamplePeaks, toPath } from '@/lib/route';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 const HEIGHT = 140;
 const TOP = 8;
@@ -90,9 +90,9 @@ export function SpeedChart({ points, width }: { points: TrackPoint[]; width: num
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  title: { color: colors.text, fontSize: 16, fontWeight: '700' },
-  readout: { color: colors.text, fontSize: 14, fontWeight: '600' },
-  axis: { color: colors.muted, fontSize: 12 },
+  title: { color: colors.text, fontSize: 16, fontFamily: fonts.bold },
+  readout: { color: colors.text, fontSize: 14, fontFamily: fonts.semiBold },
+  axis: { color: colors.muted, fontFamily: fonts.regular, fontSize: 12 },
   yLabel: { position: 'absolute', right: 0 },
   footer: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6, marginRight: AXIS_W },
 });

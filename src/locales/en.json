@@ -103,6 +103,7 @@
   },
   "share": {
     "title": "Share card",
+    "tabPhoto": "Photo",
     "takePhoto": "Take photo",
     "pickPhoto": "Choose photo",
     "ratio": "Aspect ratio",
