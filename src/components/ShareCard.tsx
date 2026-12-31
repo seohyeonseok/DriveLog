@@ -163,6 +163,7 @@ export function ShareCard({ ref, layout, width, height, options = DEFAULT_SHARE_
   const Body = BODIES[layout];
   const align = resolveAlign(layout, options.align);
   const backdrop = shareBackdropSize(layout, width, height, options.position);
+  const frame = shareBackdropOffset(layout, width, options.position);
   const transparent = options.background === 'transparent';
   // 하늘 배경을 고르면 사진이 있어도 하늘을 깐다. 투명이면 배경 자체가 없다.
   const photo = options.background === 'photo' ? props.photo : null;
@@ -174,10 +175,25 @@ export function ShareCard({ ref, layout, width, height, options = DEFAULT_SHARE_
     <View
       ref={ref}
       collapsable={false}
-      // 투명 스티커는 배경색을 칠하지 않는다. 필름 다이어리는 크림 프레임이 디자인의 일부라 유지한다.
-      style={{ width, height, backgroundColor: transparent && !film ? 'transparent' : film ? colors.cream : colors.surfaceSolid, overflow: 'hidden' }}>
+      // 투명 스티커는 배경색을 칠하지 않는다
+      style={{ width, height, backgroundColor: transparent ? 'transparent' : film ? colors.cream : colors.surfaceSolid, overflow: 'hidden' }}>
       {film ? (
         <>
+          {/* 필름 다이어리는 크림 프레임이 디자인의 일부라 남기고 사진 자리만 뚫는다. 넘치는 테두리는 카드가 잘라낸다. */}
+          {transparent && (
+            <View
+              style={{
+                position: 'absolute',
+                left: frame.x - width,
+                top: frame.y - width,
+                width: backdrop.width + width * 2,
+                height: backdrop.height + width * 2,
+                borderWidth: width,
+                borderColor: colors.cream,
+                borderRadius: width + u * 1.2,
+              }}
+            />
+          )}
           <View
             style={{
               margin: u * FRAME,
