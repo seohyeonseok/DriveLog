@@ -106,6 +106,23 @@
     "layoutTelemetry": "Telemetry",
     "layoutSheet": "Spec sheet",
     "metricsHint": "Stats appear in the order you pick them. This layout fits up to %{max}.",
-    "coverHint": "No photo? The sky at the time you drove becomes the background."
+    "coverHint": "No photo? The sky at the time you drove becomes the background.",
+    "customize": "Customize",
+    "position": "Position",
+    "optionDefault": "Default",
+    "positionTop": "Top",
+    "positionCenter": "Center",
+    "positionBottom": "Bottom",
+    "align": "Alignment",
+    "alignLeft": "Left",
+    "alignCenter": "Center",
+    "alignRight": "Right",
+    "shade": "Darkness",
+    "shadeLight": "Light",
+    "shadeStrong": "Strong",
+    "showTitle": "Title & date",
+    "showBrand": "DriveLog mark",
+    "photoHint": "Drag to move the photo, pinch to zoom. Double-tap to reset.",
+    "resetPhoto": "Reset photo position"
   }
 }
