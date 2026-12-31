@@ -33,6 +33,8 @@ export type FreeElement = {
   align: ElementAlign;
   opacity: number;
   hidden: boolean;
+  /** 브랜드의 Log만 주황으로. 사용자가 색을 직접 고르면 꺼지고 고른 색이 전체에 적용된다. */
+  accentLog?: boolean;
 };
 
 /** 경로 표시 방식. 기본은 경로만이고, 옅은 지도는 사용자가 켤 때만 나온다. */
@@ -141,7 +143,7 @@ export function seedFreeTemplate(
     // 숨긴 제목은 다시 켰을 때 겹치지 않게 비어 있는 아래쪽에 둔다
     elements.title = element({ x: 0.5, y: showTitle ? 0.08 : 0.85, scale: 0.7, color: textColor, hidden: !showTitle });
     elements.route = element({ x: 0.5, y: 0.145 + top, scale: MIN_SCALE, color: 'orange' });
-    elements.brand = element({ x: 0.5, y: 0.71 + top, scale: 0.9, color: textColor, font: 'heavy' });
+    elements.brand = element({ x: 0.5, y: 0.71 + top, scale: 0.9, color: textColor, font: 'heavy', accentLog: true });
     const [hero, ...rest] = metricKeys.slice(0, 4);
     if (hero) elements[metricElementId(hero)] = element({ x: 0.5, y: 0.395 + top, scale: 1.6, color: textColor, font: 'heavy' });
     rest.forEach((key, i) => {
@@ -285,6 +287,7 @@ export function updateElement(
   const current = template.elements[id];
   if (!current) return template;
   const next = { ...current, ...patch };
+  if (patch.color) delete next.accentLog;
   const { x, y } = clampPosition(next.x, next.y);
   return {
     ...template,
@@ -316,6 +319,7 @@ function parseElement(raw: unknown): FreeElement | null {
     align: isAlign(e.align) ? e.align : 'center',
     opacity: clampOpacity(isNumber(e.opacity) ? e.opacity : 1),
     hidden: e.hidden === true,
+    ...(e.accentLog === true && { accentLog: true }),
   };
 }
 

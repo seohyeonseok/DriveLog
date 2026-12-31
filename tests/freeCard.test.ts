@@ -213,6 +213,18 @@ test('기록 스티커의 시작 배치는 어느 비율에서도 서로 겹치�
   }
 });
 
+test('기록 스티커에서 온 브랜드는 Log만 주황이고, 색을 직접 고르면 전체에 적용된다', () => {
+  const seeded = seedFreeTemplate('record', ['a'], 'white');
+  assert.equal(seeded.elements.brand.accentLog, true);
+  assert.equal(seedFreeTemplate('centerStack', ['a']).elements.brand.accentLog, undefined);
+  assert.equal(parseFreeTemplate(serializeFreeTemplate(seeded))?.elements.brand.accentLog, true);
+  assert.equal(updateElement(seeded, 'brand', { x: 0.3, scale: 1.2 }).elements.brand.accentLog, true);
+  // 지금과 같은 색을 골라도 명시적인 선택이다
+  const picked = updateElement(seeded, 'brand', { color: 'white' });
+  assert.equal(picked.elements.brand.accentLog, undefined);
+  assert.equal(picked.elements.brand.color, 'white');
+});
+
 test('템플릿에 배경과 글자색이 함께 저장되고, 모르는 값은 버린다', () => {
   const { elements } = seedFreeTemplate('record', ['a']);
   const saved = parseFreeTemplate(serializeFreeTemplate({ elements, background: 'transparent', stickerColor: 'black' }));

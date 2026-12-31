@@ -1106,7 +1106,7 @@ function FreeLayer({
       {options.showBrand && brand && (
         <FreeElementView id="brand" element={brand} {...box}>
           <CardText u={u} style={[textStyle(brand, 4.2), { letterSpacing: u * 0.6 }]}>
-            DriveLog
+            Drive{brand.accentLog ? <Text style={{ color: colors.accent }}>Log</Text> : 'Log'}
           </CardText>
         </FreeElementView>
       )}
