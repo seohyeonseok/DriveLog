@@ -1,5 +1,5 @@
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -38,6 +38,7 @@ export default function DriveDetail() {
   const [drive, setDrive] = useState<Drive | null>(() => getDrive(id));
   const [editingTitle, setEditingTitle] = useState(false);
   const [draftTitle, setDraftTitle] = useState('');
+  const titleInput = useRef<ComponentRef<typeof TextInput>>(null);
 
   // 제목을 고친 뒤 돌아오거나 공유 화면에서 돌아와도 최신 기록을 보여준다
   useFocusEffect(
@@ -66,6 +67,8 @@ export default function DriveDetail() {
     // 자동 제목과 같은 글자는 비워 둬야 기기 언어가 바뀌어도 따라간다
     const stored = normalized === autoTitle ? '' : normalized;
     updateDriveTitle(id, stored);
+    // 공유 카드로 만든 커버에는 옛 제목이 박혀 있어 기본 커버로 되돌린다
+    if (stored !== drive.title) deleteDriveCover(id);
     setDrive({ ...drive, title: stored });
     setEditingTitle(false);
   };
@@ -87,6 +90,8 @@ export default function DriveDetail() {
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
+      // 제목 수정 창도 이 안에 있어, 없으면 키보드가 떠 있을 때 저장을 두 번 눌러야 한다
+      keyboardShouldPersistTaps="handled"
       contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: insets.bottom + 24 }}>
       <Stack.Screen options={{ title: '' }} />
       <View style={styles.storyHeader}>
@@ -156,9 +161,14 @@ export default function DriveDetail() {
         visible={editingTitle}
         transparent
         animationType="slide"
+        // Android는 창이 열리고 잠시 뒤에 포커스를 줘야 키보드가 올라온다
+        onShow={() => {
+          if (Platform.OS === 'android') setTimeout(() => titleInput.current?.focus(), 150);
+        }}
         onRequestClose={() => setEditingTitle(false)}>
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          // Android도 창이 키보드만큼 줄어들지 않아 직접 밀어 올려야 입력창이 보인다
+          behavior="padding"
           style={styles.modalRoot}>
           <Pressable
             accessibilityRole="button"
@@ -170,7 +180,8 @@ export default function DriveDetail() {
             <Text style={styles.sheetTitle}>{t('detail.editTitle')}</Text>
             <TextInput
               accessibilityLabel={t('detail.editTitle')}
-              autoFocus
+              ref={titleInput}
+              autoFocus={Platform.OS === 'ios'}
               value={draftTitle}
               onChangeText={setDraftTitle}
               maxLength={MAX_DRIVE_TITLE_LENGTH}

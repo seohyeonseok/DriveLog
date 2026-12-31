@@ -13,13 +13,20 @@ export const MAX_COVER_HEIGHT_RATIO = 1.25;
 const ratioToken = (ratio: CoverRatio) => ratio.replace(':', 'x');
 
 /** 같은 주행이라도 만들 때마다 이름이 달라져 이미지 캐시에 옛 커버가 남지 않는다. */
-export const coverFileName = (driveId: number, ratio: CoverRatio, createdAt: number) =>
-  `drive-${driveId}-${ratioToken(ratio)}-${createdAt}.jpg`;
+export const coverFileName = (driveId: number, ratio: CoverRatio, createdAt: number, showTitle = true) =>
+  `drive-${driveId}-${ratioToken(ratio)}-${createdAt}${showTitle ? '' : '-notitle'}.jpg`;
 
-export type CoverFile = { driveId: number; ratio: CoverRatio; aspect: number; createdAt: number };
+export type CoverFile = {
+  driveId: number;
+  ratio: CoverRatio;
+  aspect: number;
+  createdAt: number;
+  /** 홈에 보이는 이미지 안에 제목·날짜가 있는지. 없으면 홈이 따로 적는다. */
+  titled: boolean;
+};
 
 export function parseCoverFileName(name: string): CoverFile | null {
-  const match = /^drive-(\d+)-(4x5|1x1|9x16)-(\d+)\.jpg$/.exec(name);
+  const match = /^drive-(\d+)-(4x5|1x1|9x16)-(\d+)(-notitle)?\.jpg$/.exec(name);
   if (!match) return null;
   const ratio = match[2].replace('x', ':') as CoverRatio;
   return {
@@ -27,6 +34,8 @@ export function parseCoverFileName(name: string): CoverFile | null {
     ratio,
     aspect: COVER_RATIOS[ratio],
     createdAt: Number(match[3]),
+    // 9:16은 홈에서 위아래가 잘려 카드에 적힌 제목이 보이지 않는다
+    titled: !match[4] && ratio !== '9:16',
   };
 }
 

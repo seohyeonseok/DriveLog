@@ -7,12 +7,12 @@ import { coverFileName, parseCoverFileName, type CoverRatio } from './coverImage
  * 파일 이름에 주행 id와 카드 비율이 들어 있어 목록 렌더링에서 동기적으로 찾을 수 있다.
  */
 
-export type DriveCoverImage = { uri: string; aspect: number };
+export type DriveCoverImage = { uri: string; aspect: number; titled: boolean };
 
 const coverDir = () => new Directory(Paths.document, 'covers');
 
 /** 커버 폴더의 파일들. 폴더가 없거나 읽지 못하면 빈 배열. */
-function coverFiles(): { file: File; driveId: number; aspect: number; createdAt: number }[] {
+function coverFiles(): { file: File; driveId: number; aspect: number; createdAt: number; titled: boolean }[] {
   try {
     const dir = coverDir();
     if (!dir.exists) return [];
@@ -33,8 +33,8 @@ function coverFiles(): { file: File; driveId: number; aspect: number; createdAt:
 /** 홈 목록용. 주행 id마다 가장 최근 커버 하나만 돌려준다. */
 export function listDriveCovers(): Record<number, DriveCoverImage> {
   const covers: Record<number, DriveCoverImage> = {};
-  for (const { file, driveId, aspect } of coverFiles()) {
-    covers[driveId] ??= { uri: file.uri, aspect };
+  for (const { file, driveId, aspect, titled } of coverFiles()) {
+    covers[driveId] ??= { uri: file.uri, aspect, titled };
   }
   return covers;
 }
@@ -49,11 +49,12 @@ export const getDriveCover = (driveId: number): DriveCoverImage | null =>
 export async function saveDriveCover(
   driveId: number,
   ratio: CoverRatio,
-  sourceUri: string
+  sourceUri: string,
+  showTitle: boolean
 ): Promise<string> {
   const dir = coverDir();
   if (!dir.exists) dir.create({ intermediates: true });
-  const target = new File(dir, coverFileName(driveId, ratio, Date.now()));
+  const target = new File(dir, coverFileName(driveId, ratio, Date.now(), showTitle));
   await new File(sourceUri).copy(target);
   // 새 커버가 자리 잡은 뒤에야 옛 파일을 지운다
   for (const { file, driveId: id } of coverFiles()) {
