@@ -131,9 +131,9 @@ const BACKGROUND_LABELS = {
 
 /**
  * 투명 스티커를 스토리로 보내기 전에 배경 사진을 먼저 고르게 할지.
- * 스티커만 보냈을 때 인스타그램에서 사진 배경으로 바꿀 수 없다고 실기기에서 확인되면 켠다.
+ * 사진과 함께 보내기와 스티커만 보내기를 실기기에서 모두 확인하려고 켜 두었다. 결과를 보고 유지할지 정한다.
  */
-const ASK_STORY_PHOTO: boolean = false;
+const ASK_STORY_PHOTO: boolean = true;
 const STORY_RATIO = 9 / 16;
 
 const fileUri = (uri: string) => (uri.startsWith('file://') ? uri : `file://${uri}`);
@@ -849,7 +849,7 @@ export default function Share() {
                       <Chip
                         key={key}
                         label={t(COLOR_LABELS[key])}
-                        selected={selectedEl.color === key}
+                        selected={selectedEl.color === key && !selectedEl.accentLog}
                         onPress={() => patchElement(selectedElement, { color: key })}
                       />
                     ))}
