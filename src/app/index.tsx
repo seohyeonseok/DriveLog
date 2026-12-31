@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { DriveCover } from '@/components/DriveCover';
 import { HomeMap } from '@/components/HomeMap';
@@ -58,6 +59,9 @@ function DriveCard({ drive, width, cover }: { drive: Drive; width: number; cover
   const title = driveTitle(t, drive);
   const coverHeight = Math.round(width * 0.62);
   const [failedCoverUri, setFailedCoverUri] = useState<string | null>(null);
+  const [titleLines, setTitleLines] = useState(1);
+  const image = cover && cover.uri !== failedCoverUri ? cover : null;
+  const date = `${fmt.date(drive.startedAt)} · ${fmt.time(drive.startedAt)}`;
 
   return (
     <Pressable
@@ -65,14 +69,14 @@ function DriveCard({ drive, width, cover }: { drive: Drive; width: number; cover
       accessibilityLabel={`${title}, ${fmt.date(drive.startedAt)}, ${distance.value} ${distance.unit}`}
       onPress={() => router.push({ pathname: '/drive/[id]', params: { id: drive.id } })}
       style={({ pressed }) => [styles.driveCard, pressed && { opacity: 0.88 }]}>
-      {cover && cover.uri !== failedCoverUri ? (
-        // 공유 카드가 이미 제목·날짜를 담고 있어 글자를 겹치지 않는다
+      {image ? (
+        // 카드 이미지 위에는 글자를 겹치지 않는다. 이미지에 제목이 없으면 아래 줄에 적는다.
         <Image
-          key={cover.uri}
-          source={{ uri: cover.uri }}
-          style={{ width, height: coverHeightFor(width, cover.aspect) }}
+          key={image.uri}
+          source={{ uri: image.uri }}
+          style={{ width, height: coverHeightFor(width, image.aspect) }}
           resizeMode="cover"
-          onError={() => setFailedCoverUri(cover.uri)}
+          onError={() => setFailedCoverUri(image.uri)}
         />
       ) : (
         <DriveCover
@@ -81,16 +85,28 @@ function DriveCard({ drive, width, cover }: { drive: Drive; width: number; cover
           height={coverHeight}
           route={drive.route}
           routeStrokeWidth={4}>
+          {titleLines > 1 && <TitleShade width={width} height={coverHeight} />}
           <View style={styles.coverText}>
-            <Text style={styles.coverDate}>
-              {fmt.date(drive.startedAt)} · {fmt.time(drive.startedAt)}
+            <Text style={styles.coverDate}>{date}</Text>
+            <Text
+              numberOfLines={2}
+              onTextLayout={(e) => setTitleLines(e.nativeEvent.lines.length)}
+              style={styles.coverTitle}>
+              {title}
             </Text>
-            <Text style={styles.coverTitle}>{title}</Text>
           </View>
         </DriveCover>
       )}
       <View style={styles.driveMeta}>
-        <View>
+        <View style={{ flex: 1 }}>
+          {image && !image.titled && (
+            <View style={{ marginBottom: 8 }}>
+              <Text style={styles.metaDate}>{date}</Text>
+              <Text numberOfLines={2} style={styles.metaTitle}>
+                {title}
+              </Text>
+            </View>
+          )}
           <Text style={styles.metaDistance}>
             {distance.value} <Text style={styles.metaUnit}>{distance.unit}</Text>
           </Text>
@@ -99,6 +115,22 @@ function DriveCard({ drive, width, cover }: { drive: Drive; width: number; cover
         <Text style={styles.arrow}>›</Text>
       </View>
     </Pressable>
+  );
+}
+
+/** 두 줄 제목은 밝은 하늘까지 올라가므로 글자 뒤를 더 어둡게 덮는다 */
+function TitleShade({ width, height }: { width: number; height: number }) {
+  return (
+    <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
+      <Defs>
+        <LinearGradient id="titleShade" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0.2" stopColor="#000" stopOpacity={0} />
+          <Stop offset="0.5" stopColor="#000" stopOpacity={0.55} />
+          <Stop offset="1" stopColor="#000" stopOpacity={0.6} />
+        </LinearGradient>
+      </Defs>
+      <Rect width={width} height={height} fill="url(#titleShade)" />
+    </Svg>
   );
 }
 
@@ -215,6 +247,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 14,
   },
+  metaDate: { color: colors.muted, fontSize: 14, fontWeight: '600' },
+  metaTitle: { color: colors.text, fontFamily: fonts.display, fontSize: 24, lineHeight: 30, fontWeight: 'normal', marginTop: 2 },
   metaDistance: { color: colors.text, fontSize: 22, fontWeight: '800', fontVariant: ['tabular-nums'] },
   metaUnit: { color: colors.muted, fontSize: 14, fontWeight: '700' },
   muted: { color: colors.muted, fontSize: 14, marginTop: 3 },

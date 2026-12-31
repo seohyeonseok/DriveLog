@@ -242,7 +242,7 @@ export default function Share() {
   const captureAsCover = async () => {
     const uri = await capture();
     try {
-      await saveDriveCover(id, ratio, uri.startsWith('file://') ? uri : `file://${uri}`);
+      await saveDriveCover(id, ratio, uri.startsWith('file://') ? uri : `file://${uri}`, options.showTitle);
       setHasCover(true);
     } catch (e) {
       console.warn(e);
