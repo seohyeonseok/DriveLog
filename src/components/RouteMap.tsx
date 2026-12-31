@@ -4,14 +4,14 @@ import MapView, { Marker, Polyline } from 'react-native-maps';
 
 import { useI18n } from '@/lib/i18n';
 import { routeRegion, speedSegments, type RoutePoint } from '@/lib/route';
-import { SPEED_RAMP } from '@/theme';
+import { colors, ROUTE_GLOW, SPEED_RAMP } from '@/theme';
 
 import { RouteView } from './RouteView';
 
 type Props = { route: RoutePoint[]; width: number; height: number };
 
 // Google 지도는 키 없이 띄우면 앱이 종료된다. iOS는 Apple 지도라 키가 필요 없다.
-const canShowMap = Platform.OS === 'ios' || Constants.expoConfig?.extra?.hasGoogleMapsKey === true;
+export const canShowMap = Platform.OS === 'ios' || Constants.expoConfig?.extra?.hasGoogleMapsKey === true;
 
 const toCoordinate = (p: RoutePoint) => ({ latitude: p.lat, longitude: p.lon });
 
@@ -31,6 +31,13 @@ export function RouteMap({ route, width, height }: Props) {
       rotateEnabled={false}
       pitchEnabled={false}
       toolbarEnabled={false}>
+      <Polyline
+        coordinates={route.map(toCoordinate)}
+        strokeColor={ROUTE_GLOW}
+        strokeWidth={11}
+        lineCap="round"
+        lineJoin="round"
+      />
       {speedSegments(route, maxSpeed, SPEED_RAMP.length).map((s, i) => (
         <Polyline
           key={i}
@@ -47,4 +54,4 @@ export function RouteMap({ route, width, height }: Props) {
   );
 }
 
-const styles = StyleSheet.create({ map: { borderRadius: 10, overflow: 'hidden' } });
+const styles = StyleSheet.create({ map: { borderRadius: 23, overflow: 'hidden', backgroundColor: colors.surfaceSolid } });

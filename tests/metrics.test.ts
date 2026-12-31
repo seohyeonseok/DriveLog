@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { haversineM, summarize, type TrackPoint } from '../src/lib/metrics.ts';
-import { downsample, projectRoute, routeRegion, speedSegments } from '../src/lib/route.ts';
+import { haversineM, summarize, travelHeading, type TrackPoint } from '../src/lib/metrics.ts';
+import { downsample, downsamplePeaks, projectRoute, routeRegion, speedSegments, toTrail } from '../src/lib/route.ts';
 
 const M_PER_DEG_LAT = 111_195;
 const pt = (sec: number, northM: number, speed: number | null, extra: Partial<TrackPoint> = {}) =>
@@ -67,6 +67,33 @@ test('속도가 없으면(null, iOS의 -1) 이동 거리로 추정한다', () =>
   }
 });
 
+test('GPS가 튄 순간은 최고 속도에 들어가지 않고 그래프 최고점과 같다', () => {
+  const drive = Array.from({ length: 600 }, (_, i) => pt(i, i * 40, 40));
+  // 속도를 모르는 순간에 위치가 30m 앞으로 튄다 → 추정 속도 70m/s(252km/h)
+  drive[200] = pt(200, 200 * 40 + 30, -1);
+  // 기기가 준 속도 자체가 튄다
+  drive[401] = pt(401, 401 * 40, 70);
+  const { stats, points } = summarize(drive);
+  assert.equal(stats.maxSpeed, 40);
+  assert.equal(Math.max(...downsamplePeaks(points, 240).map((p) => p.speed!)), stats.maxSpeed);
+});
+
+test('급가속 뒤 급제동한 실제 최고 속도는 깎지 않는다', () => {
+  const speeds = [0, 6, 12, 18, 24, 30, 20, 10, 0];
+  let north = 0;
+  const { stats } = summarize(speeds.map((v, i) => pt(i, (north += v), v)));
+  assert.equal(stats.maxSpeed, 30);
+});
+
+test('그래프용 솎아내기는 최고점과 양 끝, 순서를 지킨다', () => {
+  const points = Array.from({ length: 1000 }, (_, i) => pt(i, i * 10, i === 501 ? 14 : 10));
+  const out = downsamplePeaks(points, 240);
+  assert.equal(out.length, 240);
+  assert.deepEqual([out[0].t, out.at(-1)!.t], [0, 999_000]);
+  assert.ok(out.some((p) => p.speed === 14));
+  assert.ok(out.every((p, i) => i === 0 || p.t > out[i - 1].t));
+});
+
 test('빈 기록', () => {
   assert.deepEqual(summarize([]).stats, { distanceM: 0, movingMs: 0, maxSpeed: 0, avgSpeed: 0 });
 });
@@ -111,4 +138,21 @@ test('지도 영역은 경로 전체를 포함한다', () => {
   assert.ok(r.latitudeDelta > 1 && r.longitudeDelta > 2);
   // 한 지점이어도 영역이 0이 되지 않는다
   assert.ok(routeRegion([{ lat: 37, lon: 127, speed: 0 }]).latitudeDelta > 0);
+});
+
+test('진행 방향: 동쪽은 90도, 거의 움직이지 않았으면 null', () => {
+  const east = [0, 1, 2].map((i) => ({ lat: 0, lon: i * 0.001 }));
+  near(travelHeading(east)!, 90, 0.1);
+  near(travelHeading([pt(0, 100, 10), pt(1, 0, 10)])!, 180, 0.1);
+  assert.equal(travelHeading([pt(0, 0, 0), pt(1, 5, 0)]), null);
+  assert.equal(travelHeading([]), null);
+});
+
+test('기록 중 경로: 최근 구간은 그대로, 오래된 구간만 솎아낸다', () => {
+  const points = Array.from({ length: 5000 }, (_, i) => pt(i, i * 20, 20));
+  const trail = toTrail(points);
+  assert.equal(trail.length, 600);
+  assert.equal(trail[0].lat, points[0].lat);
+  assert.deepEqual(trail.slice(-300).map((p) => p.lat), points.slice(-300).map((p) => p.lat));
+  assert.equal(toTrail(points.slice(0, 10)).length, 10);
 });

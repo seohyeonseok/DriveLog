@@ -12,6 +12,8 @@ export type FormatOptions = {
 
 const METERS_PER_UNIT = { metric: 1000, imperial: 1609.344 };
 const DISTANCE_UNIT = { metric: 'km', imperial: 'mi' };
+const HEIGHT_UNIT = { metric: 'm', imperial: 'ft' };
+const METERS_PER_HEIGHT_UNIT = { metric: 1, imperial: 0.3048 };
 const SPEED_UNIT = { metric: 'km/h', imperial: 'mph' };
 
 /** 1:05:09 또는 5:09 */
@@ -46,6 +48,21 @@ export function createFormatter({ locale, units, uses24hourClock }: FormatOption
   const speedValue = (mps: number) => (mps * 3600) / METERS_PER_UNIT[units];
 
   return {
+    units,
+    decimal: (v: number, digits: number) =>
+      new Intl.NumberFormat(locale, {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      }).format(v),
+    /** 1 km, 1 mi처럼 딱 떨어지는 거리 */
+    wholeDistance: (m: number) => ({
+      value: integer.format(m / METERS_PER_UNIT[units]),
+      unit: DISTANCE_UNIT[units],
+    }),
+    height: (m: number) => ({
+      value: integer.format(m / METERS_PER_HEIGHT_UNIT[units]),
+      unit: HEIGHT_UNIT[units],
+    }),
     distance: (m: number) => {
       const v = m / METERS_PER_UNIT[units];
       return { value: (v < 100 ? oneDecimal : integer).format(v), unit: DISTANCE_UNIT[units] };

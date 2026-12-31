@@ -1,6 +1,11 @@
 import { openDatabaseSync } from 'expo-sqlite';
 
 import { summarize, type DriveStats, type TrackPoint } from './metrics';
+import {
+  parseRecordSettings,
+  serializeRecordSettings,
+  type RecordSettings,
+} from './recordSettings';
 import { toRoute, type RoutePoint } from './route';
 
 export type Drive = DriveStats & {
@@ -20,7 +25,7 @@ const db = openDatabaseSync('drivelog.db');
 db.execSync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
 
 // 스키마를 바꿀 때는 기존 항목을 고치지 말고 뒤에 추가한다
-const MIGRATIONS = [
+const MIGRATIONS: (string | (() => void))[] = [
   `CREATE TABLE drives (
      id INTEGER PRIMARY KEY AUTOINCREMENT,
      title TEXT NOT NULL,
@@ -42,13 +47,29 @@ const MIGRATIONS = [
      altitude REAL,
      PRIMARY KEY (drive_id, t)
    ) WITHOUT ROWID;`,
+  // 빌드 4까지는 GPS가 튄 값이 최고 속도에 들어갔다. 남아 있는 좌표로 다시 집계한다.
+  () => {
+    const ended = db.getAllSync<{ id: number }>('SELECT id FROM drives WHERE ended_at IS NOT NULL');
+    for (const { id } of ended) {
+      const { stats, points } = summarize(getPoints(id));
+      if (points.length > 1) saveSummary(id, stats, points);
+    }
+  },
+  // 기록 화면 꾸미기(지표·경로 색)처럼 앱 전체에 남는 설정
+  `CREATE TABLE settings (
+     key TEXT PRIMARY KEY,
+     value TEXT NOT NULL
+   );`,
 ];
 
 const version =
   db.getFirstSync<{ user_version: number }>('PRAGMA user_version')?.user_version ?? 0;
 for (let v = version; v < MIGRATIONS.length; v++) {
   db.withTransactionSync(() => {
-    db.execSync(`${MIGRATIONS[v]} PRAGMA user_version = ${v + 1};`);
+    const step = MIGRATIONS[v];
+    if (typeof step === 'string') db.execSync(step);
+    else step();
+    db.execSync(`PRAGMA user_version = ${v + 1};`);
   });
 }
 
@@ -109,12 +130,25 @@ export function addPoints(driveId: number, points: TrackPoint[]) {
   });
 }
 
-export const getPoints = (driveId: number, afterT = 0): TrackPoint[] =>
-  db.getAllSync<TrackPoint>(
+export function getPoints(driveId: number, afterT = 0): TrackPoint[] {
+  return db.getAllSync<TrackPoint>(
     'SELECT t, lat, lon, speed, accuracy, altitude FROM points WHERE drive_id = ? AND t > ? ORDER BY t',
     driveId,
     afterT
   );
+}
+
+function saveSummary(driveId: number, stats: DriveStats, points: TrackPoint[]) {
+  db.runSync(
+    'UPDATE drives SET distance_m = ?, moving_ms = ?, max_speed = ?, avg_speed = ?, route = ? WHERE id = ?',
+    stats.distanceM,
+    stats.movingMs,
+    stats.maxSpeed,
+    stats.avgSpeed,
+    JSON.stringify(toRoute(points)),
+    driveId
+  );
+}
 
 /** 집계를 저장하고 주행을 끝낸다. 너무 짧은 주행은 지우고 false를 돌려준다. */
 export function finishDrive(driveId: number, endedAt: number): boolean {
@@ -123,16 +157,8 @@ export function finishDrive(driveId: number, endedAt: number): boolean {
     deleteDrive(driveId);
     return false;
   }
-  db.runSync(
-    'UPDATE drives SET ended_at = ?, distance_m = ?, moving_ms = ?, max_speed = ?, avg_speed = ?, route = ? WHERE id = ?',
-    endedAt,
-    stats.distanceM,
-    stats.movingMs,
-    stats.maxSpeed,
-    stats.avgSpeed,
-    JSON.stringify(toRoute(points)),
-    driveId
-  );
+  saveSummary(driveId, stats, points);
+  db.runSync('UPDATE drives SET ended_at = ? WHERE id = ?', endedAt, driveId);
   return true;
 }
 
@@ -149,6 +175,26 @@ export function getDrive(id: number): Drive | null {
   return row ? fromRow(row) : null;
 }
 
+export function updateDriveTitle(id: number, title: string) {
+  db.runSync('UPDATE drives SET title = ? WHERE id = ?', title, id);
+}
+
 export function deleteDrive(id: number) {
   db.runSync('DELETE FROM drives WHERE id = ?', id);
+}
+
+const RECORD_SETTINGS_KEY = 'recordSettings';
+
+export const getRecordSettings = (): RecordSettings =>
+  parseRecordSettings(
+    db.getFirstSync<{ value: string }>('SELECT value FROM settings WHERE key = ?', RECORD_SETTINGS_KEY)
+      ?.value
+  );
+
+export function saveRecordSettings(settings: RecordSettings) {
+  db.runSync(
+    'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+    RECORD_SETTINGS_KEY,
+    serializeRecordSettings(settings)
+  );
 }

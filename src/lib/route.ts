@@ -11,8 +11,27 @@ export function downsample<T>(items: T[], max: number): T[] {
   return Array.from({ length: max }, (_, i) => items[Math.round(i * step)]);
 }
 
+/** max개로 솎되 구간마다 가장 빠른 좌표를 남겨, 그래프의 최고점이 최고 속도와 같게 한다 */
+export function downsamplePeaks(points: TrackPoint[], max: number): TrackPoint[] {
+  if (points.length <= max) return points;
+  const inner = points.slice(1, -1);
+  const n = max - 2;
+  const peaks = Array.from({ length: n }, (_, i) =>
+    inner
+      .slice(Math.floor((i * inner.length) / n), Math.floor(((i + 1) * inner.length) / n))
+      .reduce((a, b) => ((b.speed ?? 0) > (a.speed ?? 0) ? b : a))
+  );
+  return [points[0], ...peaks, points[points.length - 1]];
+}
+
 export function toRoute(points: TrackPoint[], max = 300): RoutePoint[] {
   return downsample(points, max).map((p) => ({ lat: p.lat, lon: p.lon, speed: p.speed ?? 0 }));
+}
+
+/** 기록 중 지도용 경로. 화면에 크게 보이는 최근 구간은 솎아내지 않는다. */
+export function toTrail(points: TrackPoint[], recent = 300, older = 300): RoutePoint[] {
+  const split = Math.max(0, points.length - recent);
+  return [...toRoute(points.slice(0, split), older), ...toRoute(points.slice(split), recent)];
 }
 
 /** 경로 비율을 유지하며 width×height 안에 가운데 맞춤한다. 위쪽이 북쪽. */
@@ -80,4 +99,16 @@ export function speedSegments<T extends { speed: number }>(pts: T[], maxSpeed: n
     else out.push({ step, pts: [pts[i - 1], pts[i]] });
   }
   return out;
+}
+
+/** 경로를 n칸으로 나눈 칸별 평균 속도. 가장 빠른 칸이 1이다. */
+export function speedProfile(route: RoutePoint[], n: number): number[] {
+  if (route.length === 0) return [];
+  const means = Array.from({ length: n }, (_, i) => {
+    const from = Math.min(route.length - 1, Math.floor((i * route.length) / n));
+    const part = route.slice(from, Math.max(from + 1, Math.floor(((i + 1) * route.length) / n)));
+    return part.reduce((s, p) => s + p.speed, 0) / part.length;
+  });
+  const max = Math.max(...means);
+  return means.map((v) => (max > 0 ? v / max : 0));
 }

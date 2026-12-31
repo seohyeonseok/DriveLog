@@ -5,7 +5,7 @@ import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { formatDuration } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import type { TrackPoint } from '@/lib/metrics';
-import { downsample, toPath } from '@/lib/route';
+import { downsamplePeaks, toPath } from '@/lib/route';
 import { colors } from '@/theme';
 
 const HEIGHT = 140;
@@ -17,7 +17,7 @@ const AXIS_W = 30;
 export function SpeedChart({ points, width }: { points: TrackPoint[]; width: number }) {
   const { t, fmt } = useI18n();
   const [touchX, setTouchX] = useState<number | null>(null);
-  const data = useMemo(() => downsample(points, 240), [points]);
+  const data = useMemo(() => downsamplePeaks(points, 240), [points]);
   if (data.length < 2) return null;
 
   const t0 = data[0].t;
@@ -70,7 +70,7 @@ export function SpeedChart({ points, width }: { points: TrackPoint[]; width: num
           {active && (
             <>
               <Line x1={active.x} x2={active.x} y1={0} y2={HEIGHT} stroke={colors.muted} strokeWidth={1} />
-              <Circle cx={active.x} cy={active.y} r={5} fill={colors.accent} stroke={colors.surface} strokeWidth={2} />
+              <Circle cx={active.x} cy={active.y} r={5} fill={colors.accent} stroke={colors.surfaceSolid} strokeWidth={2} />
             </>
           )}
         </Svg>

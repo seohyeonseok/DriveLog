@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 
 import { getActiveDrive, getPoints } from './db';
-import { DriveAccumulator, type DriveStats } from './metrics';
-import { toRoute, type RoutePoint } from './route';
+import { DriveAccumulator, type LiveStats } from './metrics';
+import { toTrail, type RoutePoint } from './route';
 
 export type LiveDrive = {
-  stats: DriveStats;
+  stats: LiveStats;
   speed: number;
   elapsedMs: number;
-  route: RoutePoint[];
+  /** 새 좌표가 올 때만 바뀐다 */
+  trail: RoutePoint[];
   /** 최근에 쓸 만한 GPS 좌표를 받았는지 */
   hasSignal: boolean;
 };
@@ -25,12 +26,15 @@ export function useLiveDrive(enabled: boolean): LiveDrive | null {
     if (!drive) return;
     const acc = new DriveAccumulator();
     let lastT = 0;
+    let trail: RoutePoint[] = [];
 
     const tick = () => {
+      const before = acc.points.length;
       for (const p of getPoints(drive.id, lastT)) {
         acc.add(p);
         lastT = p.t;
       }
+      if (acc.points.length !== before) trail = toTrail(acc.points);
       const now = Date.now();
       const last = acc.points.at(-1);
       const hasSignal = last !== undefined && now - last.t < SIGNAL_TIMEOUT_MS;
@@ -38,7 +42,7 @@ export function useLiveDrive(enabled: boolean): LiveDrive | null {
         stats: acc.stats,
         speed: hasSignal ? Math.max(0, last.speed ?? 0) : 0,
         elapsedMs: now - drive.startedAt,
-        route: toRoute(acc.points),
+        trail,
         hasSignal,
       });
     };
