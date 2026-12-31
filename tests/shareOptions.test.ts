@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { availableAligns, availablePositions, bigSizes, headerGap, shadeStops, STACK, stackSizes } from '../src/lib/shareOptions.ts';
+import { availableAligns, availablePositions, bigSizes, headerGap, PAD, recordSizes, shadeStops, STACK, stackSizes } from '../src/lib/shareOptions.ts';
 
 const at = (ratio: number, count: number, showTitle = true) => ({ ratio, count, showTitle });
 
@@ -63,4 +63,40 @@ test('센터 스택은 1:1에서도 지표 3개·경로·브랜드가 카드 안
   assert.ok(used <= 60 + 1e-9);
   // 자리가 넉넉하면 줄이지 않는다
   assert.equal(stackSizes(1, 200).scale, 1);
+});
+
+test('기록 스티커는 위쪽에 모이고 카드 밖으로 넘치지 않는다', () => {
+  for (const ratio of [4 / 5, 1, 9 / 16]) {
+    const card = 100 / ratio;
+    for (const count of [1, 2, 3, 4]) {
+      for (const aspect of [0, 0.5, 1, 3, Infinity]) {
+        for (const title of [true, false]) {
+          const { height } = recordSizes(card, { count, aspect, title, route: true, brand: true });
+          // 숨 쉴 자리로 아래를 비운다. 1:1에서 글자를 더 줄이면 읽기 어려워 조금 덜 비운다.
+          assert.ok(PAD + height <= card * (ratio === 1 ? 0.7 : 0.6) + 1e-9, `${ratio} ${count} ${aspect} ${title}: ${height}`);
+        }
+      }
+    }
+  }
+});
+
+test('기록 스티커의 경로는 세로로 길수록 높아지되 카드 높이의 18%를 넘지 않는다', () => {
+  const route = (aspect: number) =>
+    recordSizes(178, { count: 1, aspect, title: false, route: true, brand: false }).routeHeight / 178;
+  assert.ok(Math.abs(route(2) - 0.12) < 1e-9);
+  assert.ok(route(0.8) > 0.12);
+  assert.ok(Math.abs(route(0.1) - 0.18) < 1e-9);
+});
+
+test('기록 스티커는 위가 원래 자리이고 글자가 놓인 쪽이 가장 어둡다', () => {
+  assert.deepEqual(availablePositions('record', at(4 / 5, 3)), ['default', 'center', 'bottom']);
+  for (const position of ['default', 'center', 'bottom'] as const) {
+    for (const ratio of [4 / 5, 1, 9 / 16]) {
+      const s = shadeStops('record', [0.5, 0, 0.2], { position, level: 'default', ratio, showTitle: false });
+      s.slice(1).forEach((stop, i) => assert.ok(stop.offset > s[i].offset, `${position} ${ratio}`));
+      const darkest = s.reduce((a, b) => (b.opacity > a.opacity ? b : a));
+      if (position === 'default') assert.equal(darkest.offset, 0);
+      if (position === 'bottom') assert.ok(darkest.offset > 0);
+    }
+  }
 });

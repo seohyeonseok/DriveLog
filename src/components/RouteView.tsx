@@ -12,9 +12,11 @@ type Props = {
   color?: string;
   /** 크림색 종이처럼 밝은 바탕. 출발·도착 표시의 명암을 뒤집는다. */
   onLight?: boolean;
+  /** 선 둘레의 어두운 그림자. 투명 스티커에서는 탁해 보여 끈다. */
+  outline?: boolean;
 };
 
-export function RouteView({ route, width, height, strokeWidth = 4, color, onLight }: Props) {
+export function RouteView({ route, width, height, strokeWidth = 4, color, onLight, outline = true }: Props) {
   const pts = projectRoute(route, width, height, strokeWidth * 2);
   if (pts.length < 2) return <Svg width={width} height={height} />;
 
@@ -33,7 +35,7 @@ export function RouteView({ route, width, height, strokeWidth = 4, color, onLigh
   return (
     <Svg width={width} height={height}>
       {/* 밝은 하늘이나 사진 위에서도 묻히지 않게 하는 옅은 그림자 */}
-      {!onLight && (
+      {outline && !onLight && (
         <Path d={toPath(pts)} stroke={colors.bg} {...line} strokeWidth={strokeWidth * 2.2} opacity={0.4} />
       )}
       <Path

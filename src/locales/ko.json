@@ -113,7 +113,7 @@
     "layoutMinimal": "스토리 미니멀",
     "metrics": "표시할 지표",
     "save": "저장",
-    "share": "공유하기",
+    "share": "공유",
     "saved": "사진 앱에 저장했어요",
     "failed": "문제가 생겼어요",
     "cameraTitle": "카메라 권한이 필요해요",
@@ -179,6 +179,18 @@
     "routeLine": "경로만",
     "routeMap": "경로+옅은 지도",
     "routeOff": "경로 끄기",
-    "routeMapHint": "옅은 지도는 위치가 드러날 수 있어요. 공유 전에 확인해 주세요."
+    "routeMapHint": "옅은 지도는 위치가 드러날 수 있어요. 공유 전에 확인해 주세요.",
+    "layoutRecord": "기록 스티커",
+    "background": "배경",
+    "backgroundPhoto": "사진",
+    "backgroundSky": "하늘",
+    "backgroundTransparent": "투명",
+    "transparentPhotoHint": "투명 배경에서는 사진을 쓰지 않아요",
+    "transparentMapOff": "투명 배경에서는 지도를 쓸 수 없어 경로만 보여요.",
+    "transparentCoverHint": "투명 스티커는 홈 커버로 쓰지 않아요.",
+    "story": "스토리로 공유",
+    "storyFallback": "인스타 스토리로 바로 열 수 없어 공유 메뉴를 열었어요",
+    "storyPhotoTitle": "스토리 배경 사진을 골라주세요",
+    "storyWithoutPhoto": "사진 없이 보내기"
   }
 }
