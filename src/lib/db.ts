@@ -165,6 +165,10 @@ export function getDrive(id: number): Drive | null {
   return row ? fromRow(row) : null;
 }
 
+export function updateDriveTitle(id: number, title: string) {
+  db.runSync('UPDATE drives SET title = ? WHERE id = ?', title, id);
+}
+
 export function deleteDrive(id: number) {
   db.runSync('DELETE FROM drives WHERE id = ?', id);
 }

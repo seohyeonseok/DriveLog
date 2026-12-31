@@ -1,8 +1,8 @@
 import * as ImagePicker from 'expo-image-picker';
 import * as MediaLibrary from 'expo-media-library';
-import { useLocalSearchParams } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
-import { useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
   Alert,
   PixelRatio,
@@ -30,7 +30,7 @@ import {
   type SharePhoto,
 } from '@/components/ShareCard';
 import { Button, Chip } from '@/components/ui';
-import { getDrive, getPoints } from '@/lib/db';
+import { getDrive, getPoints, type Drive } from '@/lib/db';
 import { allMetrics, type MetricKey } from '@/lib/driveMetrics';
 import { useI18n, type TranslationKey } from '@/lib/i18n';
 import { driveInsights } from '@/lib/insights';
@@ -79,7 +79,14 @@ export default function Share() {
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const cardRef = useRef<ComponentRef<typeof View>>(null);
-  const drive = useMemo(() => getDrive(id), [id]);
+  const [drive, setDrive] = useState<Drive | null>(() => getDrive(id));
+
+  // 상세에서 제목을 고치고 다시 들어와도 최신 제목으로 카드를 만든다
+  useFocusEffect(
+    useCallback(() => {
+      setDrive(getDrive(id));
+    }, [id])
+  );
   const points = useMemo(() => summarize(getPoints(id)).points, [id]);
   const insights = useMemo(() => driveInsights(points, fmt.units), [points, fmt.units]);
 

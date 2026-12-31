@@ -75,7 +75,13 @@
     "deleteConfirm": "Delete",
     "driving": "Driving",
     "drivingNote": "Estimated from GPS. Short, sharp moves can read lower than they really were.",
-    "storyCaption": "The road that day"
+    "storyCaption": "The road that day",
+    "editTitle": "Edit title",
+    "editTitleLabel": "Edit title: %{title}",
+    "editTitleHint": "Leave it empty to return to the automatic time-of-day title.",
+    "editTitlePlaceholder": "e.g. Lunch drive",
+    "saveTitle": "Save",
+    "resetTitle": "Reset to automatic title"
   },
   "chart": {
     "title": "Speed",

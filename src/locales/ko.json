@@ -75,7 +75,13 @@
     "deleteConfirm": "삭제",
     "driving": "드라이빙",
     "drivingNote": "GPS로 계산한 참고값이에요. 짧고 급한 움직임은 실제보다 작게 나올 수 있어요.",
-    "storyCaption": "그날의 길"
+    "storyCaption": "그날의 길",
+    "editTitle": "제목 수정",
+    "editTitleLabel": "제목 수정: %{title}",
+    "editTitleHint": "비워 두면 출발 시간대에 맞는 자동 제목으로 돌아가요.",
+    "editTitlePlaceholder": "예: 점심 드라이브",
+    "saveTitle": "저장",
+    "resetTitle": "자동 제목으로 되돌리기"
   },
   "chart": {
     "title": "속도",
