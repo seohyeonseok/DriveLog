@@ -139,3 +139,9 @@ export function routeMapRegion(route: RoutePoint[], width: number, height: numbe
     longitudeDelta: width / (s * lonScale),
   };
 }
+
+/** 지도 아래쪽에 저작권 표시 자리(footer)를 덧붙인 영역. 경로는 위쪽 height 안에 그대로 놓인다. */
+export function withMapFooter<T extends { latitude: number; latitudeDelta: number }>(region: T, height: number, footer: number): T {
+  const extra = (region.latitudeDelta * footer) / height;
+  return { ...region, latitude: region.latitude - extra / 2, latitudeDelta: region.latitudeDelta + extra };
+}

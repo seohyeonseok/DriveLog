@@ -19,6 +19,7 @@ import { captureRef } from 'react-native-view-shot';
 
 import {
   DEFAULT_SHARE_OPTIONS,
+  editorialColor,
   LAYOUTS,
   RATIOS,
   ShareCard,
@@ -44,17 +45,22 @@ import {
   type PhotoTransform,
 } from '@/lib/photoFrame';
 import {
+  anchorX,
+  centerX,
   ELEMENT_COLORS,
   ELEMENT_FONTS,
-  ensureElements,
+  estimateSize,
   metricElementId,
+  placeNewMetrics,
   ROUTE_STYLES,
   seedFreeTemplate,
   snapPosition,
   updateElement,
+  withMapScale,
   type ElementAlign,
   type ElementColorKey,
   type ElementFontKey,
+  type ElementSize,
   type FreeTemplate,
   type RouteStyle,
 } from '@/lib/freeCard';
@@ -141,7 +147,15 @@ export default function Share() {
   const [freeDirty, setFreeDirty] = useState(savedTemplate !== null);
   const [selectedElement, setSelectedElement] = useState<string | null>(null);
   const [guides, setGuides] = useState<{ x: number | null; y: number | null }>({ x: null, y: null });
-  const dragRef = useRef<{ id: string; x: number; y: number } | null>(null);
+  const dragRef = useRef<{ id: string; x: number; y: number; size: ElementSize } | null>(null);
+  // 카드에 그려진 요소의 실제 크기. 선택 상자, 스냅, 빈 자리 찾기가 함께 쓴다
+  const [sizes, setSizes] = useState<Record<string, ElementSize>>({});
+  // 저장한 템플릿의 경로 표시는 처음 들어올 때만 따른다. 끈 지도가 다시 켜지면 안 된다.
+  const templateApplied = useRef(false);
+  const mapLoaded = useRef(false);
+  const markMapLoaded = useCallback((loaded: boolean) => {
+    mapLoaded.current = loaded;
+  }, []);
   // 지금까지 적용된 변환과, 마지막으로 반영한 이동 거리·배율
   const gestureRef = useRef<{ transform: PhotoTransform; x: number; y: number; scale: number; active: number } | null>(
     null
@@ -161,10 +175,11 @@ export default function Share() {
   // 고른 순서를 지켜 첫 지표가 크게 나오게 한다
   const metrics = selected.flatMap((k) => available.find((m) => m.key === k) ?? []).slice(0, max);
   const free = layout === 'free';
-  const shownTemplate = ensureElements(
-    freeTemplate ?? seedFreeTemplate(lastPreset, selected),
-    selected
-  );
+  const showsMap = options.routeStyle === 'map' && (free || layout === 'centerStack');
+  const seed = () =>
+    seedFreeTemplate(lastPreset, selected, lastPreset === 'editorial' ? editorialColor(options, !!photo) : 'white');
+  const baseTemplate = freeTemplate ?? seed();
+  const shownTemplate = options.routeStyle === 'map' ? withMapScale(baseTemplate) : baseTemplate;
   const elementList = [
     { id: 'title', label: t('share.freeTitle') },
     ...metrics.map((m) => ({ id: metricElementId(m.key), label: m.label })),
@@ -173,32 +188,61 @@ export default function Share() {
   ];
   const selectedEl = selectedElement ? shownTemplate.elements[selectedElement] : undefined;
 
+  /** 자리가 없는 지표를 빈 곳에 넣는다. 빈 곳이 없어 가운데에 둔 지표는 바로 끌 수 있게 선택한다. */
+  const placeMetrics = (template: FreeTemplate, keys: MetricKey[]) => {
+    const placed = placeNewMetrics(template, {
+      metricKeys: keys.filter((k) => available.some((m) => m.key === k)).slice(0, LAYOUTS.free.max),
+      sizes,
+      cardRatio: RATIOS[ratio],
+      ignore: [
+        ...(options.showTitle ? [] : ['title']),
+        ...(options.showBrand ? [] : ['brand']),
+        ...(options.routeStyle === 'off' ? ['route'] : []),
+      ],
+    });
+    setFreeTemplate(placed.template);
+    if (placed.centered) setSelectedElement(placed.centered);
+  };
+
   const chooseLayout = (key: LayoutKey) => {
-    if (key === 'free' && !freeDirty) {
+    if (key === 'free') {
       // 프리셋 감성에서 넘어오면 그 배치를 시작점으로 자유롭게 옮긴다
-      setFreeTemplate(seedFreeTemplate(lastPreset, selected));
-    }
-    if (key === 'free' && savedTemplate?.routeStyle) {
-      setOptions((o) => ({ ...o, routeStyle: savedTemplate.routeStyle! }));
+      placeMetrics(freeDirty && freeTemplate ? freeTemplate : seed(), selected);
+      if (!templateApplied.current && savedTemplate?.routeStyle) {
+        const { routeStyle } = savedTemplate;
+        setOptions((o) => ({ ...o, routeStyle }));
+      }
+      templateApplied.current = true;
     }
     if ((PRESET_SEEDS as readonly string[]).includes(key)) setLastPreset(key as PresetSeed);
     setLayout(key);
   };
 
   const patchElement = (id: string, patch: Parameters<typeof updateElement>[2]) => {
-    setFreeTemplate((current) => updateElement(ensureElements(current ?? shownTemplate, selected), id, patch));
+    setFreeTemplate((current) => updateElement(current ?? shownTemplate, id, patch));
     setFreeDirty(true);
   };
 
-  /** 요소 상자 크기(카드 비율). 렌더링 상자와 같은 값을 쓴다. */
+  /** 카드에 놓인 요소의 중심과 크기 (카드 비율) */
   const elementBox = (id: string) => {
     const e = shownTemplate.elements[id];
     if (!e) return null;
-    const ratioValue = RATIOS[ratio];
-    if (id === 'title') return { w: 0.84, h: 0.1 * e.scale * ratioValue };
-    if (id === 'route') return { w: 0.46 * e.scale, h: 0.34 * e.scale * ratioValue };
-    if (id === 'brand') return { w: 0.44, h: 0.05 * e.scale * ratioValue };
-    return { w: 0.72, h: 0.14 * e.scale * ratioValue };
+    const { w, h } = sizes[id] ?? estimateSize(id, e.scale, RATIOS[ratio]);
+    return { x: centerX(e, w), y: e.y, w, h };
+  };
+
+  const measureElement = (id: string, size: ElementSize) =>
+    setSizes((current) => {
+      const old = current[id];
+      return old && Math.abs(old.w - size.w) < 0.001 && Math.abs(old.h - size.h) < 0.001
+        ? current
+        : { ...current, [id]: size };
+    });
+
+  /** 처음 배치의 자리로 되돌린다 */
+  const resetElement = (id: string) => {
+    const start = seed().elements[id];
+    if (start) patchElement(id, { x: start.x, y: start.y, align: start.align });
   };
 
   /** 눌린 자리(미리보기 좌표)에 있는 요소. 겹치면 가장 작은 상자를 고른다. */
@@ -212,7 +256,8 @@ export default function Share() {
       if (!e || !box || e.hidden) continue;
       if (id === 'title' && !options.showTitle) continue;
       if (id === 'brand' && !options.showBrand) continue;
-      if (Math.abs(fx - e.x) <= box.w / 2 && Math.abs(fy - e.y) <= Math.max(box.h, 0.07) / 2) {
+      if (id === 'route' && options.routeStyle === 'off') continue;
+      if (Math.abs(fx - box.x) <= Math.max(box.w, 0.12) / 2 && Math.abs(fy - box.y) <= Math.max(box.h, 0.07) / 2) {
         const area = box.w * box.h;
         if (!best || area < best.area) best = { id, area };
       }
@@ -280,9 +325,9 @@ export default function Share() {
     .onBegin((e) => {
       // 자유 배치에서는 요소를 잡으면 요소가, 빈 곳을 잡으면 사진이 움직인다
       const hit = free ? elementAt(e.x, e.y) : null;
-      if (hit) {
-        const el = shownTemplate.elements[hit];
-        dragRef.current = { id: hit, x: el.x, y: el.y };
+      const box = hit ? elementBox(hit) : null;
+      if (hit && box) {
+        dragRef.current = { id: hit, x: box.x, y: box.y, size: { w: box.w, h: box.h } };
         setSelectedElement(hit);
       } else {
         dragRef.current = null;
@@ -292,17 +337,23 @@ export default function Share() {
     .onUpdate((e) => {
       const drag = dragRef.current;
       if (drag) {
-        const snapped = snapPosition(drag.x + e.translationX / width, drag.y + e.translationY / height);
+        const snapped = snapPosition(
+          drag.x + e.translationX / width,
+          drag.y + e.translationY / height,
+          drag.size
+        );
+        const { align } = shownTemplate.elements[drag.id];
         setGuides({ x: snapped.guideX, y: snapped.guideY });
-        patchElement(drag.id, { x: snapped.x, y: snapped.y });
+        patchElement(drag.id, { x: anchorX(snapped.x, align, drag.size.w), y: snapped.y });
       } else {
         panBy(e.translationX, e.translationY);
       }
     })
     .onFinalize(() => {
-      dragRef.current = null;
       setGuides({ x: null, y: null });
-      endGesture();
+      // 요소를 끌었을 때는 사진 제스처를 시작하지 않았으니, 함께 하던 두 손가락 확대를 끝내지 않는다
+      if (dragRef.current) dragRef.current = null;
+      else endGesture();
     });
 
   const pinch = Gesture.Pinch()
@@ -320,8 +371,7 @@ export default function Share() {
     .onEnd((e) => {
       const hit = free ? elementAt(e.x, e.y) : null;
       if (hit) {
-        const seed = seedFreeTemplate(lastPreset, selected).elements[hit];
-        if (seed) patchElement(hit, { x: seed.x, y: seed.y });
+        resetElement(hit);
       } else {
         setPhotoTransform(DEFAULT_PHOTO_TRANSFORM);
       }
@@ -383,9 +433,14 @@ export default function Share() {
 
   // 카드를 만들면(저장·공유) 그 카드가 홈 커버가 된다. 커버 저장이 실패해도 공유·저장은 계속한다.
   const captureAsCover = async () => {
+    // 지도 타일이 덜 그려진 채 찍히지 않게 잠시 기다린다. 인터넷이 느려도 저장은 막지 않는다.
+    for (let i = 0; showsMap && !mapLoaded.current && i < 30; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
     const uri = await capture();
+    const showsTitle = options.showTitle && !(free && shownTemplate.elements.title?.hidden);
     try {
-      await saveDriveCover(id, ratio, uri.startsWith('file://') ? uri : `file://${uri}`, options.showTitle);
+      await saveDriveCover(id, ratio, uri.startsWith('file://') ? uri : `file://${uri}`, showsTitle);
       setHasCover(true);
     } catch (e) {
       console.warn(e);
@@ -419,8 +474,11 @@ export default function Share() {
     if (deleteDriveCover(id)) setHasCover(false);
   };
 
-  const toggle = (key: MetricKey) =>
-    setSelected((s) => (s.includes(key) ? s.filter((k) => k !== key) : [...s, key]));
+  const toggle = (key: MetricKey) => {
+    const next = selected.includes(key) ? selected.filter((k) => k !== key) : [...selected, key];
+    setSelected(next);
+    if (free) placeMetrics(shownTemplate, next);
+  };
 
   return (
     <View style={{ flex: 1 }}>
@@ -441,6 +499,8 @@ export default function Share() {
                 width={RENDER_WIDTH}
                 height={RENDER_WIDTH / RATIOS[ratio]}
                 onPhotoLoad={() => setPhotoReady(true)}
+                onMapLoad={markMapLoaded}
+                onElementSize={measureElement}
               />
             </View>
           </View>
@@ -465,8 +525,8 @@ export default function Share() {
                 style={[
                   styles.selection,
                   {
-                    left: (window.width - width) / 2 + (selectedEl.x - box.w / 2) * width,
-                    top: 8 + (selectedEl.y - box.h / 2) * height,
+                    left: (window.width - width) / 2 + (box.x - box.w / 2) * width,
+                    top: 8 + (box.y - box.h / 2) * height,
                     width: box.w * width,
                     height: box.h * height,
                   },
@@ -589,7 +649,11 @@ export default function Share() {
                           key={key}
                           label={t(ALIGN_LABELS[key])}
                           selected={selectedEl.align === key}
-                          onPress={() => patchElement(selectedElement, { align: key })}
+                          onPress={() => {
+                            // 정렬만 바꾸고 보이는 자리는 그대로 둔다
+                            const box = elementBox(selectedElement);
+                            if (box) patchElement(selectedElement, { align: key, x: anchorX(box.x, key, box.w) });
+                          }}
                         />
                       ))}
                     </View>
@@ -617,10 +681,7 @@ export default function Share() {
                   <Chip
                     label={t('share.freeResetElement')}
                     selected={false}
-                    onPress={() => {
-                      const seed = seedFreeTemplate(lastPreset, selected).elements[selectedElement];
-                      if (seed) patchElement(selectedElement, { x: seed.x, y: seed.y });
-                    }}
+                    onPress={() => resetElement(selectedElement)}
                   />
                 </View>
               </>
@@ -639,7 +700,7 @@ export default function Share() {
                 label={t('share.freeResetPreset')}
                 selected={false}
                 onPress={() => {
-                  setFreeTemplate(seedFreeTemplate(lastPreset, selected));
+                  placeMetrics(seed(), selected);
                   setFreeDirty(false);
                 }}
               />
@@ -698,6 +759,22 @@ export default function Share() {
             />
           ))}
         </View>
+
+        {layout === 'editorial' && (
+          <>
+            <Text style={styles.subSection}>{t('share.textColor')}</Text>
+            <View style={styles.row}>
+              {(['black', 'white'] as const).map((key) => (
+                <Chip
+                  key={key}
+                  label={t(COLOR_LABELS[key])}
+                  selected={editorialColor(options, !!photo) === key}
+                  onPress={() => setOptions((o) => ({ ...o, textColor: key }))}
+                />
+              ))}
+            </View>
+          </>
+        )}
 
         {(layout === 'centerStack' || free) && (
           <>

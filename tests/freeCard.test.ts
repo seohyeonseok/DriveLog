@@ -5,18 +5,23 @@ import {
   clampOpacity,
   clampPosition,
   clampScale,
-  ensureElements,
+  centerX,
+  estimateSize,
   MAX_SCALE,
   metricElementId,
+  MIN_MAP_SCALE,
   MIN_OPACITY,
   MIN_SCALE,
   parseFreeTemplate,
+  placeNewMetrics,
   seedFreeTemplate,
   serializeFreeTemplate,
   snapPosition,
   updateElement,
+  withMapScale,
+  type FreeTemplate,
 } from '../src/lib/freeCard.ts';
-import { projectRoute, routeMapRegion } from '../src/lib/route.ts';
+import { projectRoute, routeMapRegion, withMapFooter } from '../src/lib/route.ts';
 
 test('가운데·여백 근처로 끌면 스냅되고 가이드가 선다', () => {
   const center = snapPosition(0.49, 0.51);
@@ -73,13 +78,86 @@ test('프리셋 시드는 감성마다 다른 시작 배치를 만든다', () =>
   assert.ok(hero.scale > editorial.elements[metricElementId('avg')].scale);
 });
 
-test('새 지표가 생기면 기본 자리로 채우고 기존 배치는 유지한다', () => {
-  const template = seedFreeTemplate('centerStack', ['distance']);
-  const moved = updateElement(template, metricElementId('distance'), { x: 0.2, y: 0.2 });
-  const ensured = ensureElements(moved, ['distance', 'avg']);
-  assert.equal(ensured.elements[metricElementId('distance')].x, 0.2);
-  assert.ok(ensured.elements[metricElementId('avg')]);
-  assert.ok(ensured.elements.title && ensured.elements.route && ensured.elements.brand);
+/** 보이는 요소들의 상자 (카드 비율) */
+const boxes = (template: FreeTemplate, ratio: number) =>
+  Object.entries(template.elements)
+    .filter(([, e]) => !e.hidden)
+    .map(([id, e]) => {
+      const { w, h } = estimateSize(id, e.scale, ratio);
+      return { id, x: centerX(e, w), y: e.y, w, h };
+    });
+
+type Box = ReturnType<typeof boxes>[number];
+const overlaps = (a: Box, b: Box) =>
+  Math.abs(a.x - b.x) < (a.w + b.w) / 2 - 1e-9 && Math.abs(a.y - b.y) < (a.h + b.h) / 2 - 1e-9;
+
+test('새 지표는 빈 자리에 들어가고 옮겨 둔 지표는 그대로다', () => {
+  for (const ratio of [1, 4 / 5, 9 / 16]) {
+    const start = seedFreeTemplate('centerStack', ['distance', 'avg', 'time']);
+    const moved = updateElement(start, metricElementId('distance'), { x: 0.3, y: 0.2 });
+    const { template, centered } = placeNewMetrics(moved, {
+      metricKeys: ['distance', 'avg', 'time', 'max'],
+      sizes: {},
+      cardRatio: ratio,
+    });
+    for (const id of Object.keys(moved.elements)) assert.deepEqual(template.elements[id], moved.elements[id]);
+    const all = boxes(template, ratio);
+    const added = all.find((b) => b.id === metricElementId('max'));
+    assert.ok(added);
+    const clash = all.filter((b) => b !== added && overlaps(added, b)).map((b) => b.id);
+    // 빈 자리가 없을 때만 가운데에 겹쳐 두고, 그때는 선택하라고 알려준다
+    if (centered) assert.deepEqual([centered, added.x, added.y], [metricElementId('max'), 0.5, 0.5]);
+    else assert.deepEqual(clash, []);
+  }
+});
+
+test('빈 자리가 없으면 새 지표를 가운데에 두고 알려준다', () => {
+  const start = seedFreeTemplate('centerStack', ['distance']);
+  const full = { metricKeys: ['distance', 'avg'], cardRatio: 1, sizes: { route: { w: 1, h: 2 } } };
+  const { template, centered } = placeNewMetrics(start, full);
+  assert.equal(centered, metricElementId('avg'));
+  assert.equal(template.elements[metricElementId('avg')].x, 0.5);
+  assert.equal(template.elements[metricElementId('avg')].y, 0.5);
+  // 카드에 보이지 않는 요소는 자리를 차지하지 않는다
+  assert.equal(placeNewMetrics(start, { ...full, ignore: ['route'] }).centered, null);
+});
+
+test('시작 배치는 어느 비율에서도 카드 안에 들어온다', () => {
+  const keys = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+  for (const preset of ['centerStack', 'bottomBar', 'editorial'] as const) {
+    for (const ratio of [1, 4 / 5, 9 / 16]) {
+      for (let n = 1; n <= 5; n++) {
+        for (const b of boxes(seedFreeTemplate(preset, keys.slice(0, n)), ratio)) {
+          const where = `${preset} ${ratio} ${n} ${b.id}`;
+          assert.ok(b.y - b.h / 2 > 0 && b.y + b.h / 2 < 1.01, where);
+          assert.ok(b.x - b.w / 2 > -0.01 && b.x + b.w / 2 < 1.01, where);
+        }
+      }
+    }
+  }
+});
+
+test('지도를 켜면 저작권 표시가 남는 크기보다 작아지지 않는다', () => {
+  const small = updateElement(seedFreeTemplate('centerStack', ['distance']), 'route', { scale: 0.5 });
+  assert.equal(withMapScale(small).elements.route.scale, MIN_MAP_SCALE);
+  const large = updateElement(small, 'route', { scale: 1.4 });
+  assert.equal(withMapScale(large), large);
+});
+
+test('센터 스택의 시작 배치는 1:1에서도 서로 겹치지 않는다', () => {
+  for (let n = 1; n <= 5; n++) {
+    const all = boxes(seedFreeTemplate('centerStack', ['a', 'b', 'c', 'd', 'e'].slice(0, n)), 1);
+    // 경로는 지도 때문에 크다. 글자 상자 어림값의 여유(1.5%)만큼은 맞닿을 수 있다.
+    for (const a of all) for (const b of all) {
+      if (a.id < b.id) assert.ok(!overlaps({ ...a, h: a.h - 0.015 }, { ...b, h: b.h - 0.015 }), `${n} ${a.id} ${b.id}`);
+    }
+  }
+});
+
+test('끄는 요소는 가장자리가 여백에 붙는다', () => {
+  const s = snapPosition(0.27, 0.35, { w: 0.4, h: 0.1 });
+  assert.ok(Math.abs(s.x - 0.28) < 1e-9);
+  assert.equal(s.guideX, 0.08);
 });
 
 test('내 템플릿은 저장했다가 그대로 읽히고, 깨진 값은 버린다', () => {
@@ -137,4 +215,12 @@ test('옅은 지도 영역은 경로선 투영과 같은 맞춤이라 도로와 
   // 아주 짧은 경로에서도 지나치게 확대되지 않는다
   const tiny = routeMapRegion([{ lat: 37.4, lon: 126.85, speed: 0 }, { lat: 37.4001, lon: 126.8501, speed: 0 }], width, height, padding);
   assert.ok(tiny.latitudeDelta >= 0.005);
+});
+
+test('저작권 자리를 덧붙여도 경로 위쪽의 배율과 자리는 그대로다', () => {
+  const region = { latitude: 37.5, longitude: 127, latitudeDelta: 0.1, longitudeDelta: 0.1 };
+  const wide = withMapFooter(region, 100, 25);
+  assert.ok(Math.abs(wide.latitudeDelta / 125 - region.latitudeDelta / 100) < 1e-12);
+  // 위쪽 끝은 움직이지 않는다
+  assert.ok(Math.abs(wide.latitude + wide.latitudeDelta / 2 - 37.55) < 1e-9);
 });

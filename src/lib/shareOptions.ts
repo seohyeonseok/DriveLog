@@ -17,6 +17,8 @@ export const HEADER = 6;
 /** 내용이 제목 줄 바로 아래로 올라올 때 한 덩어리로 보이지 않게 두는 간격 */
 export function headerGap(layout: LayoutKey, position: CardPosition, showTitle: boolean) {
   if (!showTitle || layout === 'bottom') return 0;
+  // 센터 스택은 카드를 거의 채워 어느 위치든 첫 지표가 제목에 붙는다
+  if (layout === 'centerStack') return 4;
   if (position !== 'top' && !(layout === 'big' && position === 'center')) return 0;
   return layout === 'telemetry' || layout === 'sheet' ? 5.5 : 4;
 }
@@ -30,6 +32,26 @@ export function bigSizes(count: number, height: number) {
   const route = Math.max(0, Math.min(60, height - text));
   return { value, gap, route, spare: height - text - route };
 }
+
+/**
+ * 센터 스택의 크기 배율과 남는 높이. 1:1처럼 낮은 카드에서는 숫자·간격·경로를 함께 줄여
+ * 지표와 경로, 브랜드가 모두 카드 안에 들어오게 한다.
+ */
+export function stackSizes(count: number, height: number, { route = true, brand = true, map = false } = {}) {
+  const items = count + (route ? 1 : 0) + (brand ? 1 : 0);
+  const natural =
+    count * (STACK.label + STACK.value) * 1.25 +
+    (route && !map ? STACK.route : 0) +
+    (brand ? STACK.brand * 1.25 : 0) +
+    Math.max(0, items - 1) * STACK.gap;
+  // 지도는 작아지면 저작권 표시가 사라져 줄이지 않는다
+  const fixed = route && map ? STACK.map.h : 0;
+  const scale = natural > 0 ? Math.min(1, (height - fixed) / natural) : 1;
+  return { scale, spare: height - fixed - natural * scale };
+}
+
+/** 센터 스택 요소의 원래 크기 */
+export const STACK = { label: 3.4, value: 11, route: 26, brand: 4.4, gap: 5, map: { w: 42, h: 30 } };
 
 /** 스피드 링의 지름과 남는 높이 */
 export function ringSizes(count: number, height: number) {
@@ -50,7 +72,11 @@ export function availablePositions(layout: LayoutKey, { ratio, count, showTitle 
     return spare > 20 ? ['default', 'top', 'center', 'bottom'] : spare > 8 ? ['default', 'top', 'bottom'] : ['default'];
   }
   // 자유 배치는 요소마다 자리를 정하고, 하단 바는 아래가 원래 자리다
-  if (layout === 'free' || layout === 'bottomBar') return ['default'];
+  // 에디토리얼은 숫자가 위, 브랜드가 아래로 고정된 구성이다
+  if (layout === 'free' || layout === 'bottomBar' || layout === 'editorial') return ['default'];
+  if (layout === 'centerStack') {
+    return stackSizes(count, height('top')).spare > 8 ? ['default', 'top', 'bottom'] : ['default'];
+  }
   if (layout === 'sheet') {
     const panel = count * 7.4 + 9.5;
     const routeRoom = height('center') - panel - 2.5;

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { availableAligns, availablePositions, bigSizes, headerGap, shadeStops } from '../src/lib/shareOptions.ts';
+import { availableAligns, availablePositions, bigSizes, headerGap, shadeStops, STACK, stackSizes } from '../src/lib/shareOptions.ts';
 
 const at = (ratio: number, count: number, showTitle = true) => ({ ratio, count, showTitle });
 
@@ -53,4 +53,14 @@ test('기본 위치의 어둡기는 그대로이고, 옮기면 글자 자리가 
       assert.ok(where[0] <= text && where[where.length - 1] >= text * 0.9, `${position} ${ratio}`);
     }
   }
+});
+
+test('센터 스택은 1:1에서도 지표 3개·경로·브랜드가 카드 안에 들어온다', () => {
+  // 1:1 카드에서 여백과 제목을 뺀 높이는 60 안팎이다
+  const { scale } = stackSizes(3, 60);
+  assert.ok(scale > 0.4 && scale < 1);
+  const used = (3 * (STACK.label + STACK.value) * 1.25 + STACK.route + STACK.brand * 1.25 + 4 * STACK.gap) * scale;
+  assert.ok(used <= 60 + 1e-9);
+  // 자리가 넉넉하면 줄이지 않는다
+  assert.equal(stackSizes(1, 200).scale, 1);
 });

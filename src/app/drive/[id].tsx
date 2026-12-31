@@ -19,7 +19,7 @@ import { RouteMap } from '@/components/RouteMap';
 import { SpeedChart } from '@/components/SpeedChart';
 import { Button, Card, Stat } from '@/components/ui';
 import { deleteDrive, getDrive, getPoints, updateDriveTitle, type Drive } from '@/lib/db';
-import { deleteDriveCover } from '@/lib/driveCover';
+import { deleteDriveCover, getDriveCover } from '@/lib/driveCover';
 import { formatDuration } from '@/lib/format';
 import { drivingMetrics } from '@/lib/driveMetrics';
 import { driveTitle, useI18n } from '@/lib/i18n';
@@ -67,8 +67,8 @@ export default function DriveDetail() {
     // 자동 제목과 같은 글자는 비워 둬야 기기 언어가 바뀌어도 따라간다
     const stored = normalized === autoTitle ? '' : normalized;
     updateDriveTitle(id, stored);
-    // 공유 카드로 만든 커버에는 옛 제목이 박혀 있어 기본 커버로 되돌린다
-    if (stored !== drive.title) deleteDriveCover(id);
+    // 옛 제목이 박힌 커버만 기본 커버로 되돌린다. 제목 없는 커버는 홈이 현재 제목을 따로 적는다.
+    if (stored !== drive.title && getDriveCover(id)?.titled) deleteDriveCover(id);
     setDrive({ ...drive, title: stored });
     setEditingTitle(false);
   };

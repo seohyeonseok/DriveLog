@@ -7,9 +7,6 @@
 export const COVER_RATIOS = { '4:5': 4 / 5, '1:1': 1, '9:16': 9 / 16 } as const;
 export type CoverRatio = keyof typeof COVER_RATIOS;
 
-/** 홈 피드에서 커버가 차지할 최대 높이 (너비 대비). 4:5 카드는 온전히, 9:16은 가운데만 보인다. */
-export const MAX_COVER_HEIGHT_RATIO = 1.25;
-
 const ratioToken = (ratio: CoverRatio) => ratio.replace(':', 'x');
 
 /** 같은 주행이라도 만들 때마다 이름이 달라져 이미지 캐시에 옛 커버가 남지 않는다. */
@@ -21,7 +18,7 @@ export type CoverFile = {
   ratio: CoverRatio;
   aspect: number;
   createdAt: number;
-  /** 홈에 보이는 이미지 안에 제목·날짜가 있는지. 없으면 홈이 따로 적는다. */
+  /** 이미지 안에 제목·날짜가 있는지. 없으면 홈이 따로 적고, 제목을 바꿔도 커버를 유지한다. */
   titled: boolean;
 };
 
@@ -34,11 +31,9 @@ export function parseCoverFileName(name: string): CoverFile | null {
     ratio,
     aspect: COVER_RATIOS[ratio],
     createdAt: Number(match[3]),
-    // 9:16은 홈에서 위아래가 잘려 카드에 적힌 제목이 보이지 않는다
-    titled: !match[4] && ratio !== '9:16',
+    titled: !match[4],
   };
 }
 
-/** 카드 비율대로 높이를 잡되 피드가 너무 길어지지 않게 상한을 둔다. 넘치는 부분은 가운데 기준으로 잘린다. */
-export const coverHeightFor = (width: number, aspect: number) =>
-  Math.round(Math.min(width / aspect, width * MAX_COVER_HEIGHT_RATIO));
+/** 숫자나 제목이 잘리지 않게 9:16 카드도 전체를 보여준다 */
+export const coverHeightFor = (width: number, aspect: number) => Math.round(width / aspect);
