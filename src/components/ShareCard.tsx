@@ -1,12 +1,23 @@
-import type { ComponentRef, ReactNode, Ref } from 'react';
-import { Image, StyleSheet, Text, View, type TextStyle } from 'react-native';
+import { useEffect, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { Image, Platform, StyleSheet, Text, View, type LayoutChangeEvent, type TextStyle } from 'react-native';
+import MapView from 'react-native-maps';
 import Svg, { Defs, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import type { Drive } from '@/lib/db';
+import {
+  ELEMENT_COLORS,
+  metricElementId,
+  ROUTE_BOX,
+  type ElementFontKey,
+  type FreeElement,
+  type ElementSize,
+  type FreeTemplate,
+  type RouteStyle,
+} from '@/lib/freeCard';
 import { DEFAULT_PHOTO_TRANSFORM, photoRect, type PhotoTransform } from '@/lib/photoFrame';
 import type { MetricItem } from '@/lib/driveMetrics';
 import { driveTitle, useI18n, type TranslationKey } from '@/lib/i18n';
-import { speedProfile, toPath } from '@/lib/route';
+import { routeMapRegion, speedProfile, toPath, withMapFooter, type RoutePoint } from '@/lib/route';
 import {
   bigSizes,
   HEADER,
@@ -14,6 +25,8 @@ import {
   PAD,
   ringSizes,
   shadeStops,
+  STACK,
+  stackSizes,
   type CardAlign,
   type CardPosition,
   type Shade,
@@ -22,6 +35,7 @@ import {
 import { colors, fonts, SPEED_RAMP } from '@/theme';
 
 import { DriveCover } from './DriveCover';
+import { canShowMap } from './RouteMap';
 import { RouteView } from './RouteView';
 
 /** value = 가로/세로 */
@@ -30,6 +44,12 @@ export type RatioKey = keyof typeof RATIOS;
 
 /** max: 들어가는 지표 수, shade·skyShade: 사진·하늘 위를 어둡게 덮는 정도(위, 1/3 지점, 아래) */
 export const LAYOUTS = {
+  // 똥손용 기본 감성 프리셋. 사진이 주인공이라 어둡기는 최소로 둔다.
+  centerStack: { label: 'share.layoutCenterStack', max: 3, shade: [0.15, 0, 0.25], skyShade: [0.2, 0, 0.2] },
+  bottomBar: { label: 'share.layoutBottomBar', max: 4, shade: [0, 0, 0.35], skyShade: [0.1, 0, 0.25] },
+  editorial: { label: 'share.layoutEditorial', max: 7, shade: [0, 0, 0.1], skyShade: [0.15, 0, 0.15] },
+  // 금손용 자유 배치. 요소마다 자리·색·글꼴을 직접 정한다.
+  free: { label: 'share.layoutFree', max: 8, shade: [0.1, 0, 0.15], skyShade: [0.1, 0, 0.15] },
   bottom: { label: 'share.layoutBottom', max: 4, shade: [0, 0, 0.15], skyShade: [0, 0, 0.15] },
   route: { label: 'share.layoutRoute', max: 4, shade: [0.5, 0.4, 0.75], skyShade: [0.5, 0.1, 0.35] },
   minimal: { label: 'share.layoutMinimal', max: 1, shade: [0.35, 0, 0.75], skyShade: [0.5, 0, 0.3] },
@@ -48,6 +68,10 @@ export type ShareCardOptions = {
   shade: ShadeLevel;
   showTitle: boolean;
   showBrand: boolean;
+  /** 경로 표시 방식. 기본은 경로만, 옅은 지도는 켤 때만 나온다. */
+  routeStyle: RouteStyle;
+  /** 에디토리얼 글자 색. auto는 사진이 있으면 검정, 없으면 흰색이다. */
+  textColor: 'auto' | 'black' | 'white';
 };
 
 export const DEFAULT_SHARE_OPTIONS: ShareCardOptions = {
@@ -56,7 +80,12 @@ export const DEFAULT_SHARE_OPTIONS: ShareCardOptions = {
   shade: 'default',
   showTitle: true,
   showBrand: true,
+  routeStyle: 'line',
+  textColor: 'auto',
 };
+
+export const editorialColor = (options: ShareCardOptions, hasPhoto: boolean) =>
+  options.textColor === 'auto' ? (hasPhoto ? 'black' : 'white') : options.textColor;
 
 export type SharePhoto = { uri: string; width: number; height: number };
 
@@ -66,17 +95,25 @@ type Props = {
   photo: SharePhoto | null;
   photoTransform?: PhotoTransform;
   options?: ShareCardOptions;
+  /** 자유 배치 레이아웃의 요소 배치 */
+  freeTemplate?: FreeTemplate;
   metrics: MetricItem[];
   layout: LayoutKey;
   width: number;
   height: number;
   onPhotoLoad: () => void;
+  /** 옅은 지도를 새로 그리기 시작하면 false, 다 그려지면 true */
+  onMapLoad?: (loaded: boolean) => void;
+  /** 자유 배치 요소의 실제 크기 (카드 비율) */
+  onElementSize?: (id: string, size: ElementSize) => void;
 };
 
 /** u = 카드 폭의 1/100. 모든 크기를 여기에 비례시켜 미리보기와 결과물이 같게 한다. */
 type BodyProps = {
   drive: Drive;
   metrics: MetricItem[];
+  hasPhoto: boolean;
+  onMapLoad?: (loaded: boolean) => void;
   u: number;
   width: number;
   height: number;
@@ -115,6 +152,7 @@ export function shareBackdropOffset(layout: LayoutKey, width: number, position: 
 /** 화면 미리보기이자 그대로 캡처되는 결과물 */
 export function ShareCard({ ref, layout, width, height, options = DEFAULT_SHARE_OPTIONS, ...props }: Props) {
   const film = layout === 'bottom';
+  const free = layout === 'free';
   const { drive, metrics } = props;
   const u = width / 100;
   const Body = BODIES[layout];
@@ -142,15 +180,38 @@ export function ShareCard({ ref, layout, width, height, options = DEFAULT_SHARE_
           </View>
           <FilmCaption drive={drive} metrics={metrics} u={u} options={options} align={align} />
         </>
+      ) : free ? (
+        <>
+          <Backdrop {...props} layout={layout} options={options} width={width} height={height} />
+          <FreeLayer
+            drive={drive}
+            metrics={metrics}
+            template={props.freeTemplate}
+            options={options}
+            width={width}
+            height={height}
+            onMapLoad={props.onMapLoad}
+            onElementSize={props.onElementSize}
+          />
+        </>
       ) : (
         <>
           <Backdrop {...props} layout={layout} options={options} width={width} height={height} />
           <View style={[StyleSheet.absoluteFill, { padding: u * PAD }]}>
-            {options.showTitle && <Header drive={drive} u={u} align={align} />}
+            {options.showTitle && (
+              <Header
+                drive={drive}
+                u={u}
+                align={align}
+                ink={layout === 'editorial' && editorialColor(options, !!props.photo) === 'black'}
+              />
+            )}
             <View style={{ flex: 1, marginTop: u * gap }}>
               <Body
                 drive={drive}
                 metrics={metrics}
+                hasPhoto={!!props.photo}
+                onMapLoad={props.onMapLoad}
                 u={u}
                 width={width - u * PAD * 2}
                 height={height - u * (PAD * 2 + header)}
@@ -159,17 +220,20 @@ export function ShareCard({ ref, layout, width, height, options = DEFAULT_SHARE_
               />
             </View>
           </View>
-          {options.showBrand && <Brand u={u} />}
+          {options.showBrand && !PRESET_LAYOUTS.includes(layout) && <Brand u={u} />}
         </>
       )}
     </View>
   );
 }
 
-/** 레이아웃마다 원래 정렬이 다르다. 빅 넘버·스피드 링은 가운데가 기본이다. */
+/** 브랜드 자리를 레이아웃이 직접 정하는 프리셋들 */
+const PRESET_LAYOUTS: LayoutKey[] = ['centerStack', 'bottomBar', 'editorial'];
+
+/** 레이아웃마다 원래 정렬이 다르다. 빅 넘버·스피드 링·센터 스택은 가운데가 기본이다. */
 function resolveAlign(layout: LayoutKey, align: CardAlign): Exclude<CardAlign, 'default'> {
   if (align !== 'default') return align;
-  return layout === 'big' || layout === 'ring' ? 'center' : 'left';
+  return layout === 'big' || layout === 'ring' || layout === 'centerStack' ? 'center' : 'left';
 }
 
 const alignItemsOf = (align: Exclude<CardAlign, 'default'>) =>
@@ -233,27 +297,39 @@ function Backdrop({
   );
 }
 
-function Header({ drive, u, align }: { drive: Drive; u: number; align: Exclude<CardAlign, 'default'> }) {
+function Header({
+  drive,
+  u,
+  align,
+  ink,
+}: {
+  drive: Drive;
+  u: number;
+  align: Exclude<CardAlign, 'default'>;
+  /** 밝은 사진 위 검은 글자 */
+  ink?: boolean;
+}) {
   const { t, fmt } = useI18n();
+  const glow = ink ? inkGlow(u) : undefined;
   if (align === 'center') {
     return (
       <View style={{ height: u * HEADER, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: u * 3 }}>
-        <Label u={u} size={5} align={align} ellipsis style={styles.title}>
+        <Label u={u} size={5} align={align} ellipsis style={{ ...styles.title, ...glow }}>
           {driveTitle(t, drive)}
         </Label>
-        <Label u={u} size={3.4} align={align} style={styles.headerDate}>
+        <Label u={u} size={3.4} align={align} style={{ ...styles.headerDate, ...glow }}>
           {fmt.date(drive.startedAt)}
         </Label>
       </View>
     );
   }
   const title = (
-    <Label key="title" u={u} size={5} align={align} ellipsis style={styles.title}>
+    <Label key="title" u={u} size={5} align={align} ellipsis style={{ ...styles.title, ...glow }}>
       {driveTitle(t, drive)}
     </Label>
   );
   const date = (
-    <Label key="date" u={u} size={3.4} align={align} style={styles.headerDate}>
+    <Label key="date" u={u} size={3.4} align={align} style={{ ...styles.headerDate, ...glow }}>
       {fmt.date(drive.startedAt)}
     </Label>
   );
@@ -577,7 +653,399 @@ function SheetBody({ drive, metrics, u, width, height, options, align }: BodyPro
   );
 }
 
+/** 센터 스택: 작은 이름표 위 큰 숫자, 가운데에 쌓고 아래에 얇은 경로와 브랜드 */
+function CenterStackBody({ drive, metrics, u, width, height, options, align, onMapLoad }: BodyProps) {
+  const showRoute = options.routeStyle !== 'off';
+  const showMap = options.routeStyle === 'map' && canShowMap;
+  const k = stackSizes(metrics.length, height / u, { route: showRoute, brand: options.showBrand, map: showMap }).scale;
+  return (
+    <View
+      style={[
+        styles.fill,
+        { alignItems: alignItemsOf(align), justifyContent: justifyOf(options.position, 'center'), gap: u * STACK.gap * k },
+      ]}>
+      {metrics.map((m) => (
+        <View key={m.key} style={{ alignItems: alignItemsOf(align) }}>
+          <Label u={u} size={STACK.label * k} align={align}>
+            {m.label}
+          </Label>
+          <Value item={m} u={u} size={STACK.value * k} align={align} />
+        </View>
+      ))}
+      {showRoute && (
+        <RouteWithMap
+          route={drive.route}
+          width={showMap ? u * STACK.map.w : width * 0.42 * k}
+          height={showMap ? u * STACK.map.h : u * STACK.route * k}
+          strokeWidth={u * 0.9}
+          color={colors.accent}
+          style={options.routeStyle}
+          onMapLoad={onMapLoad}
+        />
+      )}
+      {options.showBrand && (
+        <Text allowFontScaling={false} style={[styles.brandWord, shadow(u), { fontSize: u * STACK.brand * k }]}>
+          DriveLog
+        </Text>
+      )}
+    </View>
+  );
+}
+
+/** 하단 바: 사진이 주인공이고 지표는 아래 한 줄, 브랜드는 오른쪽 위 */
+function BottomBarBody({ metrics, u, options, align }: BodyProps) {
+  return (
+    <View style={styles.fillBetween}>
+      <View style={{ alignItems: 'flex-end', minHeight: u * 5 }}>
+        {options.showBrand && (
+          <Text allowFontScaling={false} style={[styles.brandWord, shadow(u), { fontSize: u * 4.4 }]}>
+            DriveLog
+          </Text>
+        )}
+      </View>
+      <View style={{ flexDirection: 'row', gap: u * 3, paddingBottom: u * 2 }}>
+        {metrics.map((m) => (
+          <View key={m.key} style={{ flex: 1, alignItems: alignItemsOf(align) }}>
+            <Label u={u} size={2.8} align={align}>
+              {m.label}
+            </Label>
+            <Text
+              allowFontScaling={false}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={[styles.condensed, shadow(u), { fontSize: u * 8.5, textAlign: align }]}>
+              {m.value}
+              {m.unit ? <Text style={{ fontSize: u * 4 }}> {m.unit}</Text> : null}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** 에디토리얼: 거대한 첫 지표와 작은 지표 격자. 사진이 있으면 검은 글자가 기본이고, 색은 바꿀 수 있다. */
+function EditorialBody({ metrics, u, hasPhoto, options, align }: BodyProps) {
+  const [hero, ...rest] = metrics;
+  const ink = editorialColor(options, hasPhoto) === 'black';
+  const textShadow = ink ? inkGlow(u) : shadow(u);
+  const color = ink ? colors.ink : colors.text;
+  return (
+    <View
+      style={[
+        styles.fill,
+        { gap: u * 6, paddingTop: u * 4 },
+      ]}>
+      {hero && (
+        <View style={{ alignItems: alignItemsOf(align) }}>
+          <Text
+            allowFontScaling={false}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            style={[styles.condensed, textShadow, { color, fontSize: u * 24, textAlign: align }]}>
+            {hero.value}
+          </Text>
+          <Text
+            allowFontScaling={false}
+            style={[styles.label, textShadow, { color, fontSize: u * 3.6, textAlign: align, opacity: 0.75 }]}>
+            {hero.unit ? `${hero.label} · ${hero.unit}` : hero.label}
+          </Text>
+        </View>
+      )}
+      {rest.length > 0 && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: u * 4 }}>
+          {rest.map((m) => (
+            <View key={m.key} style={{ width: '33.3%', alignItems: alignItemsOf(align) }}>
+              <Text
+                allowFontScaling={false}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={[styles.bold, textShadow, { color, fontSize: u * 6, textAlign: align }]}>
+                {m.value}
+                {m.unit ? <Text style={{ fontSize: u * 3.4 }}> {m.unit}</Text> : null}
+              </Text>
+              <Text
+                allowFontScaling={false}
+                numberOfLines={1}
+                style={[styles.label, textShadow, { color, fontSize: u * 2.8, textAlign: align, opacity: 0.7 }]}>
+                {m.label}
+              </Text>
+            </View>
+          ))}
+        </View>
+      )}
+      <View style={{ flex: 1 }} />
+      {options.showBrand && (
+        <Text
+          allowFontScaling={false}
+          style={[styles.brandWord, textShadow, { color, fontSize: u * 3.6, textAlign: align }]}>
+          DriveLog
+        </Text>
+      )}
+    </View>
+  );
+}
+
+const FONT_STYLES: Record<ElementFontKey, TextStyle> = {
+  sans: { fontWeight: '800' },
+  serif: { fontFamily: fonts.display, fontWeight: 'normal' },
+  thin: { fontWeight: '300', letterSpacing: 1.5 },
+  heavy: { fontWeight: '900', letterSpacing: -0.5 },
+};
+
+/**
+ * 자유 배치 요소 하나. 상자는 글자 크기에 맞고, 정렬 기준점(x)과 세로 중심(y)에 놓인다.
+ * 실제 크기를 알려 선택 상자와 스냅이 같은 값을 쓰게 한다. 선택 표시는 캡처 밖에 그린다.
+ */
+function FreeElementView({
+  id,
+  element,
+  width,
+  height,
+  onSize,
+  children,
+}: {
+  id: string;
+  element: FreeElement;
+  width: number;
+  height: number;
+  onSize?: (id: string, size: ElementSize) => void;
+  children: ReactNode;
+}) {
+  if (element.hidden) return null;
+  const shift = element.align === 'left' ? 0 : element.align === 'right' ? 1 : 0.5;
+  const measure = (e: LayoutChangeEvent) =>
+    onSize?.(id, { w: e.nativeEvent.layout.width / width, h: e.nativeEvent.layout.height / height });
+  return (
+    // 가로세로로 카드만 한 틀을 기준점에 맞춰 두면, 글자 폭을 몰라도 정렬대로 놓인다
+    <View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: (element.x - shift) * width,
+        top: (element.y - 0.5) * height,
+        width,
+        height,
+        opacity: element.opacity,
+        alignItems: alignItemsOf(element.align),
+        justifyContent: 'center',
+      }}>
+      <View onLayout={measure} style={{ maxWidth: width * 0.84, alignItems: alignItemsOf(element.align) }}>
+        {children}
+      </View>
+    </View>
+  );
+}
+
+function FreeLayer({
+  drive,
+  metrics,
+  template,
+  options,
+  width,
+  height,
+  onMapLoad,
+  onElementSize,
+}: {
+  drive: Drive;
+  metrics: MetricItem[];
+  template?: FreeTemplate;
+  options: ShareCardOptions;
+  width: number;
+  height: number;
+  onMapLoad?: (loaded: boolean) => void;
+  onElementSize?: (id: string, size: ElementSize) => void;
+}) {
+  const { t, fmt } = useI18n();
+  const u = width / 100;
+  if (!template) return null;
+  const el = (id: string) => template.elements[id];
+  const textStyle = (e: FreeElement, size: number): TextStyle => ({
+    ...(e.color === 'black' ? inkGlow(u) : shadow(u)),
+    ...FONT_STYLES[e.font],
+    color: ELEMENT_COLORS[e.color],
+    fontSize: u * size * e.scale,
+    textAlign: e.align,
+    includeFontPadding: false,
+  });
+  const box = { width, height, onSize: onElementSize };
+  const title = el('title');
+  const route = el('route');
+  const brand = el('brand');
+  return (
+    <View style={StyleSheet.absoluteFill}>
+      {options.showTitle && title && (
+        <FreeElementView id="title" element={title} {...box}>
+          <Text allowFontScaling={false} numberOfLines={1} style={textStyle(title, 6)}>
+            {driveTitle(t, drive)}
+          </Text>
+          <Text allowFontScaling={false} style={[textStyle(title, 3.2), { opacity: 0.85 }]}>
+            {fmt.date(drive.startedAt)}
+          </Text>
+        </FreeElementView>
+      )}
+      {metrics.map((m) => {
+        const e = el(metricElementId(m.key));
+        if (!e) return null;
+        return (
+          <FreeElementView key={m.key} id={metricElementId(m.key)} element={e} {...box}>
+            <Text allowFontScaling={false} numberOfLines={1} style={[textStyle(e, 3.2), { opacity: 0.85 }]}>
+              {m.label}
+            </Text>
+            <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit style={textStyle(e, 10)}>
+              {m.value}
+              {m.unit ? <Text style={{ fontSize: u * 4.5 * e.scale }}> {m.unit}</Text> : null}
+            </Text>
+          </FreeElementView>
+        );
+      })}
+      {route && options.routeStyle !== 'off' && (
+        <FreeElementView id="route" element={{ ...route, opacity: 1 }} {...box}>
+          <RouteWithMap
+            route={drive.route}
+            width={u * ROUTE_BOX.w * route.scale}
+            height={u * ROUTE_BOX.h * route.scale}
+            strokeWidth={u * 1.1}
+            color={ELEMENT_COLORS[route.color]}
+            onLight={route.color === 'black'}
+            style={options.routeStyle}
+            lineOpacity={route.opacity}
+            onMapLoad={onMapLoad}
+          />
+        </FreeElementView>
+      )}
+      {options.showBrand && brand && (
+        <FreeElementView id="brand" element={brand} {...box}>
+          <Text allowFontScaling={false} style={[textStyle(brand, 4.2), { letterSpacing: u * 0.6 }]}>
+            DriveLog
+          </Text>
+        </FreeElementView>
+      )}
+    </View>
+  );
+}
+
+/** 옅은 지도 불투명도. 지도에 적힌 저작권 표시가 읽히는 만큼은 남긴다. */
+const FAINT_MAP_OPACITY = 0.7;
+
+const DARK_MAP_STYLE = [
+  { elementType: 'geometry', stylers: [{ color: '#242f3e' }] },
+  { elementType: 'labels.text.fill', stylers: [{ color: '#a9b4c2' }] },
+  { elementType: 'labels.text.stroke', stylers: [{ color: '#1a222e' }] },
+  { featureType: 'poi', stylers: [{ visibility: 'off' }] },
+  { featureType: 'transit', stylers: [{ visibility: 'off' }] },
+  { featureType: 'landscape.natural', elementType: 'geometry', stylers: [{ color: '#24433f' }] },
+  { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#46536a' }] },
+  { featureType: 'road', elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
+  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#17305a' }] },
+];
+
+/**
+ * 경로선, 또는 그 뒤에 옅은 지도를 깐 경로.
+ * 지도는 기본 꺼짐이고 사용자가 켤 때만 나온다. 지도를 쓸 수 없으면 경로만 그린다.
+ * 지도 저작권 표시는 지도 자체가 그리므로 가리지 않는다.
+ */
+function RouteWithMap({
+  route,
+  width,
+  height,
+  strokeWidth,
+  color,
+  onLight,
+  style,
+  lineOpacity,
+  onMapLoad,
+}: {
+  route: RoutePoint[];
+  width: number;
+  height: number;
+  strokeWidth: number;
+  color: string;
+  onLight?: boolean;
+  style: RouteStyle;
+  /** 경로선에만 적용한다. 지도까지 옅어지면 저작권 표시를 읽을 수 없다. */
+  lineOpacity?: number;
+  onMapLoad?: (loaded: boolean) => void;
+}) {
+  const showMap = style === 'map' && canShowMap && route.length > 1;
+  // 경로선이 지도 아래쪽의 저작권 표시를 덮지 않게 그 위에만 그린다
+  const routeHeight = height - (showMap ? MAP_FOOTER : 0);
+  return (
+    <View style={{ width, height }}>
+      {showMap && (
+        // initialRegion은 처음 한 번만 적용된다. 크기가 바뀌면 새로 만들어 경로선과 도로를 맞춘다.
+        <FaintMap
+          key={`${Math.round(width)}x${Math.round(height)}`}
+          route={route}
+          width={width}
+          height={height}
+          padding={strokeWidth * 2}
+          onLoad={onMapLoad}
+        />
+      )}
+      <View style={{ opacity: lineOpacity }}>
+        <RouteView route={route} width={width} height={routeHeight} strokeWidth={strokeWidth} color={color} onLight={onLight} />
+      </View>
+    </View>
+  );
+}
+
+/** 지도 회사 로고와 법적 정보가 놓이는 높이 */
+const MAP_FOOTER = 26;
+
+/** Apple 지도는 다 그려졌는지 알려주지 않아 이만큼 기다린다 */
+const APPLE_MAP_SETTLE_MS = 1500;
+
+function FaintMap({
+  route,
+  width,
+  height,
+  padding,
+  onLoad,
+}: {
+  route: RoutePoint[];
+  width: number;
+  height: number;
+  padding: number;
+  onLoad?: (loaded: boolean) => void;
+}) {
+  useEffect(() => {
+    onLoad?.(false);
+    if (Platform.OS !== 'ios') return;
+    const timer = setTimeout(() => onLoad?.(true), APPLE_MAP_SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [onLoad]);
+
+  return (
+    <MapView
+      onMapLoaded={() => onLoad?.(true)}
+      style={[StyleSheet.absoluteFill, { opacity: FAINT_MAP_OPACITY, borderRadius: height * 0.08 }]}
+      pointerEvents="none"
+      initialRegion={withMapFooter(routeMapRegion(route, width, height - MAP_FOOTER, padding), height - MAP_FOOTER, MAP_FOOTER)}
+      liteMode={Platform.OS === 'android'}
+      userInterfaceStyle="dark"
+      // Android 간이 지도는 userInterfaceStyle을 따르지 않아 색을 직접 지정한다
+      customMapStyle={Platform.OS === 'android' ? DARK_MAP_STYLE : undefined}
+      rotateEnabled={false}
+      pitchEnabled={false}
+      scrollEnabled={false}
+      zoomEnabled={false}
+      showsBuildings={false}
+      showsTraffic={false}
+      showsIndoors={false}
+      showsPointsOfInterests={false}
+      showsCompass={false}
+      showsScale={false}
+      toolbarEnabled={false}
+    />
+  );
+}
+
 const BODIES: Record<LayoutKey, (props: BodyProps) => ReactNode> = {
+  centerStack: CenterStackBody,
+  bottomBar: BottomBarBody,
+  editorial: EditorialBody,
+  free: () => null, // FreeLayer가 대신 그린다
   bottom: () => null, // FilmCaption이 대신 그린다
   route: RouteBody,
   minimal: MinimalBody,
@@ -692,6 +1160,14 @@ const shadow = (u: number): TextStyle => ({
   textShadowOffset: { width: 0, height: 0 },
 });
 
+/** 검은 글자가 사진에 묻히지 않게 하는 밝은 번짐 */
+const inkGlow = (u: number): TextStyle => ({
+  color: colors.ink,
+  textShadowColor: 'rgba(255,255,255,0.35)',
+  textShadowRadius: u * 1.2,
+  textShadowOffset: { width: 0, height: 0 },
+});
+
 const styles = StyleSheet.create({
   shade: { position: 'absolute', top: 0, left: 0 },
   caption: { position: 'absolute', left: 0, right: 0, flexDirection: 'row', alignItems: 'center' },
@@ -708,4 +1184,12 @@ const styles = StyleSheet.create({
   // 제목이 길어도 날짜는 밀려나지 않고, 제목만 줄어든다
   title: { fontFamily: fonts.display, fontWeight: 'normal', flexShrink: 1 },
   headerDate: { flexShrink: 0 },
+  brandWord: { color: colors.text, fontWeight: '900', letterSpacing: 1, includeFontPadding: false },
+  condensed: {
+    color: colors.text,
+    fontWeight: '900',
+    letterSpacing: -0.5,
+    fontVariant: ['tabular-nums'],
+    includeFontPadding: false,
+  },
 });
