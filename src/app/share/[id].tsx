@@ -223,6 +223,12 @@ export default function Share() {
     setFreeDirty(true);
   };
 
+  /** 경로 표시를 고르면 숨겨 둔 경로도 함께 보여준다. 눌러도 카드가 그대로면 헷갈린다. */
+  const chooseRouteStyle = (key: RouteStyle) => {
+    setOptions((o) => ({ ...o, routeStyle: key }));
+    if (free && key !== 'off' && shownTemplate.elements.route?.hidden) patchElement('route', { hidden: false });
+  };
+
   /** 카드에 놓인 요소의 중심과 크기 (카드 비율) */
   const elementBox = (id: string) => {
     const e = shownTemplate.elements[id];
@@ -785,7 +791,7 @@ export default function Share() {
                   key={key}
                   label={t(ROUTE_STYLE_LABELS[key])}
                   selected={options.routeStyle === key}
-                  onPress={() => setOptions((o) => ({ ...o, routeStyle: key }))}
+                  onPress={() => chooseRouteStyle(key)}
                 />
               ))}
             </View>
