@@ -37,7 +37,23 @@
     "greeting": "Keep today’s road\nas one frame",
     "subtitle": "Your drives are never sent to a server.",
     "feedTitle": "Drive diary",
-    "monthCaption": "This month’s road"
+    "monthCaption": "This month’s road",
+    "recapButton": "Make %{month} recap video",
+    "recapBanner": "Last month’s recap is ready",
+    "recapBannerClose": "Dismiss banner"
+  },
+  "recap": {
+    "title": "Recap video",
+    "lastMonth": "Last month",
+    "thisMonth": "This month",
+    "myDrives": "My drives",
+    "longest": "Longest drive",
+    "making": "Making your video",
+    "keepOpen": "Keep this screen open until it’s done.",
+    "failed": "Couldn’t make the video",
+    "retry": "Try again",
+    "replay": "Play from the start",
+    "empty": "No drives in this period"
   },
   "record": {
     "recording": "Recording",

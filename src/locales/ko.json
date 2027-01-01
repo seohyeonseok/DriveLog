@@ -37,7 +37,23 @@
     "greeting": "오늘의 길,\n한 장으로 남겨요",
     "subtitle": "주행 기록은 서버로 보내지 않아요.",
     "feedTitle": "드라이브 다이어리",
-    "monthCaption": "이번 달의 길"
+    "monthCaption": "이번 달의 길",
+    "recapButton": "%{month} 리캡 영상 만들기",
+    "recapBanner": "지난달 리캡이 준비됐어요",
+    "recapBannerClose": "배너 닫기"
+  },
+  "recap": {
+    "title": "리캡 영상",
+    "lastMonth": "지난달",
+    "thisMonth": "이번 달",
+    "myDrives": "내 드라이브",
+    "longest": "가장 길었던 드라이브",
+    "making": "영상을 만들고 있어요",
+    "keepOpen": "다 만들 때까지 이 화면에 있어 주세요.",
+    "failed": "영상을 만들지 못했어요",
+    "retry": "다시 시도",
+    "replay": "처음부터 다시 보기",
+    "empty": "이 기간에는 기록이 없어요"
   },
   "record": {
     "recording": "기록 중",

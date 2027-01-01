@@ -43,6 +43,8 @@ export function createFormatter({ locale, units, uses24hourClock }: FormatOption
     ...(uses24hourClock === null ? {} : { hourCycle: uses24hourClock ? 'h23' : 'h12' }),
   });
   const month = new Intl.DateTimeFormat(locale, { month: 'long' });
+  const monthYear = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long' });
+  const monthDay = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' });
 
   /** m/s → 표시 단위의 속도 */
   const speedValue = (mps: number) => (mps * 3600) / METERS_PER_UNIT[units];
@@ -72,6 +74,10 @@ export function createFormatter({ locale, units, uses24hourClock }: FormatOption
     date: (t: number) => date.format(t),
     time: (t: number) => time.format(t),
     month: (t: number) => month.format(t),
+    /** 2027년 1월 */
+    monthYear: (t: number) => monthYear.format(t),
+    /** 1월 5일 */
+    monthDay: (t: number) => monthDay.format(t),
   };
 }
 
