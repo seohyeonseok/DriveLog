@@ -336,3 +336,12 @@ test('달력 한 달은 일요일부터 시작하는 7칸씩이다', () => {
   assert.equal(weeks[0].findIndex((d) => d !== null), 2);
   assert.equal(weeks.flat().filter(Boolean).length, 31);
 });
+
+test('주행한 날이 36일을 넘으면 일요일에 시작하는 주별로 묶는다', () => {
+  const daily = (n: number) => Array.from({ length: n }, (_, i) => ({ startedAt: at(2026, 11, 1 + i) }));
+  assert.equal(groupDrives(daily(36)).length, 36);
+  const weeks = groupDrives(daily(61));
+  assert.equal(weeks.length, 9);
+  assert.ok(weeks.every((w) => new Date(daily(61)[w[0]].startedAt).getDay() === 0));
+  assert.deepEqual(weeks.flat(), daily(61).map((_, i) => i));
+});

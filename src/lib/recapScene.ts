@@ -26,6 +26,7 @@ import { formatDuration } from './format';
 import type { Localized } from './i18n';
 import {
   cleanPoints,
+  dayRange,
   distanceAt,
   driveAt,
   FADE_STEPS,
@@ -337,13 +338,13 @@ const shade = (look: Look, eraseOnly: boolean) =>
 // ── 장면 ──────────────────────────────────────────────
 
 /** 기간을 적는 말. 달이면 "2026년 12월", 직접 고른 날이면 "12월 1일 – 12월 15일" */
-export function periodLabel({ start, end }: Range, fmt: Localized['fmt'], now = new Date()) {
+export function periodLabel({ start, end }: Range, fmt: Localized['fmt'], now = new Date(), since = start) {
   const first = new Date(start);
   const last = new Date(end - 1);
   const wholeMonth = first.getDate() === 1 && new Date(first.getFullYear(), first.getMonth() + 1, 1).getTime() === end;
   if (wholeMonth) return fmt.monthYear(start);
   // 최근 1년 안이면 월일만으로 헷갈리지 않는다
-  const recent = now.getTime() - start < 365 * 86_400_000;
+  const recent = now.getTime() - since < 365 * 86_400_000;
   const day = (d: Date) => (recent ? fmt.monthDay(d.getTime()) : fmt.yearMonthDay(d.getTime()));
   return first.toDateString() === last.toDateString() ? day(first) : `${day(first)} – ${day(last)}`;
 }
@@ -409,6 +410,8 @@ export function buildScene({
   };
 
   const period = periodLabel(range, fmt);
+  // 기간이 1년 넘게 거슬러 가면 모든 날짜에 연도를 붙인다
+  const days = (first: number, last: number) => periodLabel(dayRange(new Date(first), new Date(last)), fmt, new Date(), range.start);
   // 기간이 길면 첫 화면의 큰 글자를 줄인다
   const fit = (text: string, size: number, width: number) => font(Math.min(size, (size * width) / font(size).getTextWidth(text)));
   const brandWidth = fonts.label.getTextWidth('DriveLog');
@@ -467,9 +470,9 @@ export function buildScene({
     // 매 프레임 바뀌면 잔상이 겹쳐 보여 1초에 10번만 바꾼다. 끝은 정확히 맞춘다.
     counter: Array.from({ length: (SCENE.draw * FPS) / COUNT_FRAMES + 1 }, (_, i) => {
       const at = (i * COUNT_FRAMES) / FPS;
-      return { ...counted(distanceAt(plan.drives, at)), date: fmt.monthDay(plan.drives[driveAt(plan.drives, at)].startedAt) };
+      return { ...counted(distanceAt(plan.drives, at)), date: days(...plan.drives[driveAt(plan.drives, at)].unit) };
     }),
-    highlight: longest && { ...number(longest.distanceM), label: t('recap.longest'), date: fmt.monthDay(longest.startedAt) },
+    highlight: longest && { ...number(longest.distanceM), label: t('recap.longest'), date: days(longest.startedAt, longest.startedAt) },
     total: number(plan.totals.distanceM),
     stats: [
       { label: t('metric.driveCount'), value: fmt.decimal(plan.totals.count, 0) },

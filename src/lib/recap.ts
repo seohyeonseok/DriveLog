@@ -208,16 +208,26 @@ const dayKey = (t: number) => {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 };
 
-/** 한 번에 그릴 단위. 날짜순 주행 번호의 묶음이다. */
+/** 그 날이 든 주의 일요일. 달력 화면과 같은 기준이다. */
+const weekKey = (t: number) => {
+  const d = new Date(t);
+  return dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay()).getTime());
+};
+
+/** 한 번에 그릴 단위. 날짜순 주행 번호의 묶음이다. 날짜별로 묶어도 최소 시간을 줄 수 없으면 주별로 묶는다. */
 export function groupDrives(drives: { startedAt: number }[]): number[][] {
   if (drives.length <= MAX_SINGLE_DRIVES) return drives.map((_, i) => [i]);
-  const units: number[][] = [];
-  drives.forEach((d, i) => {
-    const last = units.at(-1);
-    if (last && dayKey(drives[last[0]].startedAt) === dayKey(d.startedAt)) last.push(i);
-    else units.push([i]);
-  });
-  return units;
+  const groupBy = (key: (t: number) => string) => {
+    const units: number[][] = [];
+    drives.forEach((d, i) => {
+      const last = units.at(-1);
+      if (last && key(drives[last[0]].startedAt) === key(d.startedAt)) last.push(i);
+      else units.push([i]);
+    });
+    return units;
+  };
+  const days = groupBy(dayKey);
+  return days.length * MIN_UNIT_SECONDS > SCENE.draw ? groupBy(weekKey) : days;
 }
 
 /** 단위마다 최소 시간을 주고 남은 시간을 거리에 비례해 나눈다. [시작, 끝]은 그리기 시작부터의 초 */
@@ -277,6 +287,8 @@ export type RecapDrive = { startedAt: number; distanceM: number; movingMs: numbe
 
 export type PlannedDrive = {
   startedAt: number;
+  /** 함께 묶어 그리는 주행들의 첫날과 마지막 날 */
+  unit: [number, number];
   distanceM: number;
   /** 그리기 시작부터의 초 */
   start: number;
@@ -336,6 +348,7 @@ export function planRecap(
       visited?.add(fine);
       planned.push({
         startedAt: d.startedAt,
+        unit: [ordered[ids[0]].startedAt, ordered[ids[ids.length - 1]].startedAt],
         distanceM: d.distanceM,
         start: at,
         end: until,
