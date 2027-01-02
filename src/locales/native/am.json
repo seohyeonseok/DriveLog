@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "አካባቢዎ መንገድ፣ ፍጥነትና ርቀት ለመመዝገብ እና በዙሪያዎ ያለውን ካርታ ለማሳየት ጥቅም ላይ ይውላል። በሚቀረጽበት ጊዜ ማያው ቢጠፋም ይሰበሰባል።",
+    "NSCameraUsageDescription": "ካሜራው ለማጋሪያ ካርዶች የዳራ ፎቶ ለማንሳት ይጠቅማል።",
+    "NSPhotoLibraryUsageDescription": "ፎቶዎችዎ የማጋሪያ ካርዶችን ዳራ ለመምረጥ ይጠቅማሉ።",
+    "NSPhotoLibraryAddUsageDescription": "የተጠናቀቁ የማጋሪያ ካርዶችና የማጠቃለያ ቪዲዮዎች በፎቶ ቤተ-መጽሐፍትዎ ውስጥ ይቀመጣሉ።"
+  }
+}
