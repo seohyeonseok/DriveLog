@@ -1125,7 +1125,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.line,
     backgroundColor: colors.bgElevated,
   },
-  tab: { flex: 1, alignItems: 'center', paddingTop: 12, paddingBottom: 10, minHeight: 48 },
+  tab: { flex: 1, alignItems: 'center', paddingHorizontal: 4, paddingTop: 12, paddingBottom: 10, minHeight: 48 },
   tabLabel: { color: colors.muted, fontFamily: fonts.semiBold, fontSize: 13 },
   tabLabelOff: { opacity: 0.45 },
   tabLabelSelected: { color: colors.accentSoft, fontFamily: fonts.bold },

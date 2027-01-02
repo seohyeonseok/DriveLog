@@ -1,6 +1,6 @@
 /** 언어·지역에 맞는 숫자, 단위, 날짜 표시. 번역 문구는 src/locales에 있다. */
 
-import { formatTag } from './locale.ts';
+import { formatTag, latinDigits } from './locale.ts';
 
 export type Units = 'metric' | 'imperial';
 
@@ -59,36 +59,35 @@ export function createFormatter({ locale: tag, units, uses24hourClock }: FormatO
   return {
     units,
     decimal: (v: number, digits: number) =>
-      new Intl.NumberFormat(locale, {
-        minimumFractionDigits: digits,
-        maximumFractionDigits: digits,
-      }).format(v),
+      latinDigits(
+        new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v)
+      ),
     /** 1 km, 1 mi처럼 딱 떨어지는 거리 */
     wholeDistance: (m: number) => ({
-      value: integer.format(m / METERS_PER_UNIT[units]),
+      value: latinDigits(integer.format(m / METERS_PER_UNIT[units])),
       unit: DISTANCE_UNIT[units],
     }),
     height: (m: number) => ({
-      value: integer.format(m / METERS_PER_HEIGHT_UNIT[units]),
+      value: latinDigits(integer.format(m / METERS_PER_HEIGHT_UNIT[units])),
       unit: HEIGHT_UNIT[units],
     }),
     distance: (m: number) => {
       const v = m / METERS_PER_UNIT[units];
-      return { value: (v < 100 ? oneDecimal : integer).format(v), unit: DISTANCE_UNIT[units] };
+      return { value: latinDigits((v < 100 ? oneDecimal : integer).format(v)), unit: DISTANCE_UNIT[units] };
     },
-    speed: (mps: number) => ({ value: integer.format(speedValue(mps)), unit: SPEED_UNIT[units] }),
+    speed: (mps: number) => ({ value: latinDigits(integer.format(speedValue(mps))), unit: SPEED_UNIT[units] }),
     speedValue,
-    date: (t: number) => date.format(t),
-    time: (t: number) => time.format(t),
-    month: (t: number) => month.format(t),
+    date: (t: number) => latinDigits(date.format(t)),
+    time: (t: number) => latinDigits(time.format(t)),
+    month: (t: number) => latinDigits(month.format(t)),
     /** 2027년 1월 */
-    monthYear: (t: number) => monthYear.format(t),
+    monthYear: (t: number) => latinDigits(monthYear.format(t)),
     /** 1월 5일 */
-    monthDay: (t: number) => monthDay.format(t),
+    monthDay: (t: number) => latinDigits(monthDay.format(t)),
     /** 2026년 */
-    year: (t: number) => year.format(t),
+    year: (t: number) => latinDigits(year.format(t)),
     /** 2026년 12월 5일 */
-    yearMonthDay: (t: number) => yearMonthDay.format(t),
+    yearMonthDay: (t: number) => latinDigits(yearMonthDay.format(t)),
     /** 일요일부터 토요일까지의 짧은 이름 */
     weekdays: () => Array.from({ length: 7 }, (_, i) => weekday.format(new Date(2027, 0, 3 + i).getTime())),
   };

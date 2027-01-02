@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { createFormatter, formatDuration } from '../src/lib/format.ts';
-import { resolveLocale } from '../src/lib/locale.ts';
+import { latinDigits, resolveLocale } from '../src/lib/locale.ts';
 
 const DIR = 'src/locales';
 const jsonNames = (dir: string) =>
@@ -87,4 +87,9 @@ test('12시간제와 24시간제', () => {
 test('시간 길이', () => {
   assert.equal(formatDuration(3_909_000), '1:05:09');
   assert.equal(formatDuration(309_000), '5:09');
+});
+
+test('어느 문자의 숫자든 0-9로 바꾼다', () => {
+  assert.equal(latinDigits('၉.၉ ၂၀၂၆ · ٣٫٥ · १२ · ១៧'), '9.9 2026 · 3.5 · 12 · 17');
+  assert.equal(latinDigits('12월 5일'), '12월 5일');
 });
