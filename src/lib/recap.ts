@@ -214,20 +214,35 @@ const weekKey = (t: number) => {
   return dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay()).getTime());
 };
 
-/** 한 번에 그릴 단위. 날짜순 주행 번호의 묶음이다. 날짜별로 묶어도 최소 시간을 줄 수 없으면 주별로 묶는다. */
-export function groupDrives(drives: { startedAt: number }[]): number[][] {
-  if (drives.length <= MAX_SINGLE_DRIVES) return drives.map((_, i) => [i]);
-  const groupBy = (key: (t: number) => string) => {
+const GROUP_KEYS = {
+  day: dayKey,
+  week: weekKey,
+  month: (t: number) => `${new Date(t).getFullYear()}-${new Date(t).getMonth()}`,
+  year: (t: number) => `${new Date(t).getFullYear()}`,
+};
+export type GroupBy = 'drive' | keyof typeof GROUP_KEYS;
+
+/**
+ * 한 번에 그릴 단위. 날짜순 주행 번호의 묶음이다.
+ * 단위마다 최소 시간을 줄 수 없으면 날짜, 주, 월, 연 순서로 더 크게 묶는다.
+ */
+export function groupDrives(drives: { startedAt: number }[]): { by: GroupBy; units: number[][] } {
+  if (drives.length <= MAX_SINGLE_DRIVES) return { by: 'drive', units: drives.map((_, i) => [i]) };
+  const group = (by: keyof typeof GROUP_KEYS) => {
+    const key = GROUP_KEYS[by];
     const units: number[][] = [];
     drives.forEach((d, i) => {
       const last = units.at(-1);
       if (last && key(drives[last[0]].startedAt) === key(d.startedAt)) last.push(i);
       else units.push([i]);
     });
-    return units;
+    return { by, units };
   };
-  const days = groupBy(dayKey);
-  return days.length * MIN_UNIT_SECONDS > SCENE.draw ? groupBy(weekKey) : days;
+  for (const by of ['day', 'week', 'month'] as const) {
+    const grouped = group(by);
+    if (grouped.units.length * MIN_UNIT_SECONDS <= SCENE.draw) return grouped;
+  }
+  return group('year');
 }
 
 /** 단위마다 최소 시간을 주고 남은 시간을 거리에 비례해 나눈다. [시작, 끝]은 그리기 시작부터의 초 */
@@ -298,6 +313,8 @@ export type PlannedDrive = {
 };
 
 export type RecapPlan = {
+  /** 한 번에 그리는 단위. 그리는 동안의 날짜 표시가 이 단위를 따른다. */
+  by: GroupBy;
   seconds: number;
   drives: PlannedDrive[];
   /** 가장 길었던 주행 번호. 하이라이트가 없으면 null */
@@ -320,7 +337,7 @@ export function planRecap(
   const ordered = [...drives].sort((a, b) => a.startedAt - b.startedAt);
   const raw = ordered.map((d) => d.points.map(project));
   const driveBoxes = raw.map(boxOf);
-  const units = groupDrives(ordered);
+  const { by, units } = groupDrives(ordered);
   const unitBoxes = units.map((ids) => ids.reduce<Box | null>((b, i) => union(b, driveBoxes[i]), null));
   const fullBox = unitBoxes.reduce<Box | null>(union, null);
   if (!fullBox) return null;
@@ -381,6 +398,7 @@ export function planRecap(
   return {
     seconds,
     drives: planned,
+    by,
     longest: highlight ? longest : null,
     ...camera,
     tips,

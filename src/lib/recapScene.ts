@@ -412,6 +412,8 @@ export function buildScene({
   const period = periodLabel(range, fmt);
   // 기간이 1년 넘게 거슬러 가면 모든 날짜에 연도를 붙인다
   const days = (first: number, last: number) => periodLabel(dayRange(new Date(first), new Date(last)), fmt, new Date(), range.start);
+  const unitLabel = (first: number, last: number) =>
+    plan.by === 'month' ? fmt.monthYear(first) : plan.by === 'year' ? fmt.year(first) : days(first, last);
   // 기간이 길면 첫 화면의 큰 글자를 줄인다
   const fit = (text: string, size: number, width: number) => font(Math.min(size, (size * width) / font(size).getTextWidth(text)));
   const brandWidth = fonts.label.getTextWidth('DriveLog');
@@ -470,7 +472,7 @@ export function buildScene({
     // 매 프레임 바뀌면 잔상이 겹쳐 보여 1초에 10번만 바꾼다. 끝은 정확히 맞춘다.
     counter: Array.from({ length: (SCENE.draw * FPS) / COUNT_FRAMES + 1 }, (_, i) => {
       const at = (i * COUNT_FRAMES) / FPS;
-      return { ...counted(distanceAt(plan.drives, at)), date: days(...plan.drives[driveAt(plan.drives, at)].unit) };
+      return { ...counted(distanceAt(plan.drives, at)), date: unitLabel(...plan.drives[driveAt(plan.drives, at)].unit) };
     }),
     highlight: longest && { ...number(longest.distanceM), label: t('recap.longest'), date: days(longest.startedAt, longest.startedAt) },
     total: number(plan.totals.distanceM),

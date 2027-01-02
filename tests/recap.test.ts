@@ -81,8 +81,9 @@ test('주행마다 0.25초를 보장하고 나머지를 거리에 비례해 9초
 
 test('24회까지는 주행마다, 넘으면 날짜별로 묶는다', () => {
   const drives = Array.from({ length: 25 }, (_, i) => ({ startedAt: at(2027, 1, 1 + Math.floor(i / 2), 8 + (i % 2)) }));
-  assert.equal(groupDrives(drives.slice(0, 24)).length, 24);
-  const days = groupDrives(drives);
+  assert.equal(groupDrives(drives.slice(0, 24)).units.length, 24);
+  const { by, units: days } = groupDrives(drives);
+  assert.equal(by, 'day');
   assert.equal(days.length, 13);
   assert.deepEqual(days.flat(), drives.map((_, i) => i));
 });
@@ -339,9 +340,22 @@ test('달력 한 달은 일요일부터 시작하는 7칸씩이다', () => {
 
 test('주행한 날이 36일을 넘으면 일요일에 시작하는 주별로 묶는다', () => {
   const daily = (n: number) => Array.from({ length: n }, (_, i) => ({ startedAt: at(2026, 11, 1 + i) }));
-  assert.equal(groupDrives(daily(36)).length, 36);
-  const weeks = groupDrives(daily(61));
+  assert.equal(groupDrives(daily(36)).units.length, 36);
+  const { by, units: weeks } = groupDrives(daily(61));
+  assert.equal(by, 'week');
   assert.equal(weeks.length, 9);
   assert.ok(weeks.every((w) => new Date(daily(61)[w[0]].startedAt).getDay() === 0));
   assert.deepEqual(weeks.flat(), daily(61).map((_, i) => i));
+});
+
+test('주가 36주를 넘으면 월별로, 월이 36개월을 넘으면 연별로 묶어 최소 시간을 지킨다', () => {
+  const weekly = (n: number) => Array.from({ length: n }, (_, i) => ({ startedAt: at(2020, 1, 5 + i * 7) }));
+  const monthly = (n: number) => Array.from({ length: n * 2 }, (_, i) => ({ startedAt: at(2020, 1 + Math.floor(i / 2), 1 + (i % 2) * 14) }));
+  const sizes = [groupDrives(weekly(37)), groupDrives(monthly(36)), groupDrives(monthly(37))].map((g) => [g.by, g.units.length]);
+  assert.deepEqual(sizes, [['month', 9], ['month', 36], ['year', 4]]);
+  for (const list of [weekly(37), monthly(37)]) {
+    const { units } = groupDrives(list);
+    assert.deepEqual(units.flat(), list.map((_, i) => i));
+    for (const [a, b] of unitTimes(units.map(() => 1))) assert.ok(b - a >= MIN_UNIT_SECONDS - 1e-9);
+  }
 });
