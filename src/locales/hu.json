@@ -40,7 +40,10 @@
     "monthCaption": "E havi út",
     "recapButton": "Összefoglaló videó: %{month}",
     "recapBanner": "Elkészült a múlt havi összefoglaló",
-    "recapBannerClose": "Értesítés bezárása"
+    "recapBannerClose": "Értesítés bezárása",
+    "select": "Kijelölés",
+    "makeRecap": "Összefoglaló készítése",
+    "recapGuide": "Gyűlnek az útjaid. Készíts belőlük összefoglaló videót"
   },
   "recap": {
     "play": "Lejátszás",
@@ -51,7 +54,6 @@
     "tabColor": "Szín",
     "tabEffect": "Effektek",
     "tabText": "Szöveg",
-    "tabPeriod": "Időszak",
     "presetPlain": "Visszafogott",
     "presetClassic": "Klasszikus",
     "presetVivid": "Élénk",
@@ -87,7 +89,7 @@
     "commentField": "Egysoros megjegyzés",
     "commentPlaceholder": "Az utolsó képen jelenik meg. Hagyd üresen, ha nem kell.",
     "brand": "DriveLog megjelenítése",
-    "custom": "Egyéni",
+    "custom": "Dátumok kiválasztása",
     "customHint": "Koppints az első, majd az utolsó napra.",
     "previousMonth": "Előző hónap",
     "nextMonth": "Következő hónap",
@@ -103,7 +105,16 @@
     "replay": "Lejátszás elölről",
     "map": "Térkép",
     "mapFailed": "A térképet nem sikerült betölteni, ezért a videó nélküle készült.",
-    "empty": "Ebben az időszakban nincs út"
+    "empty": "Ebben az időszakban nincs út",
+    "sourceTitle": "Miből készüljön?",
+    "pickDrives": "Utak kiválasztása",
+    "picked": "Kiválasztott utak: %{count}",
+    "selected": "Kijelölve: %{count}",
+    "selectAll": "Összes kijelölése",
+    "clearSelection": "Kijelölés törlése",
+    "usePicked": "Ezek használata",
+    "next": "Testreszabás",
+    "change": "Módosítás"
   },
   "record": {
     "recording": "Rögzítés",
@@ -160,7 +171,8 @@
     "editTitleHint": "Hagyd üresen, és visszaáll a napszak szerinti automatikus cím.",
     "editTitlePlaceholder": "pl. Ebédszüneti autózás",
     "saveTitle": "Mentés",
-    "resetTitle": "Automatikus cím visszaállítása"
+    "resetTitle": "Automatikus cím visszaállítása",
+    "recap": "Összefoglaló erről az útról"
   },
   "chart": {
     "title": "Sebesség",

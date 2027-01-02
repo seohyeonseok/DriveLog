@@ -40,7 +40,10 @@
     "monthCaption": "El camino de este mes",
     "recapButton": "Crear vídeo resumen de %{month}",
     "recapBanner": "El resumen del mes pasado está listo",
-    "recapBannerClose": "Cerrar aviso"
+    "recapBannerClose": "Cerrar aviso",
+    "select": "Seleccionar",
+    "makeRecap": "Crear resumen",
+    "recapGuide": "Ya tienes varios trayectos. Conviértelos en un vídeo resumen"
   },
   "recap": {
     "play": "Reproducir",
@@ -51,7 +54,6 @@
     "tabColor": "Color",
     "tabEffect": "Efectos",
     "tabText": "Texto",
-    "tabPeriod": "Fechas",
     "presetPlain": "Sobrio",
     "presetClassic": "Clásico",
     "presetVivid": "Vivo",
@@ -87,7 +89,7 @@
     "commentField": "Comentario de una línea",
     "commentPlaceholder": "Aparece en la última pantalla. Déjalo vacío para no mostrarlo.",
     "brand": "Mostrar DriveLog",
-    "custom": "Personalizado",
+    "custom": "Elegir fechas",
     "customHint": "Toca el primer día y luego el último.",
     "previousMonth": "Mes anterior",
     "nextMonth": "Mes siguiente",
@@ -103,7 +105,16 @@
     "replay": "Ver desde el principio",
     "map": "Mapa",
     "mapFailed": "No se pudo cargar el mapa, así que el vídeo se creó sin él.",
-    "empty": "No hay trayectos en este periodo"
+    "empty": "No hay trayectos en este periodo",
+    "sourceTitle": "¿Qué quieres usar?",
+    "pickDrives": "Elegir trayectos",
+    "picked": "Trayectos elegidos: %{count}",
+    "selected": "Selección: %{count}",
+    "selectAll": "Seleccionar todo",
+    "clearSelection": "Borrar selección",
+    "usePicked": "Usar estos trayectos",
+    "next": "Personalizar",
+    "change": "Cambiar"
   },
   "record": {
     "recording": "Grabando",
@@ -160,7 +171,8 @@
     "editTitleHint": "Déjalo vacío para volver al título automático según la hora.",
     "editTitlePlaceholder": "p. ej., Ruta del almuerzo",
     "saveTitle": "Guardar",
-    "resetTitle": "Volver al título automático"
+    "resetTitle": "Volver al título automático",
+    "recap": "Resumen de este trayecto"
   },
   "chart": {
     "title": "Velocidad",

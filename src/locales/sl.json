@@ -40,7 +40,10 @@
     "monthCaption": "Pot tega meseca",
     "recapButton": "Ustvari video povzetek: %{month}",
     "recapBanner": "Povzetek prejšnjega meseca je pripravljen",
-    "recapBannerClose": "Zapri obvestilo"
+    "recapBannerClose": "Zapri obvestilo",
+    "select": "Izberi",
+    "makeRecap": "Ustvari povzetek",
+    "recapGuide": "Vožnje se nabirajo. Spremenite jih v video povzetek"
   },
   "recap": {
     "play": "Predvajaj",
@@ -51,7 +54,6 @@
     "tabColor": "Barva",
     "tabEffect": "Učinki",
     "tabText": "Besedilo",
-    "tabPeriod": "Datumi",
     "presetPlain": "Preprost",
     "presetClassic": "Klasičen",
     "presetVivid": "Živahen",
@@ -87,7 +89,7 @@
     "commentField": "Enovrstični komentar",
     "commentPlaceholder": "Prikaže se na zadnjem zaslonu. Pustite prazno, če ga ne želite.",
     "brand": "Pokaži DriveLog",
-    "custom": "Po meri",
+    "custom": "Izberi datume",
     "customHint": "Dotaknite se prvega dne, nato zadnjega.",
     "previousMonth": "Prejšnji mesec",
     "nextMonth": "Naslednji mesec",
@@ -103,7 +105,16 @@
     "replay": "Predvajaj od začetka",
     "map": "Zemljevid",
     "mapFailed": "Zemljevida ni bilo mogoče naložiti, zato je video brez njega.",
-    "empty": "V tem obdobju ni voženj"
+    "empty": "V tem obdobju ni voženj",
+    "sourceTitle": "Iz česa naj bo video?",
+    "pickDrives": "Izberi vožnje",
+    "picked": "Izbrane vožnje: %{count}",
+    "selected": "Izbrano: %{count}",
+    "selectAll": "Izberi vse",
+    "clearSelection": "Počisti izbor",
+    "usePicked": "Uporabi te vožnje",
+    "next": "Prilagodi",
+    "change": "Spremeni"
   },
   "record": {
     "recording": "Snemanje",
@@ -160,7 +171,8 @@
     "editTitleHint": "Pustite prazno za vrnitev na samodejni naslov glede na čas dneva.",
     "editTitlePlaceholder": "npr. Vožnja na kosilo",
     "saveTitle": "Shrani",
-    "resetTitle": "Povrni samodejni naslov"
+    "resetTitle": "Povrni samodejni naslov",
+    "recap": "Povzetek te vožnje"
   },
   "chart": {
     "title": "Hitrost",

@@ -40,7 +40,10 @@
     "monthCaption": "Bu ayın yolu",
     "recapButton": "%{month} özet videosu oluştur",
     "recapBanner": "Geçen ayın özeti hazır",
-    "recapBannerClose": "Bildirimi kapat"
+    "recapBannerClose": "Bildirimi kapat",
+    "select": "Seç",
+    "makeRecap": "Özet oluştur",
+    "recapGuide": "Sürüşlerin birikiyor. Onlardan bir özet videosu yap"
   },
   "recap": {
     "play": "Oynat",
@@ -51,7 +54,6 @@
     "tabColor": "Renk",
     "tabEffect": "Efektler",
     "tabText": "Metin",
-    "tabPeriod": "Tarih",
     "presetPlain": "Sade",
     "presetClassic": "Klasik",
     "presetVivid": "Canlı",
@@ -87,7 +89,7 @@
     "commentField": "Tek satırlık yorum",
     "commentPlaceholder": "Son ekranda görünür. İstemiyorsanız boş bırakın.",
     "brand": "DriveLog’u göster",
-    "custom": "Özel",
+    "custom": "Tarih seç",
     "customHint": "Önce ilk güne, sonra son güne dokunun.",
     "previousMonth": "Önceki ay",
     "nextMonth": "Sonraki ay",
@@ -103,7 +105,16 @@
     "replay": "Baştan oynat",
     "map": "Harita",
     "mapFailed": "Harita yüklenemediği için video haritasız oluşturuldu.",
-    "empty": "Bu dönemde sürüş yok"
+    "empty": "Bu dönemde sürüş yok",
+    "sourceTitle": "Neyi kullanalım?",
+    "pickDrives": "Sürüş seç",
+    "picked": "Seçilen sürüşler: %{count}",
+    "selected": "%{count} seçildi",
+    "selectAll": "Tümünü seç",
+    "clearSelection": "Seçimi temizle",
+    "usePicked": "Bu sürüşleri kullan",
+    "next": "Özelleştir",
+    "change": "Değiştir"
   },
   "record": {
     "recording": "Kaydediliyor",
@@ -160,7 +171,8 @@
     "editTitleHint": "Günün saatine göre otomatik başlığa dönmek için boş bırakın.",
     "editTitlePlaceholder": "ör. Öğle arası sürüşü",
     "saveTitle": "Kaydet",
-    "resetTitle": "Otomatik başlığa dön"
+    "resetTitle": "Otomatik başlığa dön",
+    "recap": "Bu sürüşün özetini yap"
   },
   "chart": {
     "title": "Hız",

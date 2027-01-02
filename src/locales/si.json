@@ -40,7 +40,10 @@
     "monthCaption": "මේ මාසයේ පාර",
     "recapButton": "%{month} සාරාංශ වීඩියෝව සාදන්න",
     "recapBanner": "පසුගිය මාසයේ සාරාංශය සූදානම්",
-    "recapBannerClose": "දැනුම්දීම වසන්න"
+    "recapBannerClose": "දැනුම්දීම වසන්න",
+    "select": "තෝරන්න",
+    "makeRecap": "සාරාංශයක් සාදන්න",
+    "recapGuide": "ඔබේ ගමන් වැඩි වෙමින් පවතී. ඒවායින් සාරාංශ වීඩියෝවක් සාදන්න"
   },
   "recap": {
     "play": "වාදනය",
@@ -51,7 +54,6 @@
     "tabColor": "වර්ණය",
     "tabEffect": "ප්‍රයෝග",
     "tabText": "පෙළ",
-    "tabPeriod": "දින",
     "presetPlain": "සරල",
     "presetClassic": "සම්භාව්‍ය",
     "presetVivid": "දීප්තිමත්",
@@ -87,7 +89,7 @@
     "commentField": "එක් පේළි අදහස",
     "commentPlaceholder": "අවසාන තිරයේ පෙන්වයි. අනවශ්‍ය නම් හිස්ව තබන්න.",
     "brand": "DriveLog පෙන්වන්න",
-    "custom": "අභිරුචි",
+    "custom": "දින තෝරන්න",
     "customHint": "පළමු දිනය, පසුව අවසාන දිනය තට්ටු කරන්න.",
     "previousMonth": "පෙර මාසය",
     "nextMonth": "ඊළඟ මාසය",
@@ -103,7 +105,16 @@
     "replay": "මුල සිට වාදනය",
     "map": "සිතියම",
     "mapFailed": "සිතියම පූරණය නොවූ නිසා වීඩියෝව එය නොමැතිව සාදන ලදී.",
-    "empty": "මෙම කාලය තුළ ගමන් නැත"
+    "empty": "මෙම කාලය තුළ ගමන් නැත",
+    "sourceTitle": "කුමකින් සාදමුද?",
+    "pickDrives": "ගමන් තෝරන්න",
+    "picked": "තෝරාගත් ගමන්: %{count}",
+    "selected": "%{count}ක් තෝරා ඇත",
+    "selectAll": "සියල්ල තෝරන්න",
+    "clearSelection": "තේරීම ඉවත් කරන්න",
+    "usePicked": "මෙම ගමන් භාවිත කරන්න",
+    "next": "සරසන්න",
+    "change": "වෙනස් කරන්න"
   },
   "record": {
     "recording": "පටිගත වෙමින්",
@@ -160,7 +171,8 @@
     "editTitleHint": "වේලාවට අනුව ස්වයංක්‍රීය මාතෘකාවට ආපසු යාමට හිස්ව තබන්න.",
     "editTitlePlaceholder": "උදා. දිවා ආහාර ගමන",
     "saveTitle": "සුරකින්න",
-    "resetTitle": "ස්වයංක්‍රීය මාතෘකාවට ආපසු"
+    "resetTitle": "ස්වයංක්‍රීය මාතෘකාවට ආපසු",
+    "recap": "මෙම ගමනේ සාරාංශය"
   },
   "chart": {
     "title": "වේගය",

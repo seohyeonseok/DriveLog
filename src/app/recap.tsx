@@ -22,13 +22,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Rect } from 'react-native-svg';
 
 import { Text } from '@/components/Text';
+import { DrivePicker } from '@/components/DrivePicker';
 import { DayRangePicker, type PickedDays } from '@/components/DayRangePicker';
 import { RecapPreview, type RecapPreviewHandle } from '@/components/RecapPreview';
 import { Button, Chip } from '@/components/ui';
 import { getRecapStyle, listDrives, saveRecapStyle } from '@/lib/db';
 import { useI18n, type TranslationKey } from '@/lib/i18n';
 import { openInstagramStory } from '@/lib/instagramStory';
-import { dayRange, periodRange, SCENE, type RecapPeriod } from '@/lib/recap';
+import { dayRange, periodRange, pickedSource, SCENE, type RecapSource } from '@/lib/recap';
 import { buildScene, loadRecapMap, periodLabel, prepareRecap, type PreparedRecap, type RecapMap, type RecapScene } from '@/lib/recapScene';
 import {
   applyPreset,
@@ -59,15 +60,22 @@ import { colors, fonts } from '@/theme';
 /** 시험용. 만드는 데 걸린 시간과 파일 크기를 화면에 적는다. */
 const SHOW_TIMING = process.env.EXPO_PUBLIC_RECAP_TIMING === '1';
 
-const TABS = ['style', 'color', 'effect', 'text', 'period'] as const;
+const TABS = ['style', 'color', 'effect', 'text'] as const;
 type Tab = (typeof TABS)[number];
 const TAB_LABELS = {
   style: 'recap.tabStyle',
   color: 'recap.tabColor',
   effect: 'recap.tabEffect',
   text: 'recap.tabText',
-  period: 'recap.tabPeriod',
 } as const satisfies Record<Tab, TranslationKey>;
+const SOURCES = ['thisMonth', 'lastMonth', 'custom', 'picked'] as const;
+type Source = (typeof SOURCES)[number];
+const SOURCE_LABELS = {
+  thisMonth: 'recap.thisMonth',
+  lastMonth: 'recap.lastMonth',
+  custom: 'recap.custom',
+  picked: 'recap.pickDrives',
+} as const satisfies Record<Source, TranslationKey>;
 const PRESET_LABELS = {
   plain: ['recap.presetPlain', 'recap.presetPlainHint'],
   classic: ['recap.presetClassic', 'recap.presetClassicHint'],
@@ -117,10 +125,14 @@ export default function Recap() {
   const { t, fmt } = i18n;
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
-  const params = useLocalSearchParams<{ period?: string }>();
+  const params = useLocalSearchParams<{ period?: string; drives?: string }>();
   const typeface = useTypeface(require('pretendard/dist/public/static/Pretendard-ExtraBold.otf'));
   const [tab, setTab] = useState<Tab>('style');
-  const [period, setPeriod] = useState<RecapPeriod | 'custom'>(params.period === 'thisMonth' ? 'thisMonth' : 'lastMonth');
+  // 무엇으로 만들지는 다음 리캡에 남기지 않는다. 들어온 곳에서 고른 것이 처음 값이다.
+  const [step, setStep] = useState<'source' | 'edit'>('source');
+  const [from, setFrom] = useState<Source>(params.drives ? 'picked' : params.period === 'thisMonth' ? 'thisMonth' : 'lastMonth');
+  const [picked, setPicked] = useState<ReadonlySet<number>>(() => new Set((params.drives ?? '').split(',').filter(Boolean).map(Number)));
+  const [picking, setPicking] = useState(false);
   const [days, setDays] = useState<PickedDays | null>(null);
   const [style, setStyle] = useState(getRecapStyle);
   const [title, setTitle] = useState('');
@@ -143,29 +155,31 @@ export default function Recap() {
   useKeepAwake();
 
   const [now] = useState(() => new Date());
-  const range = useMemo(
-    () => (period === 'custom' ? days && dayRange(days.first, days.last) : periodRange(period, now)),
-    [period, days, now]
-  );
-  const key = range ? `${range.start}-${range.end}` : '';
+  const [drives] = useState(listDrives);
+  const source = useMemo((): RecapSource | null => {
+    if (from === 'picked') return pickedSource(drives, picked);
+    if (from === 'custom') return days && { range: dayRange(days.first, days.last), ids: null };
+    return { range: periodRange(from, now), ids: null };
+  }, [from, picked, days, drives, now]);
+  const key = source ? (source.ids?.join() ?? `${source.range.start}-${source.range.end}`) : '';
   const prepared = recaps[key];
   const map = maps[key];
   const ready = prepared && prepared !== 'failed' ? prepared : null;
 
   useEffect(() => {
-    if (!range || prepared !== undefined) return;
+    if (!source || prepared !== undefined) return;
     const controller = new AbortController();
     const finish = (r: PreparedRecap | null | 'failed') => {
       if (!controller.signal.aborted) setRecaps((all) => ({ ...all, [key]: r }));
     };
-    prepareRecap(range, controller.signal)
+    prepareRecap(source, controller.signal)
       .then(finish)
       .catch((e) => {
         if (!controller.signal.aborted) console.warn(e);
         finish('failed');
       });
     return () => controller.abort();
-  }, [range, key, prepared]);
+  }, [source, key, prepared]);
 
   useEffect(() => {
     if (!ready || !typeface || !style.map || map !== undefined) return;
@@ -217,7 +231,11 @@ export default function Recap() {
     };
   }, []);
 
-  const driveDays = useMemo(() => new Set(listDrives().map((d) => new Date(d.startedAt).toDateString())), []);
+  const driveDays = useMemo(() => new Set(drives.map((d) => new Date(d.startedAt).toDateString())), [drives]);
+  const pickedDistance = useMemo(
+    () => fmt.distance(drives.reduce((s, d) => s + (picked.has(d.id) ? d.distanceM : 0), 0)),
+    [drives, picked, fmt]
+  );
 
   const change = (next: RecapStyle) => {
     setStyle(next);
@@ -313,11 +331,24 @@ export default function Recap() {
     });
 
   // 키보드나 달력이 자리를 차지하면 미리보기를 줄인다
-  const compact = typing || (tab === 'period' && period === 'custom');
+  const compact = typing || (step === 'source' && from === 'custom');
   const height = Math.round(Math.min(window.height * (compact ? 0.22 : 0.4), (window.width - 32) * (16 / 9)));
   const width = Math.round((height * 9) / 16);
   const mapFailed = style.map && map === 'failed' && !!ready;
-  const defaultTitle = range ? `${periodLabel(range, fmt, now)} ${t('recap.myDrives')}` : t('recap.myDrives');
+  const sourceLabel = source ? periodLabel(source.range, fmt, now, source.range.start, !source.ids) : '';
+  const defaultTitle = `${sourceLabel} ${t('recap.myDrives')}`.trim();
+
+  const changeSource = (next: Source) => {
+    setFrom(next);
+    // 기간으로 돌아가면 직접 고른 기록은 푼다
+    if (next !== 'picked') setPicked(new Set());
+    setStoryFallback(false);
+    preview.current?.seek(0, true);
+  };
+  const openPicker = () => {
+    preview.current?.setPlaying(false);
+    setPicking(true);
+  };
 
   return (
     <KeyboardAvoidingView
@@ -354,7 +385,7 @@ export default function Recap() {
           ) : (
             <View style={styles.message}>
               <Text style={styles.messageTitle}>
-                {t(!range || (period === 'custom' && days?.open && prepared === null) ? 'recap.customHint' : prepared === 'failed' ? 'recap.failed' : prepared === null ? 'recap.empty' : 'recap.loading')}
+                {t(!source || (from === 'custom' && days?.open && prepared === null) ? 'recap.customHint' : prepared === 'failed' ? 'recap.failed' : prepared === null ? 'recap.empty' : 'recap.loading')}
               </Text>
               {prepared === 'failed' && (
                 <Chip label={t('recap.retry')} selected={false} onPress={() => setRecaps((all) => ({ ...all, [key]: undefined }))} />
@@ -396,139 +427,168 @@ export default function Recap() {
       )}
 
       <View style={[styles.editor, progress !== null && { opacity: 0.4 }]} pointerEvents={progress !== null ? 'none' : 'auto'}>
-        <View style={styles.tabs} accessibilityRole="tablist">
-          {TABS.map((k) => (
-            <Pressable
-              key={k}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: k === tab }}
+        {step === 'source' && (
+          <ScrollView contentContainerStyle={styles.panel}>
+            <Text accessibilityRole="header" style={styles.question}>
+              {t('recap.sourceTitle')}
+            </Text>
+            <View style={styles.row}>
+              {SOURCES.map((s) => (
+                <Chip key={s} label={t(SOURCE_LABELS[s])} selected={s === from} onPress={() => (s === 'picked' ? openPicker() : changeSource(s))} />
+              ))}
+            </View>
+            {from === 'custom' && (
+              <DayRangePicker
+                value={days}
+                onChange={(d) => {
+                  setDays(d);
+                  changeSource('custom');
+                }}
+                hasDrive={(d) => driveDays.has(d.toDateString())}
+              />
+            )}
+            {from === 'picked' && (
+              <SourceRow title={t('recap.picked', { count: picked.size })} detail={`${sourceLabel} · ${pickedDistance.value} ${pickedDistance.unit}`} onPress={openPicker} />
+            )}
+          </ScrollView>
+        )}
+        {step === 'edit' && (
+          <>
+            <SourceRow
+              title={from === 'picked' ? t('recap.picked', { count: picked.size }) : t(SOURCE_LABELS[from])}
+              detail={sourceLabel}
               onPress={() => {
                 Keyboard.dismiss();
-                setTab(k);
+                setStep('source');
               }}
-              style={[styles.tab, k === tab && styles.tabSelected]}>
-              <Text style={[styles.tabText, k === tab && { color: colors.text }]} numberOfLines={1} adjustsFontSizeToFit>
-                {t(TAB_LABELS[k])}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-        <ScrollView ref={panel} key={tab} contentContainerStyle={styles.panel} keyboardShouldPersistTaps="handled">
-          {tab === 'style' && (
-            <>
-              <View style={styles.presets}>
-                {RECAP_PRESETS.map((p) => (
-                  <PresetCard key={p} preset={p} selected={p === style.preset} onPress={() => changeMotion(applyPreset(style, p))} />
-                ))}
-              </View>
-              {isPresetChanged(style) && <Text style={[styles.hint, { textAlign: 'left' }]}>{t('recap.presetChanged')}</Text>}
-            </>
-          )}
-          {tab === 'color' && (
-            <>
-              <Field label={t('recap.routeColor')}>
-                {ROUTE_COLORS.map((c) => (
-                  <Pressable
-                    key={c}
-                    accessibilityRole="button"
-                    accessibilityLabel={t(COLOR_LABELS[c])}
-                    accessibilityState={{ selected: c === style.route }}
-                    onPress={() => change({ ...style, route: c })}
-                    style={[styles.swatch, c === style.route && { borderColor: colors.text }]}>
-                    <View style={[styles.swatchFill, { backgroundColor: ROUTE_PALETTE[c].route }]} />
-                  </Pressable>
-                ))}
-              </Field>
-              <ToggleRow label={t('recap.map')} hint={t('recap.mapHint')} value={style.map} onChange={(on) => change({ ...style, map: on })} />
-              <Choices label={t('recap.shade')} keys={SHADES} labels={SHADE_LABELS} value={style.shade} onChange={(shade) => change({ ...style, shade })} />
-            </>
-          )}
-          {tab === 'effect' && (
-            <>
-              <Choices label={t('recap.glow')} keys={GLOWS} labels={GLOW_LABELS} value={style.glow} onChange={(glow) => change({ ...style, glow })} />
-              <Choices
-                label={t('recap.particles')}
-                keys={PARTICLES}
-                labels={PARTICLE_LABELS}
-                value={style.particles}
-                onChange={(particles) => changeMotion({ ...style, particles })}
-              />
-              <Choices
-                label={t('recap.numbers')}
-                keys={NUMBER_MOTIONS}
-                labels={NUMBER_LABELS}
-                value={style.numbers}
-                onChange={(numbers) => changeMotion({ ...style, numbers })}
-              />
-            </>
-          )}
-          {tab === 'text' && (
-            <>
-              <TextField
-                label={t('recap.titleField')}
-                value={title}
-                max={MAX_TITLE}
-                placeholder={defaultTitle}
-                onFocus={(y) => {
-                  showTitle();
-                  focusField(y);
-                }}
-                onChange={setTitle}
-              />
-              <TextField
-                label={t('recap.commentField')}
-                value={comment}
-                max={MAX_COMMENT}
-                placeholder={t('recap.commentPlaceholder')}
-                onFocus={(y) => {
-                  showPoster();
-                  focusField(y);
-                }}
-                onChange={setComment}
-              />
-              <ToggleRow
-                label={t('recap.brand')}
-                value={style.brand}
-                onChange={(brand) => {
-                  change({ ...style, brand });
-                  showPoster();
-                }}
-              />
-            </>
-          )}
-          {tab === 'period' && (
-            <>
-              <View style={styles.row}>
-                {(['lastMonth', 'thisMonth', 'custom'] as const).map((p) => (
-                  <Chip
-                    key={p}
-                    label={t(`recap.${p}`)}
-                    selected={p === period}
-                    onPress={() => {
-                      setPeriod(p);
-                      setStoryFallback(false);
-                      preview.current?.seek(0, true);
+              compact
+            />
+            <View style={styles.tabs} accessibilityRole="tablist">
+              {TABS.map((k) => (
+                <Pressable
+                  key={k}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: k === tab }}
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    setTab(k);
+                  }}
+                  style={[styles.tab, k === tab && styles.tabSelected]}>
+                  <Text style={[styles.tabText, k === tab && { color: colors.text }]} numberOfLines={1} adjustsFontSizeToFit>
+                    {t(TAB_LABELS[k])}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+            <ScrollView ref={panel} key={tab} contentContainerStyle={styles.panel} keyboardShouldPersistTaps="handled">
+              {tab === 'style' && (
+                <>
+                  <View style={styles.presets}>
+                    {RECAP_PRESETS.map((p) => (
+                      <PresetCard key={p} preset={p} selected={p === style.preset} onPress={() => changeMotion(applyPreset(style, p))} />
+                    ))}
+                  </View>
+                  {isPresetChanged(style) && <Text style={[styles.hint, { textAlign: 'left' }]}>{t('recap.presetChanged')}</Text>}
+                </>
+              )}
+              {tab === 'color' && (
+                <>
+                  <Field label={t('recap.routeColor')}>
+                    {ROUTE_COLORS.map((c) => (
+                      <Pressable
+                        key={c}
+                        accessibilityRole="button"
+                        accessibilityLabel={t(COLOR_LABELS[c])}
+                        accessibilityState={{ selected: c === style.route }}
+                        onPress={() => change({ ...style, route: c })}
+                        style={[styles.swatch, c === style.route && { borderColor: colors.text }]}>
+                        <View style={[styles.swatchFill, { backgroundColor: ROUTE_PALETTE[c].route }]} />
+                      </Pressable>
+                    ))}
+                  </Field>
+                  <ToggleRow label={t('recap.map')} hint={t('recap.mapHint')} value={style.map} onChange={(on) => change({ ...style, map: on })} />
+                  <Choices label={t('recap.shade')} keys={SHADES} labels={SHADE_LABELS} value={style.shade} onChange={(shade) => change({ ...style, shade })} />
+                </>
+              )}
+              {tab === 'effect' && (
+                <>
+                  <Choices label={t('recap.glow')} keys={GLOWS} labels={GLOW_LABELS} value={style.glow} onChange={(glow) => change({ ...style, glow })} />
+                  <Choices
+                    label={t('recap.particles')}
+                    keys={PARTICLES}
+                    labels={PARTICLE_LABELS}
+                    value={style.particles}
+                    onChange={(particles) => changeMotion({ ...style, particles })}
+                  />
+                  <Choices
+                    label={t('recap.numbers')}
+                    keys={NUMBER_MOTIONS}
+                    labels={NUMBER_LABELS}
+                    value={style.numbers}
+                    onChange={(numbers) => changeMotion({ ...style, numbers })}
+                  />
+                </>
+              )}
+              {tab === 'text' && (
+                <>
+                  <TextField
+                    label={t('recap.titleField')}
+                    value={title}
+                    max={MAX_TITLE}
+                    placeholder={defaultTitle}
+                    onFocus={(y) => {
+                      showTitle();
+                      focusField(y);
+                    }}
+                    onChange={setTitle}
+                  />
+                  <TextField
+                    label={t('recap.commentField')}
+                    value={comment}
+                    max={MAX_COMMENT}
+                    placeholder={t('recap.commentPlaceholder')}
+                    onFocus={(y) => {
+                      showPoster();
+                      focusField(y);
+                    }}
+                    onChange={setComment}
+                  />
+                  <ToggleRow
+                    label={t('recap.brand')}
+                    value={style.brand}
+                    onChange={(brand) => {
+                      change({ ...style, brand });
+                      showPoster();
                     }}
                   />
-                ))}
-              </View>
-              {period === 'custom' && (
-                <DayRangePicker
-                  value={days}
-                  onChange={(d) => {
-                    setDays(d);
-                    setStoryFallback(false);
-                    preview.current?.seek(0, true);
-                  }}
-                  hasDrive={(d) => driveDays.has(d.toDateString())}
-                />
+                </>
               )}
-            </>
-          )}
-        </ScrollView>
+            </ScrollView>
+          </>
+        )}
       </View>
 
-      {!typing && (
+      {step === 'source' && (
+        <View style={[styles.actions, { paddingBottom: insets.bottom + 12 }]}>
+          <Button label={t('recap.next')} onPress={() => setStep('edit')} disabled={!ready} style={styles.story} />
+        </View>
+      )}
+      {picking && (
+        <DrivePicker
+          drives={drives}
+          initial={picked}
+          onClose={() => {
+            setPicking(false);
+            preview.current?.setPlaying(true);
+          }}
+          onDone={(ids) => {
+            setPicking(false);
+            setPicked(ids);
+            changeSource('picked');
+          }}
+        />
+      )}
+      {step === 'edit' && !typing && (
         <>
           {storyFallback && <Text style={styles.hint}>{t('share.storyFallback')}</Text>}
           <View style={[styles.actions, { paddingBottom: insets.bottom + 12 }]}>
@@ -539,6 +599,26 @@ export default function Recap() {
         </>
       )}
     </KeyboardAvoidingView>
+  );
+}
+
+/** 지금 고른 것과 바꾸기 버튼 */
+function SourceRow({ title, detail, onPress, compact }: { title: string; detail: string; onPress: () => void; compact?: boolean }) {
+  const { t } = useI18n();
+  return (
+    <View style={[styles.source, compact && styles.sourceCompact]}>
+      <View style={{ flex: 1 }}>
+        <Text numberOfLines={compact ? 1 : undefined} style={styles.toggleLabel}>
+          {title}
+        </Text>
+        <Text numberOfLines={compact ? 1 : undefined} style={styles.toggleHint}>
+          {detail}
+        </Text>
+      </View>
+      <Pressable accessibilityRole="button" onPress={onPress} hitSlop={6} style={styles.change}>
+        <Text style={styles.changeText}>{t('recap.change')}</Text>
+      </Pressable>
+    </View>
   );
 }
 
@@ -687,6 +767,11 @@ const styles = StyleSheet.create({
   tabText: { color: colors.muted, fontFamily: fonts.bold, fontSize: 15 },
   panel: { padding: 16, gap: 16 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  question: { color: colors.text, fontFamily: fonts.extraBold, fontSize: 20 },
+  source: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, backgroundColor: colors.surface, paddingHorizontal: 14, paddingVertical: 10 },
+  sourceCompact: { backgroundColor: 'transparent', paddingHorizontal: 16, paddingVertical: 2 },
+  change: { minHeight: 44, justifyContent: 'center' },
+  changeText: { color: colors.accentSoft, fontFamily: fonts.bold, fontSize: 15 },
   presets: { flexDirection: 'row', gap: 10 },
   preset: { flex: 1, borderRadius: 16, overflow: 'hidden', borderWidth: 2, borderColor: colors.line, backgroundColor: colors.surface },
   presetSelected: { borderColor: colors.cream },

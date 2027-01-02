@@ -40,7 +40,10 @@
     "monthCaption": "এই মাসের পথ",
     "recapButton": "%{month}-এর রিক্যাপ ভিডিও বানান",
     "recapBanner": "গত মাসের রিক্যাপ তৈরি",
-    "recapBannerClose": "নোটিশ বন্ধ করুন"
+    "recapBannerClose": "নোটিশ বন্ধ করুন",
+    "select": "বাছুন",
+    "makeRecap": "রিক্যাপ বানান",
+    "recapGuide": "আপনার ড্রাইভ বাড়ছে। সেগুলো দিয়ে রিক্যাপ ভিডিও বানান"
   },
   "recap": {
     "play": "চালান",
@@ -51,7 +54,6 @@
     "tabColor": "রং",
     "tabEffect": "ইফেক্ট",
     "tabText": "লেখা",
-    "tabPeriod": "তারিখ",
     "presetPlain": "সাদামাটা",
     "presetClassic": "ক্লাসিক",
     "presetVivid": "উজ্জ্বল",
@@ -87,7 +89,7 @@
     "commentField": "এক লাইনের মন্তব্য",
     "commentPlaceholder": "শেষ স্ক্রিনে দেখা যাবে। না চাইলে ফাঁকা রাখুন।",
     "brand": "DriveLog দেখান",
-    "custom": "কাস্টম",
+    "custom": "তারিখ বাছুন",
     "customHint": "প্রথম দিনে, তারপর শেষ দিনে ট্যাপ করুন।",
     "previousMonth": "আগের মাস",
     "nextMonth": "পরের মাস",
@@ -103,7 +105,16 @@
     "replay": "শুরু থেকে চালান",
     "map": "মানচিত্র",
     "mapFailed": "মানচিত্র লোড হয়নি, তাই ভিডিওটি মানচিত্র ছাড়াই বানানো হয়েছে।",
-    "empty": "এই সময়ে কোনো ড্রাইভ নেই"
+    "empty": "এই সময়ে কোনো ড্রাইভ নেই",
+    "sourceTitle": "কী দিয়ে বানাবেন?",
+    "pickDrives": "ড্রাইভ বাছুন",
+    "picked": "বাছাই করা ড্রাইভ: %{count}",
+    "selected": "%{count}টি বাছা হয়েছে",
+    "selectAll": "সব বাছুন",
+    "clearSelection": "বাছাই মুছুন",
+    "usePicked": "এই ড্রাইভগুলো ব্যবহার করুন",
+    "next": "সাজান",
+    "change": "বদলান"
   },
   "record": {
     "recording": "রেকর্ড হচ্ছে",
@@ -160,7 +171,8 @@
     "editTitleHint": "সময় অনুযায়ী স্বয়ংক্রিয় শিরোনামে ফিরতে ফাঁকা রাখুন।",
     "editTitlePlaceholder": "যেমন: দুপুরের খাবারের ড্রাইভ",
     "saveTitle": "সেভ করুন",
-    "resetTitle": "স্বয়ংক্রিয় শিরোনামে ফিরুন"
+    "resetTitle": "স্বয়ংক্রিয় শিরোনামে ফিরুন",
+    "recap": "এই ড্রাইভের রিক্যাপ"
   },
   "chart": {
     "title": "গতি",

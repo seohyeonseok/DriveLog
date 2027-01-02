@@ -226,6 +226,16 @@ export function closeRecapBanner(month: string) {
   );
 }
 
+const RECAP_GUIDE_KEY = 'recapGuideClosed';
+
+/** 리캡 안내 카드를 닫았는지. 한 번 닫으면 다시 보여주지 않는다. */
+export const isRecapGuideClosed = (): boolean =>
+  db.getFirstSync<{ value: string }>('SELECT value FROM settings WHERE key = ?', RECAP_GUIDE_KEY) !== null;
+
+export function closeRecapGuide() {
+  db.runSync("INSERT OR IGNORE INTO settings (key, value) VALUES (?, '1')", RECAP_GUIDE_KEY);
+}
+
 const RECAP_STYLE_KEY = 'recapStyle';
 
 /** 리캡 영상 꾸미기. 다음 리캡에도 이어서 쓴다. */

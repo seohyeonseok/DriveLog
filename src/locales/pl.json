@@ -40,7 +40,10 @@
     "monthCaption": "Droga tego miesiąca",
     "recapButton": "Utwórz film z podsumowaniem: %{month}",
     "recapBanner": "Podsumowanie zeszłego miesiąca jest gotowe",
-    "recapBannerClose": "Zamknij powiadomienie"
+    "recapBannerClose": "Zamknij powiadomienie",
+    "select": "Wybierz",
+    "makeRecap": "Utwórz podsumowanie",
+    "recapGuide": "Przejazdów przybywa. Zrób z nich film z podsumowaniem"
   },
   "recap": {
     "play": "Odtwórz",
@@ -51,7 +54,6 @@
     "tabColor": "Kolor",
     "tabEffect": "Efekty",
     "tabText": "Tekst",
-    "tabPeriod": "Daty",
     "presetPlain": "Prosty",
     "presetClassic": "Klasyczny",
     "presetVivid": "Żywy",
@@ -87,7 +89,7 @@
     "commentField": "Komentarz w jednym wierszu",
     "commentPlaceholder": "Widoczny na ostatnim ekranie. Zostaw puste, aby go pominąć.",
     "brand": "Pokaż DriveLog",
-    "custom": "Własne",
+    "custom": "Wybierz daty",
     "customHint": "Stuknij pierwszy dzień, a potem ostatni.",
     "previousMonth": "Poprzedni miesiąc",
     "nextMonth": "Następny miesiąc",
@@ -103,7 +105,16 @@
     "replay": "Odtwórz od początku",
     "map": "Mapa",
     "mapFailed": "Nie udało się wczytać mapy, więc film powstał bez niej.",
-    "empty": "Brak przejazdów w tym okresie"
+    "empty": "Brak przejazdów w tym okresie",
+    "sourceTitle": "Z czego zrobić film?",
+    "pickDrives": "Wybierz przejazdy",
+    "picked": "Wybrane przejazdy: %{count}",
+    "selected": "Wybrano: %{count}",
+    "selectAll": "Zaznacz wszystko",
+    "clearSelection": "Wyczyść wybór",
+    "usePicked": "Użyj tych przejazdów",
+    "next": "Dostosuj",
+    "change": "Zmień"
   },
   "record": {
     "recording": "Nagrywanie",
@@ -160,7 +171,8 @@
     "editTitleHint": "Zostaw puste, aby wrócić do automatycznego tytułu zależnego od pory dnia.",
     "editTitlePlaceholder": "np. Jazda na lunch",
     "saveTitle": "Zapisz",
-    "resetTitle": "Przywróć tytuł automatyczny"
+    "resetTitle": "Przywróć tytuł automatyczny",
+    "recap": "Podsumuj ten przejazd"
   },
   "chart": {
     "title": "Prędkość",

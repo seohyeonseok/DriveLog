@@ -40,7 +40,10 @@
     "monthCaption": "הדרך של החודש",
     "recapButton": "יצירת סרטון סיכום ל%{month}",
     "recapBanner": "סיכום החודש שעבר מוכן",
-    "recapBannerClose": "סגירת ההודעה"
+    "recapBannerClose": "סגירת ההודעה",
+    "select": "בחירה",
+    "makeRecap": "יצירת סיכום",
+    "recapGuide": "הנסיעות שלך מצטברות. אפשר להפוך אותן לסרטון סיכום"
   },
   "recap": {
     "play": "הפעלה",
@@ -51,7 +54,6 @@
     "tabColor": "צבע",
     "tabEffect": "אפקטים",
     "tabText": "טקסט",
-    "tabPeriod": "תאריכים",
     "presetPlain": "נקי",
     "presetClassic": "קלאסי",
     "presetVivid": "תוסס",
@@ -87,7 +89,7 @@
     "commentField": "הערה בשורה אחת",
     "commentPlaceholder": "מוצגת במסך האחרון. השאירו ריק אם אין צורך.",
     "brand": "הצגת DriveLog",
-    "custom": "מותאם",
+    "custom": "בחירת תאריכים",
     "customHint": "הקישו על היום הראשון ואז על האחרון.",
     "previousMonth": "החודש הקודם",
     "nextMonth": "החודש הבא",
@@ -103,7 +105,16 @@
     "replay": "הפעלה מההתחלה",
     "map": "מפה",
     "mapFailed": "לא ניתן היה לטעון את המפה, ולכן הסרטון נוצר בלעדיה.",
-    "empty": "אין נסיעות בתקופה הזו"
+    "empty": "אין נסיעות בתקופה הזו",
+    "sourceTitle": "במה להשתמש?",
+    "pickDrives": "בחירת נסיעות",
+    "picked": "נסיעות שנבחרו: %{count}",
+    "selected": "נבחרו: %{count}",
+    "selectAll": "בחירת הכול",
+    "clearSelection": "ניקוי הבחירה",
+    "usePicked": "שימוש בנסיעות האלה",
+    "next": "התאמה אישית",
+    "change": "שינוי"
   },
   "record": {
     "recording": "מקליט",
@@ -160,7 +171,8 @@
     "editTitleHint": "השאירו ריק כדי לחזור לכותרת האוטומטית לפי שעת היום.",
     "editTitlePlaceholder": "לדוגמה: נסיעת צהריים",
     "saveTitle": "שמירה",
-    "resetTitle": "חזרה לכותרת האוטומטית"
+    "resetTitle": "חזרה לכותרת האוטומטית",
+    "recap": "סיכום הנסיעה הזו"
   },
   "chart": {
     "title": "מהירות",

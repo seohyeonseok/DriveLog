@@ -26,6 +26,22 @@ export function periodRange(period: RecapPeriod, now: Date): Range {
 export const inRange = <T extends { startedAt: number }>(drives: T[], { start, end }: Range) =>
   drives.filter((d) => d.startedAt >= start && d.startedAt < end);
 
+/** 리캡을 만들 것. ids가 있으면 그 기록만, 없으면 기간의 모든 기록을 쓴다. */
+export type RecapSource = { range: Range; ids: number[] | null };
+
+/** 직접 고른 기록들. 기간은 첫 기록의 날부터 마지막 기록의 날까지다. 지워진 기록은 빼고, 하나도 없으면 null */
+export function pickedSource(drives: { id: number; startedAt: number }[], ids: ReadonlySet<number>): RecapSource | null {
+  const picked = drives.filter((d) => ids.has(d.id)).sort((a, b) => a.startedAt - b.startedAt);
+  if (picked.length === 0) return null;
+  return {
+    range: dayRange(new Date(picked[0].startedAt), new Date(picked[picked.length - 1].startedAt)),
+    ids: picked.map((d) => d.id),
+  };
+}
+
+/** 이 횟수를 넘으면 홈에서 리캡을 한 번 안내한다 */
+export const needsRecapGuide = (count: number) => count > RECAP_MIN_DRIVES;
+
 /** 직접 고른 시작일부터 종료일까지. 두 날을 모두 포함한다. */
 export function dayRange(first: Date, last: Date): Range {
   const day = (d: Date, add: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + add).getTime();
@@ -331,8 +347,10 @@ export type RecapPlan = {
 export function planRecap(
   drives: RecapDrive[],
   project: (p: LatLon) => XYPoint,
-  /** 기간 시작 전에 달린 길. 계획하면서 이번 기간의 길도 더해진다. 이전 기록이 없으면(첫 달) null이고 구분하지 않는다. */
-  visited: VisitedRoads | null
+  /** 먼저 달린 길. 계획하면서 이번 길도 더해진다. 리캡에 없는 이전 기록이 없으면(첫 달) null이고 구분하지 않는다. */
+  visited: VisitedRoads | null,
+  /** 고른 기록 사이에 달렸지만 고르지 않은 길. 날짜순이며, 그리지 않고 처음 간 길을 가릴 때만 쓴다. */
+  skipped: { startedAt: number; track: Track }[] = []
 ): RecapPlan | null {
   const ordered = [...drives].sort((a, b) => a.startedAt - b.startedAt);
   const raw = ordered.map((d) => d.points.map(project));
@@ -344,6 +362,7 @@ export function planRecap(
 
   const times = unitTimes(units.map((ids) => ids.reduce((s, i) => s + ordered[i].distanceM, 0)));
   const planned: PlannedDrive[] = [];
+  let passed = 0;
   const trail: Trail = [];
   const tips: (XYPoint | null)[] = Array.from({ length: Math.round(recapSeconds(ordered.length) * FPS) + 1 }, () => null);
   units.forEach((ids, u) => {
@@ -360,6 +379,7 @@ export function planRecap(
       const track = toTrack(raw[i], step);
       const length = trackLength(track);
       const ratio = trackLength(fine) > 0 ? length / trackLength(fine) : 0;
+      while (passed < skipped.length && skipped[passed].startedAt < d.startedAt) visited?.add(skipped[passed++].track);
       const fresh = (visited?.newStretches(fine) ?? []).map(([a, b]): [number, number] => [a * ratio, b * ratio]);
       // 같은 기간에 다시 간 길은 평소 밝기로 그린다
       visited?.add(fine);

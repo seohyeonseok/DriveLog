@@ -40,7 +40,10 @@
     "monthCaption": "Shu oyning yo‘li",
     "recapButton": "%{month} uchun yakuniy video yaratish",
     "recapBanner": "O‘tgan oy yakuni tayyor",
-    "recapBannerClose": "Bildirishnomani yopish"
+    "recapBannerClose": "Bildirishnomani yopish",
+    "select": "Tanlash",
+    "makeRecap": "Yakun yaratish",
+    "recapGuide": "Safarlaringiz ko‘paymoqda. Ulardan yakuniy video yarating"
   },
   "recap": {
     "play": "Ijro etish",
@@ -51,7 +54,6 @@
     "tabColor": "Rang",
     "tabEffect": "Effektlar",
     "tabText": "Matn",
-    "tabPeriod": "Sanalar",
     "presetPlain": "Oddiy",
     "presetClassic": "Klassik",
     "presetVivid": "Yorqin",
@@ -87,7 +89,7 @@
     "commentField": "Bir qatorli izoh",
     "commentPlaceholder": "Oxirgi ekranda ko‘rinadi. Kerak bo‘lmasa, bo‘sh qoldiring.",
     "brand": "DriveLog ko‘rsatilsin",
-    "custom": "Boshqa",
+    "custom": "Sanalarni tanlash",
     "customHint": "Avval birinchi, keyin oxirgi kunga bosing.",
     "previousMonth": "Oldingi oy",
     "nextMonth": "Keyingi oy",
@@ -103,7 +105,16 @@
     "replay": "Boshidan ijro etish",
     "map": "Xarita",
     "mapFailed": "Xarita yuklanmadi, shuning uchun video xaritasiz yaratildi.",
-    "empty": "Bu davrda safarlar yo‘q"
+    "empty": "Bu davrda safarlar yo‘q",
+    "sourceTitle": "Nimadan foydalanamiz?",
+    "pickDrives": "Safarlarni tanlash",
+    "picked": "Tanlangan safarlar: %{count}",
+    "selected": "%{count} ta tanlandi",
+    "selectAll": "Hammasini tanlash",
+    "clearSelection": "Tanlovni tozalash",
+    "usePicked": "Shu safarlardan foydalanish",
+    "next": "Sozlash",
+    "change": "O‘zgartirish"
   },
   "record": {
     "recording": "Yozilmoqda",
@@ -160,7 +171,8 @@
     "editTitleHint": "Kun vaqtiga mos avtomatik sarlavhaga qaytish uchun bo‘sh qoldiring.",
     "editTitlePlaceholder": "mas. Tushlik safari",
     "saveTitle": "Saqlash",
-    "resetTitle": "Avtomatik sarlavhaga qaytish"
+    "resetTitle": "Avtomatik sarlavhaga qaytish",
+    "recap": "Shu safar yakuni"
   },
   "chart": {
     "title": "Tezlik",

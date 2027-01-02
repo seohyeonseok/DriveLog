@@ -1,6 +1,7 @@
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { router, Stack, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import {
+  BackHandler,
   FlatList,
   Image,
   Pressable,
@@ -13,14 +14,23 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { Text } from '@/components/Text';
 import { DriveCover } from '@/components/DriveCover';
+import { CheckMark, toggled, useSelectedLabel } from '@/components/DrivePicker';
 import { HomeMap } from '@/components/HomeMap';
 import { arrow, Button, BUTTON_HEIGHT, Card, Stat } from '@/components/ui';
 import { coverHeightFor } from '@/lib/coverImage';
-import { closeRecapBanner, getActiveDrive, getClosedRecapBanner, listDrives, type Drive } from '@/lib/db';
+import {
+  closeRecapBanner,
+  closeRecapGuide,
+  getActiveDrive,
+  getClosedRecapBanner,
+  isRecapGuideClosed,
+  listDrives,
+  type Drive,
+} from '@/lib/db';
 import { listDriveCovers, type DriveCoverImage } from '@/lib/driveCover';
 import { formatDuration } from '@/lib/format';
 import { driveTitle, useI18n } from '@/lib/i18n';
-import { bannerKey, periodRange, suggestedPeriod, type RecapPeriod } from '@/lib/recap';
+import { bannerKey, needsRecapGuide, periodRange, suggestedPeriod, type RecapPeriod } from '@/lib/recap';
 import { colors, fonts } from '@/theme';
 
 function Header({ drives }: { drives: Drive[] }) {
@@ -29,11 +39,30 @@ function Header({ drives }: { drives: Drive[] }) {
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
   const month = drives.filter((d) => d.startedAt >= monthStart);
   const recap = suggestedPeriod(drives, now);
+  const [bannerClosed, setBannerClosed] = useState(() => getClosedRecapBanner() === bannerKey(now));
+  const [guideClosed, setGuideClosed] = useState(isRecapGuideClosed);
+  const closeBanner = () => {
+    closeRecapBanner(bannerKey(now));
+    setBannerClosed(true);
+  };
+  const closeGuide = () => {
+    closeRecapGuide();
+    setGuideClosed(true);
+  };
+  const showBanner = recap === 'lastMonth' && !bannerClosed;
   const sum = (pick: (d: Drive) => number) => month.reduce((s, d) => s + pick(d), 0);
 
   return (
     <View style={{ gap: 14 }}>
-      {recap === 'lastMonth' && <RecapBanner month={bannerKey(now)} />}
+      {showBanner && <RecapBanner text={t('home.recapBanner')} onOpen={() => openRecap({ period: 'lastMonth' })} onClose={closeBanner} />}
+      {/* 두 배너가 겹치면 월초 배너를 먼저 보여 준다 */}
+      {!showBanner && !guideClosed && needsRecapGuide(drives.length) && (
+        <RecapBanner
+          text={t('home.recapGuide')}
+          onOpen={() => openRecap(recap ? { period: recap } : { drives: drives.map((d) => d.id).join() })}
+          onClose={closeGuide}
+        />
+      )}
       <View>
         <Text style={styles.eyebrow}>{t('home.feedTitle')}</Text>
         <Text style={styles.greeting}>{t('home.greeting')}</Text>
@@ -54,7 +83,7 @@ function Header({ drives }: { drives: Drive[] }) {
             <Button
               label={t('home.recapButton', { month: fmt.month(periodRange(recap, now).start) })}
               variant="secondary"
-              onPress={() => openRecap(recap)}
+              onPress={() => openRecap({ period: recap })}
               style={styles.recapButton}
             />
           )}
@@ -64,37 +93,46 @@ function Header({ drives }: { drives: Drive[] }) {
   );
 }
 
-const openRecap = (period: RecapPeriod) => router.push({ pathname: '/recap', params: { period } });
+const openRecap = (params: { period: RecapPeriod } | { drives: string }) => router.push({ pathname: '/recap', params });
 
-/** 달이 바뀌면 한 번 알린다. 닫거나 눌러서 보면 그 달에는 다시 나오지 않는다. */
-function RecapBanner({ month }: { month: string }) {
+/** 리캡을 알리는 띠. 닫거나 눌러서 보면 다시 나오지 않는다. */
+function RecapBanner({ text, onOpen, onClose }: { text: string; onOpen: () => void; onClose: () => void }) {
   const { t } = useI18n();
-  const [closed, setClosed] = useState(() => getClosedRecapBanner() === month);
-  if (closed) return null;
-  const close = () => {
-    closeRecapBanner(month);
-    setClosed(true);
-  };
   return (
     <View style={styles.banner}>
       <Pressable
         accessibilityRole="button"
         onPress={() => {
-          close();
-          openRecap('lastMonth');
+          onClose();
+          onOpen();
         }}
         style={styles.bannerBody}>
-        <Text style={styles.bannerText}>{t('home.recapBanner')}</Text>
+        <Text style={styles.bannerText}>{text}</Text>
         <Text style={styles.bannerText}>{arrow('forward')}</Text>
       </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('home.recapBannerClose')} onPress={close} style={styles.bannerClose}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('home.recapBannerClose')} onPress={onClose} style={styles.bannerClose}>
         <Text style={styles.bannerCloseText}>✕</Text>
       </Pressable>
     </View>
   );
 }
 
-function DriveCard({ drive, width, cover }: { drive: Drive; width: number; cover?: DriveCoverImage }) {
+function DriveCard({
+  drive,
+  width,
+  cover,
+  checked,
+  onPress,
+  onLongPress,
+}: {
+  drive: Drive;
+  width: number;
+  cover?: DriveCoverImage;
+  /** 고르는 중이 아니면 undefined */
+  checked?: boolean;
+  onPress: () => void;
+  onLongPress: () => void;
+}) {
   const { t, fmt } = useI18n();
   const distance = fmt.distance(drive.distanceM);
   const title = driveTitle(t, drive);
@@ -106,10 +144,12 @@ function DriveCard({ drive, width, cover }: { drive: Drive; width: number; cover
 
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={checked === undefined ? 'button' : 'checkbox'}
+      accessibilityState={checked === undefined ? undefined : { checked }}
       accessibilityLabel={`${title}, ${fmt.date(drive.startedAt)}, ${distance.value} ${distance.unit}`}
-      onPress={() => router.push({ pathname: '/drive/[id]', params: { id: drive.id } })}
-      style={({ pressed }) => [styles.driveCard, pressed && { opacity: 0.88 }]}>
+      onPress={onPress}
+      onLongPress={onLongPress}
+      style={({ pressed }) => [styles.driveCard, checked && styles.driveCardChecked, pressed && { opacity: 0.88 }]}>
       {image ? (
         // 공유 카드 자체가 커버다. 제목이 박힌 카드는 아래 메타를 또 붙이지 않는다.
         // 이미지에 제목이 없으면 아래 줄에 날짜·제목·거리·시간을 적는다.
@@ -158,6 +198,11 @@ function DriveCard({ drive, width, cover }: { drive: Drive; width: number; cover
         <Text style={styles.arrow}>{arrow('forward')}</Text>
       </View>
       )}
+      {checked !== undefined && (
+        <View style={styles.cardCheck}>
+          <CheckMark checked={checked} />
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -179,6 +224,7 @@ function TitleShade({ width, height }: { width: number; height: number }) {
 }
 
 const START_BOTTOM = 20;
+const NONE: ReadonlySet<number> = new Set();
 
 export default function Home() {
   const { t } = useI18n();
@@ -187,6 +233,10 @@ export default function Home() {
   const [drives, setDrives] = useState<Drive[]>([]);
   const [active, setActive] = useState(false);
   const [covers, setCovers] = useState<Record<number, DriveCoverImage>>({});
+  /** 리캡에 넣으려고 고른 기록. 고르는 중이 아니면 null */
+  const [selected, setSelected] = useState<ReadonlySet<number> | null>(null);
+  const selecting = selected !== null;
+  const selectedLabel = useSelectedLabel(drives, selected ?? NONE);
   const lastPoint = drives[0]?.route.at(-1);
 
   useFocusEffect(
@@ -194,11 +244,37 @@ export default function Home() {
       setDrives(listDrives());
       setCovers(listDriveCovers());
       setActive(getActiveDrive() !== null);
+      // 리캡을 만들러 나갔다 오면 선택을 푼다
+      return () => setSelected(null);
     }, [])
   );
 
+  // Android 뒤로 가기는 앱을 닫기 전에 선택부터 푼다
+  useEffect(() => {
+    if (!selecting) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setSelected(null);
+      return true;
+    });
+    return () => sub.remove();
+  }, [selecting]);
+
+  const toggle = (id: number) => setSelected((ids) => toggled(ids ?? NONE, id));
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <Stack.Screen
+        options={{
+          headerRight:
+            drives.length > 0
+              ? () => (
+                  <Pressable accessibilityRole="button" onPress={() => setSelected(selecting ? null : new Set())} hitSlop={8} style={styles.select}>
+                    <Text style={styles.selectText}>{t(selecting ? 'common.cancel' : 'home.select')}</Text>
+                  </Pressable>
+                )
+              : undefined,
+        }}
+      />
       <View style={styles.backdrop}>
         <HomeMap
           width={window.width}
@@ -211,19 +287,38 @@ export default function Home() {
         contentInsetAdjustmentBehavior="automatic"
         data={drives}
         keyExtractor={(d) => String(d.id)}
-        renderItem={({ item }) => <DriveCard drive={item} width={window.width - 34} cover={covers[item.id]} />}
+        extraData={selected}
+        renderItem={({ item }) => (
+          <DriveCard
+            drive={item}
+            width={window.width - 34}
+            cover={covers[item.id]}
+            checked={selected?.has(item.id)}
+            onPress={() => (selecting ? toggle(item.id) : router.push({ pathname: '/drive/[id]', params: { id: item.id } }))}
+            onLongPress={() => toggle(item.id)}
+          />
+        )}
         contentContainerStyle={{
           padding: 16,
           gap: 16,
-          paddingBottom: insets.bottom + 104,
+          paddingBottom: insets.bottom + (selecting ? 148 : 104),
         }}
         ListHeaderComponent={<Header drives={drives} />}
       />
-      <Button
-        label={t(active ? 'home.resume' : 'home.start')}
-        onPress={() => router.push('/record')}
-        style={[styles.start, { bottom: insets.bottom + START_BOTTOM }]}
-      />
+      {selected ? (
+        <View style={[styles.selection, { paddingBottom: insets.bottom + START_BOTTOM }]}>
+          <Text style={styles.selectionText} accessibilityLiveRegion="polite">
+            {selectedLabel}
+          </Text>
+          <Button label={t('home.makeRecap')} onPress={() => openRecap({ drives: [...selected].join() })} disabled={selected.size === 0} />
+        </View>
+      ) : (
+        <Button
+          label={t(active ? 'home.resume' : 'home.start')}
+          onPress={() => router.push('/record')}
+          style={[styles.start, { bottom: insets.bottom + START_BOTTOM }]}
+        />
+      )}
     </View>
   );
 }
@@ -272,6 +367,23 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 10 },
     elevation: 5,
   },
+  driveCardChecked: { borderColor: colors.cream },
+  cardCheck: { position: 'absolute', top: 14, end: 14 },
+  select: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 10 },
+  selectText: { color: colors.text, fontFamily: fonts.bold, fontSize: 16 },
+  selection: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    gap: 10,
+    paddingHorizontal: 20,
+    paddingTop: 14,
+    backgroundColor: colors.bgElevated,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
+  selectionText: { color: colors.text, fontFamily: fonts.bold, fontSize: 16, textAlign: 'center' },
   coverText: { position: 'absolute', left: 18, right: 18, bottom: 16 },
   coverDate: {
     color: 'rgba(255,247,234,0.88)',

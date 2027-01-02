@@ -40,7 +40,10 @@
     "monthCaption": "Jalan bulan ini",
     "recapButton": "Buat video imbasan %{month}",
     "recapBanner": "Imbasan bulan lalu sudah siap",
-    "recapBannerClose": "Tutup pemberitahuan"
+    "recapBannerClose": "Tutup pemberitahuan",
+    "select": "Pilih",
+    "makeRecap": "Buat imbasan",
+    "recapGuide": "Perjalanan anda semakin banyak. Jadikan video imbasan"
   },
   "recap": {
     "play": "Main",
@@ -51,7 +54,6 @@
     "tabColor": "Warna",
     "tabEffect": "Kesan",
     "tabText": "Teks",
-    "tabPeriod": "Tarikh",
     "presetPlain": "Ringkas",
     "presetClassic": "Klasik",
     "presetVivid": "Terang",
@@ -87,7 +89,7 @@
     "commentField": "Komen satu baris",
     "commentPlaceholder": "Dipaparkan pada skrin terakhir. Biarkan kosong jika tidak perlu.",
     "brand": "Tunjukkan DriveLog",
-    "custom": "Tersuai",
+    "custom": "Pilih tarikh",
     "customHint": "Ketik hari pertama, kemudian hari terakhir.",
     "previousMonth": "Bulan sebelumnya",
     "nextMonth": "Bulan berikutnya",
@@ -103,7 +105,16 @@
     "replay": "Main dari mula",
     "map": "Peta",
     "mapFailed": "Peta tidak dapat dimuatkan, jadi video dibuat tanpa peta.",
-    "empty": "Tiada perjalanan dalam tempoh ini"
+    "empty": "Tiada perjalanan dalam tempoh ini",
+    "sourceTitle": "Mahu guna apa?",
+    "pickDrives": "Pilih perjalanan",
+    "picked": "Perjalanan pilihan: %{count}",
+    "selected": "%{count} dipilih",
+    "selectAll": "Pilih semua",
+    "clearSelection": "Kosongkan pilihan",
+    "usePicked": "Guna perjalanan ini",
+    "next": "Sesuaikan",
+    "change": "Tukar"
   },
   "record": {
     "recording": "Merakam",
@@ -160,7 +171,8 @@
     "editTitleHint": "Biarkan kosong untuk kembali ke tajuk automatik mengikut waktu.",
     "editTitlePlaceholder": "cth. Pemanduan tengah hari",
     "saveTitle": "Simpan",
-    "resetTitle": "Kembali ke tajuk automatik"
+    "resetTitle": "Kembali ke tajuk automatik",
+    "recap": "Imbasan perjalanan ini"
   },
   "chart": {
     "title": "Kelajuan",

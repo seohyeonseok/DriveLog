@@ -40,7 +40,10 @@
     "monthCaption": "本月的路",
     "recapButton": "制作%{month}回顾视频",
     "recapBanner": "上个月的回顾已准备好",
-    "recapBannerClose": "关闭横幅"
+    "recapBannerClose": "关闭横幅",
+    "select": "选择",
+    "makeRecap": "制作回顾",
+    "recapGuide": "记录越来越多了，做成回顾视频吧"
   },
   "recap": {
     "play": "播放",
@@ -51,7 +54,6 @@
     "tabColor": "颜色",
     "tabEffect": "效果",
     "tabText": "文字",
-    "tabPeriod": "日期",
     "presetPlain": "素雅",
     "presetClassic": "经典",
     "presetVivid": "绚丽",
@@ -87,7 +89,7 @@
     "commentField": "一句话留言",
     "commentPlaceholder": "显示在最后一个画面。留空则不显示。",
     "brand": "显示 DriveLog",
-    "custom": "自定义",
+    "custom": "选择日期",
     "customHint": "请依次点按开始日期和结束日期。",
     "previousMonth": "上个月",
     "nextMonth": "下个月",
@@ -103,7 +105,16 @@
     "replay": "从头播放",
     "map": "地图",
     "mapFailed": "无法加载地图，已制作不含地图的视频。",
-    "empty": "这段时间没有记录"
+    "empty": "这段时间没有记录",
+    "sourceTitle": "用什么来制作？",
+    "pickDrives": "选择记录",
+    "picked": "已选的%{count}条记录",
+    "selected": "已选%{count}条",
+    "selectAll": "全选此月",
+    "clearSelection": "取消选择",
+    "usePicked": "用这些记录制作",
+    "next": "自定义样式",
+    "change": "更改"
   },
   "record": {
     "recording": "正在记录",
@@ -160,7 +171,8 @@
     "editTitleHint": "留空则恢复为按出发时段自动生成的标题。",
     "editTitlePlaceholder": "例如：午间驾驶",
     "saveTitle": "保存",
-    "resetTitle": "恢复自动标题"
+    "resetTitle": "恢复自动标题",
+    "recap": "用此记录制作回顾"
   },
   "chart": {
     "title": "速度",

@@ -40,7 +40,10 @@
     "monthCaption": "Barabara ya mwezi huu",
     "recapButton": "Tengeneza video ya muhtasari wa %{month}",
     "recapBanner": "Muhtasari wa mwezi uliopita uko tayari",
-    "recapBannerClose": "Funga arifa"
+    "recapBannerClose": "Funga arifa",
+    "select": "Chagua",
+    "makeRecap": "Tengeneza muhtasari",
+    "recapGuide": "Safari zako zinaongezeka. Zifanye ziwe video ya muhtasari"
   },
   "recap": {
     "play": "Cheza",
@@ -51,7 +54,6 @@
     "tabColor": "Rangi",
     "tabEffect": "Madoido",
     "tabText": "Maandishi",
-    "tabPeriod": "Tarehe",
     "presetPlain": "Rahisi",
     "presetClassic": "Kawaida",
     "presetVivid": "Angavu",
@@ -87,7 +89,7 @@
     "commentField": "Maoni ya mstari mmoja",
     "commentPlaceholder": "Huonekana kwenye skrini ya mwisho. Acha wazi kama huhitaji.",
     "brand": "Onyesha DriveLog",
-    "custom": "Maalum",
+    "custom": "Chagua tarehe",
     "customHint": "Gusa siku ya kwanza, kisha ya mwisho.",
     "previousMonth": "Mwezi uliotangulia",
     "nextMonth": "Mwezi unaofuata",
@@ -103,7 +105,16 @@
     "replay": "Cheza kutoka mwanzo",
     "map": "Ramani",
     "mapFailed": "Ramani haikupakia, kwa hivyo video imetengenezwa bila ramani.",
-    "empty": "Hakuna safari katika kipindi hiki"
+    "empty": "Hakuna safari katika kipindi hiki",
+    "sourceTitle": "Tutumie nini?",
+    "pickDrives": "Chagua safari",
+    "picked": "Safari zilizochaguliwa: %{count}",
+    "selected": "%{count} zimechaguliwa",
+    "selectAll": "Chagua zote",
+    "clearSelection": "Futa uteuzi",
+    "usePicked": "Tumia safari hizi",
+    "next": "Geuza kukufaa",
+    "change": "Badilisha"
   },
   "record": {
     "recording": "Inarekodi",
@@ -160,7 +171,8 @@
     "editTitleHint": "Acha wazi ili kurudi kwenye kichwa cha kiotomatiki kulingana na wakati.",
     "editTitlePlaceholder": "k.m. Safari ya chakula cha mchana",
     "saveTitle": "Hifadhi",
-    "resetTitle": "Rudisha kichwa cha kiotomatiki"
+    "resetTitle": "Rudisha kichwa cha kiotomatiki",
+    "recap": "Muhtasari wa safari hii"
   },
   "chart": {
     "title": "Kasi",

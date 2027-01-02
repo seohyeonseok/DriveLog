@@ -40,7 +40,10 @@
     "monthCaption": "De weg van deze maand",
     "recapButton": "Terugblikvideo van %{month} maken",
     "recapBanner": "De terugblik van vorige maand is klaar",
-    "recapBannerClose": "Melding sluiten"
+    "recapBannerClose": "Melding sluiten",
+    "select": "Selecteer",
+    "makeRecap": "Terugblik maken",
+    "recapGuide": "Je ritten stapelen zich op. Maak er een terugblikvideo van"
   },
   "recap": {
     "play": "Afspelen",
@@ -51,7 +54,6 @@
     "tabColor": "Kleur",
     "tabEffect": "Effecten",
     "tabText": "Tekst",
-    "tabPeriod": "Datums",
     "presetPlain": "Sober",
     "presetClassic": "Klassiek",
     "presetVivid": "Levendig",
@@ -87,7 +89,7 @@
     "commentField": "Opmerking van één regel",
     "commentPlaceholder": "Staat op het laatste scherm. Laat leeg om niets te tonen.",
     "brand": "DriveLog tonen",
-    "custom": "Aangepast",
+    "custom": "Datums kiezen",
     "customHint": "Tik op de eerste dag en dan op de laatste.",
     "previousMonth": "Vorige maand",
     "nextMonth": "Volgende maand",
@@ -103,7 +105,16 @@
     "replay": "Vanaf het begin afspelen",
     "map": "Kaart",
     "mapFailed": "De kaart kon niet worden geladen, dus is de video zonder kaart gemaakt.",
-    "empty": "Geen ritten in deze periode"
+    "empty": "Geen ritten in deze periode",
+    "sourceTitle": "Wat wil je gebruiken?",
+    "pickDrives": "Ritten kiezen",
+    "picked": "Gekozen ritten: %{count}",
+    "selected": "%{count} geselecteerd",
+    "selectAll": "Alles selecteren",
+    "clearSelection": "Selectie wissen",
+    "usePicked": "Deze ritten gebruiken",
+    "next": "Aanpassen",
+    "change": "Wijzigen"
   },
   "record": {
     "recording": "Bezig met opnemen",
@@ -160,7 +171,8 @@
     "editTitleHint": "Laat leeg om terug te gaan naar de automatische titel op basis van het tijdstip.",
     "editTitlePlaceholder": "bijv. Lunchrit",
     "saveTitle": "Bewaren",
-    "resetTitle": "Terug naar automatische titel"
+    "resetTitle": "Terug naar automatische titel",
+    "recap": "Terugblik van deze rit"
   },
   "chart": {
     "title": "Snelheid",

@@ -40,7 +40,10 @@
     "monthCaption": "이번 달의 길",
     "recapButton": "%{month} 리캡 영상 만들기",
     "recapBanner": "지난달 리캡이 준비됐어요",
-    "recapBannerClose": "배너 닫기"
+    "recapBannerClose": "배너 닫기",
+    "select": "선택",
+    "makeRecap": "리캡 만들기",
+    "recapGuide": "기록이 쌓였어요. 리캡 영상으로 만들어 보세요"
   },
   "recap": {
     "play": "재생",
@@ -51,7 +54,6 @@
     "tabColor": "색상",
     "tabEffect": "이펙트",
     "tabText": "문구",
-    "tabPeriod": "기간",
     "presetPlain": "담백",
     "presetClassic": "기본 감성",
     "presetVivid": "화려",
@@ -87,7 +89,7 @@
     "commentField": "한 줄 코멘트",
     "commentPlaceholder": "마지막 화면에 들어가요. 비우면 없어요.",
     "brand": "DriveLog 표시",
-    "custom": "직접 선택",
+    "custom": "기간 직접 선택",
     "customHint": "시작일과 종료일을 차례로 눌러 주세요.",
     "previousMonth": "이전 달",
     "nextMonth": "다음 달",
@@ -103,7 +105,16 @@
     "replay": "처음부터 다시 보기",
     "map": "지도",
     "mapFailed": "지도를 불러오지 못해 지도 없이 만들었어요.",
-    "empty": "이 기간에는 기록이 없어요"
+    "empty": "이 기간에는 기록이 없어요",
+    "sourceTitle": "무엇으로 만들까요?",
+    "pickDrives": "기록 직접 선택",
+    "picked": "직접 선택한 %{count}개 기록",
+    "selected": "%{count}개 선택",
+    "selectAll": "이 달 전체 선택",
+    "clearSelection": "선택 해제",
+    "usePicked": "이 기록으로 만들기",
+    "next": "꾸미기",
+    "change": "바꾸기"
   },
   "record": {
     "recording": "기록 중",
@@ -160,7 +171,8 @@
     "editTitleHint": "비워 두면 출발 시간대에 맞는 자동 제목으로 돌아가요.",
     "editTitlePlaceholder": "예: 점심 드라이브",
     "saveTitle": "저장",
-    "resetTitle": "자동 제목으로 되돌리기"
+    "resetTitle": "자동 제목으로 되돌리기",
+    "recap": "이 기록으로 리캡"
   },
   "chart": {
     "title": "속도",

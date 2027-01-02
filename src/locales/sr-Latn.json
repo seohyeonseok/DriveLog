@@ -40,7 +40,10 @@
     "monthCaption": "Put ovog meseca",
     "recapButton": "Napravi video pregled: %{month}",
     "recapBanner": "Pregled prošlog meseca je spreman",
-    "recapBannerClose": "Zatvori obaveštenje"
+    "recapBannerClose": "Zatvori obaveštenje",
+    "select": "Izaberi",
+    "makeRecap": "Napravi pregled",
+    "recapGuide": "Vožnje se nakupljaju. Pretvorite ih u video pregled"
   },
   "recap": {
     "play": "Pusti",
@@ -51,7 +54,6 @@
     "tabColor": "Boja",
     "tabEffect": "Efekti",
     "tabText": "Tekst",
-    "tabPeriod": "Datumi",
     "presetPlain": "Jednostavan",
     "presetClassic": "Klasičan",
     "presetVivid": "Živopisan",
@@ -87,7 +89,7 @@
     "commentField": "Komentar u jednom redu",
     "commentPlaceholder": "Prikazuje se na poslednjem ekranu. Ostavite prazno ako ga ne želite.",
     "brand": "Prikaži DriveLog",
-    "custom": "Prilagođeno",
+    "custom": "Izaberi datume",
     "customHint": "Dodirnite prvi dan, pa poslednji.",
     "previousMonth": "Prethodni mesec",
     "nextMonth": "Sledeći mesec",
@@ -103,7 +105,16 @@
     "replay": "Pusti od početka",
     "map": "Mapa",
     "mapFailed": "Mapa nije mogla da se učita, pa je video napravljen bez nje.",
-    "empty": "Nema vožnji u ovom periodu"
+    "empty": "Nema vožnji u ovom periodu",
+    "sourceTitle": "Od čega napraviti video?",
+    "pickDrives": "Izaberi vožnje",
+    "picked": "Izabrane vožnje: %{count}",
+    "selected": "Izabrano: %{count}",
+    "selectAll": "Izaberi sve",
+    "clearSelection": "Poništi izbor",
+    "usePicked": "Koristi ove vožnje",
+    "next": "Prilagodi",
+    "change": "Promeni"
   },
   "record": {
     "recording": "Snimanje",
@@ -160,7 +171,8 @@
     "editTitleHint": "Ostavite prazno da se vrati automatski naslov prema dobu dana.",
     "editTitlePlaceholder": "npr. Vožnja na ručak",
     "saveTitle": "Sačuvaj",
-    "resetTitle": "Vrati automatski naslov"
+    "resetTitle": "Vrati automatski naslov",
+    "recap": "Pregled ove vožnje"
   },
   "chart": {
     "title": "Brzina",

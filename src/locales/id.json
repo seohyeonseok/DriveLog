@@ -40,7 +40,10 @@
     "monthCaption": "Jalan bulan ini",
     "recapButton": "Buat video rekap %{month}",
     "recapBanner": "Rekap bulan lalu sudah siap",
-    "recapBannerClose": "Tutup pemberitahuan"
+    "recapBannerClose": "Tutup pemberitahuan",
+    "select": "Pilih",
+    "makeRecap": "Buat rekap",
+    "recapGuide": "Perjalanan Anda makin banyak. Jadikan video rekap"
   },
   "recap": {
     "play": "Putar",
@@ -51,7 +54,6 @@
     "tabColor": "Warna",
     "tabEffect": "Efek",
     "tabText": "Teks",
-    "tabPeriod": "Tanggal",
     "presetPlain": "Polos",
     "presetClassic": "Klasik",
     "presetVivid": "Cerah",
@@ -87,7 +89,7 @@
     "commentField": "Komentar satu baris",
     "commentPlaceholder": "Tampil di layar terakhir. Kosongkan jika tidak perlu.",
     "brand": "Tampilkan DriveLog",
-    "custom": "Khusus",
+    "custom": "Pilih tanggal",
     "customHint": "Ketuk hari pertama, lalu hari terakhir.",
     "previousMonth": "Bulan sebelumnya",
     "nextMonth": "Bulan berikutnya",
@@ -103,7 +105,16 @@
     "replay": "Putar dari awal",
     "map": "Peta",
     "mapFailed": "Peta tidak dapat dimuat, jadi video dibuat tanpa peta.",
-    "empty": "Tidak ada perjalanan pada periode ini"
+    "empty": "Tidak ada perjalanan pada periode ini",
+    "sourceTitle": "Mau pakai apa?",
+    "pickDrives": "Pilih perjalanan",
+    "picked": "Perjalanan pilihan: %{count}",
+    "selected": "%{count} dipilih",
+    "selectAll": "Pilih semua",
+    "clearSelection": "Hapus pilihan",
+    "usePicked": "Gunakan perjalanan ini",
+    "next": "Sesuaikan",
+    "change": "Ubah"
   },
   "record": {
     "recording": "Merekam",
@@ -160,7 +171,8 @@
     "editTitleHint": "Kosongkan untuk kembali ke judul otomatis sesuai waktu.",
     "editTitlePlaceholder": "mis. Berkendara makan siang",
     "saveTitle": "Simpan",
-    "resetTitle": "Kembali ke judul otomatis"
+    "resetTitle": "Kembali ke judul otomatis",
+    "recap": "Rekap perjalanan ini"
   },
   "chart": {
     "title": "Kecepatan",

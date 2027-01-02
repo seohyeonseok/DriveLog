@@ -40,7 +40,10 @@
     "monthCaption": "የዚህ ወር መንገድ",
     "recapButton": "የ%{month} ማጠቃለያ ቪዲዮ ይስሩ",
     "recapBanner": "ያለፈው ወር ማጠቃለያ ዝግጁ ነው",
-    "recapBannerClose": "ማሳወቂያውን ዝጋ"
+    "recapBannerClose": "ማሳወቂያውን ዝጋ",
+    "select": "ይምረጡ",
+    "makeRecap": "ማጠቃለያ ይስሩ",
+    "recapGuide": "ጉዞዎችዎ እየበዙ ነው። የማጠቃለያ ቪዲዮ ይስሩባቸው"
   },
   "recap": {
     "play": "አጫውት",
@@ -51,7 +54,6 @@
     "tabColor": "ቀለም",
     "tabEffect": "ተጽዕኖዎች",
     "tabText": "ጽሑፍ",
-    "tabPeriod": "ቀኖች",
     "presetPlain": "ቀላል",
     "presetClassic": "ክላሲክ",
     "presetVivid": "ደማቅ",
@@ -87,7 +89,7 @@
     "commentField": "የአንድ መስመር አስተያየት",
     "commentPlaceholder": "በመጨረሻው ማያ ላይ ይታያል። ካልፈለጉ ባዶ ይተዉት።",
     "brand": "DriveLog አሳይ",
-    "custom": "ብጁ",
+    "custom": "ቀኖችን ይምረጡ",
     "customHint": "መጀመሪያ የመጀመሪያውን፣ ከዚያ የመጨረሻውን ቀን ይንኩ።",
     "previousMonth": "ያለፈው ወር",
     "nextMonth": "ቀጣይ ወር",
@@ -103,7 +105,16 @@
     "replay": "ከመጀመሪያው አጫውት",
     "map": "ካርታ",
     "mapFailed": "ካርታው ስላልተጫነ ቪዲዮው ያለ ካርታ ተሰርቷል።",
-    "empty": "በዚህ ጊዜ ውስጥ ጉዞ የለም"
+    "empty": "በዚህ ጊዜ ውስጥ ጉዞ የለም",
+    "sourceTitle": "በምን እንስራ?",
+    "pickDrives": "ጉዞዎችን ይምረጡ",
+    "picked": "የተመረጡ ጉዞዎች፦ %{count}",
+    "selected": "%{count} ተመርጠዋል",
+    "selectAll": "ሁሉንም ይምረጡ",
+    "clearSelection": "ምርጫን ያጽዱ",
+    "usePicked": "እነዚህን ጉዞዎች ይጠቀሙ",
+    "next": "ያስውቡ",
+    "change": "ይቀይሩ"
   },
   "record": {
     "recording": "እየቀረጸ ነው",
@@ -160,7 +171,8 @@
     "editTitleHint": "በሰዓቱ መሠረት ወደሚሰጠው ራስ-ሰር ርዕስ ለመመለስ ባዶ ይተዉት።",
     "editTitlePlaceholder": "ለምሳሌ የምሳ ጉዞ",
     "saveTitle": "አስቀምጥ",
-    "resetTitle": "ወደ ራስ-ሰር ርዕስ ተመለስ"
+    "resetTitle": "ወደ ራስ-ሰር ርዕስ ተመለስ",
+    "recap": "የዚህ ጉዞ ማጠቃለያ"
   },
   "chart": {
     "title": "ፍጥነት",

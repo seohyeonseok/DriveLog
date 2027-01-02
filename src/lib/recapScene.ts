@@ -37,6 +37,7 @@ import {
   VisitedRoads,
   type Range,
   type RecapPlan,
+  type RecapSource,
 } from './recap';
 import { FPS, STAGE as MAP, type Shot, type XYPoint } from './recapCamera';
 import {
@@ -88,25 +89,34 @@ const bounds = (route: Drive['route']) => {
   return b;
 };
 
-/** 기간의 주행을 읽어 계획을 세운다. 기록이 없으면 null */
-async function loadPlan(range: Range, signal: AbortSignal): Promise<{ plan: RecapPlan; world: World } | null> {
+/** 기간이나 고른 기록의 주행을 읽어 계획을 세운다. 기록이 없으면 null */
+async function loadPlan({ range, ids }: RecapSource, signal: AbortSignal): Promise<{ plan: RecapPlan; world: World } | null> {
   const all = listDrives();
-  const drives = inRange(all, range).filter((d) => d.route.length > 1);
+  const picked = ids && new Set(ids);
+  const drives = (picked ? all.filter((d) => picked.has(d.id)) : inRange(all, range)).filter((d) => d.route.length > 1);
   if (drives.length === 0) return null;
 
   const area = bounds(drives.flatMap((d) => d.route));
   const { project, world } = mapProjector({ lat: (area.minLat + area.maxLat) / 2, lon: (area.minLon + area.maxLon) / 2 });
 
-  const earlier = all.filter((d) => d.startedAt < range.start);
-  const visited = earlier.length > 0 ? new VisitedRoads() : null;
-  // 이번 기간에 달린 지역과 겹치는 예전 주행만 읽는다 (0.01도는 약 1km)
+  // 고르지 않은 기록도 먼저 달렸다면 처음 간 길이 아니다
+  const starts = drives.map((d) => d.startedAt);
+  const first = Math.min(...starts);
+  const last = Math.max(...starts);
+  const used = new Set(drives.map((d) => d.id));
+  const unused = all.filter((d) => !used.has(d.id) && d.startedAt < last).sort((a, b) => a.startedAt - b.startedAt);
+  const visited = unused.length > 0 ? new VisitedRoads() : null;
+  const skipped = [];
+  // 이번에 달린 지역과 겹치는 예전 주행만 읽는다 (0.01도는 약 1km)
   const overlaps = (d: Drive) => {
     const b = bounds(d.route);
     const m = 0.01;
     return b.minLat <= area.maxLat + m && b.maxLat >= area.minLat - m && b.minLon <= area.maxLon + m && b.maxLon >= area.minLon - m;
   };
-  for (const d of earlier.filter(overlaps)) {
-    visited?.add(toTrack(cleanPoints(getDriveTrack(d.id)).map(project), 10));
+  for (const d of unused.filter(overlaps)) {
+    const track = toTrack(cleanPoints(getDriveTrack(d.id)).map(project), 10);
+    if (d.startedAt < first) visited?.add(track);
+    else skipped.push({ startedAt: d.startedAt, track });
     await breathe();
     throwIfAborted(signal);
   }
@@ -117,7 +127,7 @@ async function loadPlan(range: Range, signal: AbortSignal): Promise<{ plan: Reca
     await breathe();
     throwIfAborted(signal);
   }
-  const plan = planRecap(withPoints, project, visited);
+  const plan = planRecap(withPoints, project, visited, skipped);
   return plan && { plan, world };
 }
 
@@ -158,8 +168,8 @@ const GROUP = 6;
 let lastId = 0;
 
 /** 꾸미기와 상관없이 한 번만 읽는 것. 설정을 바꿔도 다시 만들지 않는다. 기록이 없으면 null */
-export async function prepareRecap(range: Range, signal: AbortSignal) {
-  const loaded = await loadPlan(range, signal);
+export async function prepareRecap(source: RecapSource, signal: AbortSignal) {
+  const loaded = await loadPlan(source, signal);
   if (!loaded) return null;
   const { plan, world } = loaded;
   // 가장 긴 주행은 강조할 때 밝기가 달라져 따로 둔다
@@ -177,7 +187,7 @@ export async function prepareRecap(range: Range, signal: AbortSignal) {
   }
   return {
     id: ++lastId,
-    range,
+    source,
     plan,
     world,
     groups,
@@ -333,11 +343,11 @@ const shade = (look: Look, eraseOnly: boolean) =>
 // ── 장면 ──────────────────────────────────────────────
 
 /** 기간을 적는 말. 달이면 "2026년 12월", 직접 고른 날이면 "12월 1일 – 12월 15일" */
-export function periodLabel({ start, end }: Range, fmt: Localized['fmt'], now = new Date(), since = start) {
+export function periodLabel({ start, end }: Range, fmt: Localized['fmt'], now = new Date(), since = start, byMonth = true) {
   const first = new Date(start);
   const last = new Date(end - 1);
   const wholeMonth = first.getDate() === 1 && new Date(first.getFullYear(), first.getMonth() + 1, 1).getTime() === end;
-  if (wholeMonth) return fmt.monthYear(start);
+  if (wholeMonth && byMonth) return fmt.monthYear(start);
   // 최근 1년 안이면 월일만으로 헷갈리지 않는다
   const recent = now.getTime() - since < 365 * 86_400_000;
   const day = (d: Date) => (recent ? fmt.monthDay(d.getTime()) : fmt.yearMonthDay(d.getTime()));
@@ -402,7 +412,7 @@ function makeInk(text: string, typeface: SkTypeface, size: number, color: string
 
 /** 꾸미기 값을 입힌 장면. 가벼워서 설정을 바꿀 때마다 새로 만든다. */
 export function buildScene({
-  prepared: { id, range, plan, drives, groups },
+  prepared: { id, source, plan, drives, groups },
   map,
   style,
   texts,
@@ -440,7 +450,8 @@ export function buildScene({
     return { chars, unit, unitX: x + 18 };
   };
 
-  const period = periodLabel(range, fmt);
+  const { range, ids } = source;
+  const period = periodLabel(range, fmt, new Date(), range.start, !ids);
   // 기간이 1년 넘게 거슬러 가면 모든 날짜에 연도를 붙인다
   const days = (first: number, last: number) => periodLabel(dayRange(new Date(first), new Date(last)), fmt, new Date(), range.start);
   const unitLabel = (first: number, last: number) =>

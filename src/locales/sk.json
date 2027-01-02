@@ -40,7 +40,10 @@
     "monthCaption": "Cesta tohto mesiaca",
     "recapButton": "Vytvoriť video súhrn: %{month}",
     "recapBanner": "Súhrn za minulý mesiac je pripravený",
-    "recapBannerClose": "Zavrieť oznámenie"
+    "recapBannerClose": "Zavrieť oznámenie",
+    "select": "Vybrať",
+    "makeRecap": "Vytvoriť súhrn",
+    "recapGuide": "Jazdy pribúdajú. Urobte z nich video súhrn"
   },
   "recap": {
     "play": "Prehrať",
@@ -51,7 +54,6 @@
     "tabColor": "Farba",
     "tabEffect": "Efekty",
     "tabText": "Text",
-    "tabPeriod": "Obdobie",
     "presetPlain": "Striedmy",
     "presetClassic": "Klasický",
     "presetVivid": "Živý",
@@ -87,7 +89,7 @@
     "commentField": "Jednoriadkový komentár",
     "commentPlaceholder": "Zobrazí sa na poslednej obrazovke. Nechajte prázdne, ak ho nechcete.",
     "brand": "Zobraziť DriveLog",
-    "custom": "Vlastné",
+    "custom": "Vybrať dátumy",
     "customHint": "Klepnite na prvý a potom na posledný deň.",
     "previousMonth": "Predchádzajúci mesiac",
     "nextMonth": "Ďalší mesiac",
@@ -103,7 +105,16 @@
     "replay": "Prehrať od začiatku",
     "map": "Mapa",
     "mapFailed": "Mapu sa nepodarilo načítať, video preto vzniklo bez nej.",
-    "empty": "V tomto období nie sú žiadne jazdy"
+    "empty": "V tomto období nie sú žiadne jazdy",
+    "sourceTitle": "Z čoho video vytvoriť?",
+    "pickDrives": "Vybrať jazdy",
+    "picked": "Vybrané jazdy: %{count}",
+    "selected": "Vybrané: %{count}",
+    "selectAll": "Vybrať všetko",
+    "clearSelection": "Zrušiť výber",
+    "usePicked": "Použiť tieto jazdy",
+    "next": "Upraviť",
+    "change": "Zmeniť"
   },
   "record": {
     "recording": "Nahráva sa",
@@ -160,7 +171,8 @@
     "editTitleHint": "Nechajte prázdne a vráti sa automatický názov podľa dennej doby.",
     "editTitlePlaceholder": "napr. Jazda na obed",
     "saveTitle": "Uložiť",
-    "resetTitle": "Obnoviť automatický názov"
+    "resetTitle": "Obnoviť automatický názov",
+    "recap": "Súhrn z tejto jazdy"
   },
   "chart": {
     "title": "Rýchlosť",

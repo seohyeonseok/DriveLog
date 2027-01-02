@@ -40,7 +40,10 @@
     "monthCaption": "Bu ayın yolu",
     "recapButton": "%{month} üçün icmal videosu yarat",
     "recapBanner": "Keçən ayın icmalı hazırdır",
-    "recapBannerClose": "Bildirişi bağla"
+    "recapBannerClose": "Bildirişi bağla",
+    "select": "Seç",
+    "makeRecap": "İcmal yarat",
+    "recapGuide": "Sürüşlərin çoxalır. Onlardan icmal videosu düzəlt"
   },
   "recap": {
     "play": "Oxut",
@@ -51,7 +54,6 @@
     "tabColor": "Rəng",
     "tabEffect": "Effektlər",
     "tabText": "Mətn",
-    "tabPeriod": "Tarixlər",
     "presetPlain": "Sadə",
     "presetClassic": "Klassik",
     "presetVivid": "Parlaq",
@@ -87,7 +89,7 @@
     "commentField": "Bir sətirlik şərh",
     "commentPlaceholder": "Son ekranda görünür. İstəmirsinizsə, boş saxlayın.",
     "brand": "DriveLog göstərilsin",
-    "custom": "Fərdi",
+    "custom": "Tarix seç",
     "customHint": "Əvvəl ilk günə, sonra son günə toxunun.",
     "previousMonth": "Əvvəlki ay",
     "nextMonth": "Növbəti ay",
@@ -103,7 +105,16 @@
     "replay": "Əvvəldən oxut",
     "map": "Xəritə",
     "mapFailed": "Xəritə yüklənmədi, ona görə video xəritəsiz yaradıldı.",
-    "empty": "Bu dövrdə sürüş yoxdur"
+    "empty": "Bu dövrdə sürüş yoxdur",
+    "sourceTitle": "Nədən istifadə edək?",
+    "pickDrives": "Sürüş seç",
+    "picked": "Seçilmiş sürüşlər: %{count}",
+    "selected": "%{count} seçildi",
+    "selectAll": "Hamısını seç",
+    "clearSelection": "Seçimi təmizlə",
+    "usePicked": "Bu sürüşləri istifadə et",
+    "next": "Fərdiləşdir",
+    "change": "Dəyiş"
   },
   "record": {
     "recording": "Yazılır",
@@ -160,7 +171,8 @@
     "editTitleHint": "Günün vaxtına uyğun avtomatik başlığa qayıtmaq üçün boş saxlayın.",
     "editTitlePlaceholder": "məs. Nahar sürüşü",
     "saveTitle": "Saxla",
-    "resetTitle": "Avtomatik başlığa qayıt"
+    "resetTitle": "Avtomatik başlığa qayıt",
+    "recap": "Bu sürüşün icmalı"
   },
   "chart": {
     "title": "Sürət",

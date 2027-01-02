@@ -40,7 +40,10 @@
     "monthCaption": "今月の道",
     "recapButton": "%{month}のまとめ動画を作る",
     "recapBanner": "先月のまとめができました",
-    "recapBannerClose": "バナーを閉じる"
+    "recapBannerClose": "バナーを閉じる",
+    "select": "選択",
+    "makeRecap": "まとめを作る",
+    "recapGuide": "記録がたまりました。まとめ動画にしてみましょう"
   },
   "recap": {
     "play": "再生",
@@ -51,7 +54,6 @@
     "tabColor": "カラー",
     "tabEffect": "エフェクト",
     "tabText": "テキスト",
-    "tabPeriod": "期間",
     "presetPlain": "シンプル",
     "presetClassic": "クラシック",
     "presetVivid": "ビビッド",
@@ -103,7 +105,16 @@
     "replay": "最初から見る",
     "map": "地図",
     "mapFailed": "地図を読み込めなかったため、地図なしで作成しました。",
-    "empty": "この期間の記録はありません"
+    "empty": "この期間の記録はありません",
+    "sourceTitle": "何で作りますか？",
+    "pickDrives": "記録を選ぶ",
+    "picked": "選んだ記録%{count}件",
+    "selected": "%{count}件選択",
+    "selectAll": "この月をすべて選択",
+    "clearSelection": "選択を解除",
+    "usePicked": "この記録で作る",
+    "next": "編集",
+    "change": "変更"
   },
   "record": {
     "recording": "記録中",
@@ -160,7 +171,8 @@
     "editTitleHint": "空欄にすると、出発時刻に合わせた自動タイトルに戻ります。",
     "editTitlePlaceholder": "例：ランチドライブ",
     "saveTitle": "保存",
-    "resetTitle": "自動タイトルに戻す"
+    "resetTitle": "自動タイトルに戻す",
+    "recap": "この記録でまとめを作る"
   },
   "chart": {
     "title": "速度",
