@@ -110,7 +110,7 @@
     "pickDrives": "选择记录",
     "picked": "已选的%{count}条记录",
     "selected": "已选%{count}条",
-    "selectAll": "全选此时间段",
+    "selectAll": "全选此月",
     "clearSelection": "取消选择",
     "usePicked": "用这些记录制作",
     "next": "自定义样式",

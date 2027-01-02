@@ -110,7 +110,7 @@
     "pickDrives": "기록 직접 선택",
     "picked": "직접 선택한 %{count}개 기록",
     "selected": "%{count}개 선택",
-    "selectAll": "이 기간 전체 선택",
+    "selectAll": "이 달 전체 선택",
     "clearSelection": "선택 해제",
     "usePicked": "이 기록으로 만들기",
     "next": "꾸미기",

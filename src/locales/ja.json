@@ -110,7 +110,7 @@
     "pickDrives": "記録を選ぶ",
     "picked": "選んだ記録%{count}件",
     "selected": "%{count}件選択",
-    "selectAll": "この期間をすべて選択",
+    "selectAll": "この月をすべて選択",
     "clearSelection": "選択を解除",
     "usePicked": "この記録で作る",
     "next": "編集",
