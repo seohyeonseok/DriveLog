@@ -8,7 +8,7 @@
    "버튼 한 번으로 기록",
    "달린 길 다시 보기",
    "카드와 영상으로 공유",
-   "계정 없이 바로 사용"
+   "리캡 영상"
   ]
  },
  "en-US": {
@@ -20,7 +20,7 @@
    "Record with one tap",
    "Look back at the road",
    "Share as a card or video",
-   "No account needed"
+   "Recap video"
   ]
  },
  "ja": {
@@ -32,7 +32,7 @@
    "ワンタップで記録",
    "走った道を振り返る",
    "カードや動画でシェア",
-   "アカウント不要"
+   "まとめ動画"
   ]
  },
  "zh-Hans": {
@@ -44,7 +44,7 @@
    "一键开始记录",
    "回看走过的路",
    "用卡片或视频分享",
-   "无需账号"
+   "回顾视频"
   ]
  },
  "zh-Hant": {
@@ -56,7 +56,7 @@
    "一鍵開始記錄",
    "回看走過的路",
    "用卡片或影片分享",
-   "不需要帳號"
+   "回顧影片"
   ]
  },
  "es-ES": {
@@ -68,7 +68,7 @@
    "Graba con un toque",
    "Vuelve a ver el camino",
    "Comparte tarjeta o vídeo",
-   "Sin cuenta"
+   "Vídeo resumen"
   ]
  },
  "es-MX": {
@@ -80,7 +80,7 @@
    "Graba con un toque",
    "Vuelve a ver el camino",
    "Comparte tarjeta o video",
-   "Sin cuenta"
+   "Vídeo resumen"
   ]
  },
  "fr-FR": {
@@ -92,7 +92,7 @@
    "Enregistrez d'un geste",
    "Revoyez la route",
    "Partagez en carte ou vidéo",
-   "Sans compte"
+   "Vidéo récap"
   ]
  },
  "de-DE": {
@@ -104,7 +104,7 @@
    "Aufzeichnen per Tipp",
    "Die Strecke neu erleben",
    "Als Bild oder Video teilen",
-   "Ohne Konto"
+   "Rückblick-Video"
   ]
  },
  "it": {
@@ -116,7 +116,7 @@
    "Registra con un tocco",
    "Rivedi la strada",
    "Condividi scheda o video",
-   "Senza account"
+   "Video riepilogo"
   ]
  },
  "pt-BR": {
@@ -128,7 +128,7 @@
    "Grave com um toque",
    "Reveja o caminho",
    "Compartilhe cartão ou vídeo",
-   "Sem conta"
+   "Vídeo de retrospectiva"
   ]
  },
  "pt-PT": {
@@ -140,7 +140,7 @@
    "Grave com um toque",
    "Reveja o caminho",
    "Partilhe cartão ou vídeo",
-   "Sem conta"
+   "Vídeo de retrospetiva"
   ]
  },
  "nl-NL": {
@@ -152,7 +152,7 @@
    "Opnemen met één tik",
    "Bekijk de weg opnieuw",
    "Deel als kaart of video",
-   "Geen account nodig"
+   "Terugblikvideo"
   ]
  },
  "sv": {
@@ -164,7 +164,7 @@
    "Spela in med ett tryck",
    "Se vägen igen",
    "Dela som kort eller video",
-   "Inget konto behövs"
+   "Återblicksvideo"
   ]
  },
  "da": {
@@ -176,7 +176,7 @@
    "Optag med ét tryk",
    "Se vejen igen",
    "Del som kort eller video",
-   "Ingen konto"
+   "Tilbagebliksvideo"
   ]
  },
  "no": {
@@ -188,7 +188,7 @@
    "Ta opp med ett trykk",
    "Se veien på nytt",
    "Del som kort eller video",
-   "Ingen konto"
+   "Tilbakeblikksvideo"
   ]
  },
  "fi": {
@@ -200,7 +200,7 @@
    "Tallenna napautuksella",
    "Katso tie uudelleen",
    "Jaa korttina tai videona",
-   "Ei tiliä"
+   "Koostevideo"
   ]
  },
  "pl": {
@@ -212,7 +212,7 @@
    "Nagrywaj jednym dotknięciem",
    "Zobacz drogę jeszcze raz",
    "Udostępnij kartę lub film",
-   "Bez konta"
+   "Film z podsumowaniem"
   ]
  },
  "cs": {
@@ -224,7 +224,7 @@
    "Nahrávejte klepnutím",
    "Vraťte se na cestu",
    "Sdílejte kartu nebo video",
-   "Bez účtu"
+   "Video souhrn"
   ]
  },
  "sk": {
@@ -236,7 +236,7 @@
    "Nahrávajte ťuknutím",
    "Vráťte sa na cestu",
    "Zdieľajte kartu či video",
-   "Bez účtu"
+   "Video súhrn"
   ]
  },
  "hu": {
@@ -248,7 +248,7 @@
    "Rögzítés egy érintéssel",
    "Nézd vissza az utat",
    "Oszd meg képként, videón",
-   "Fiók nélkül"
+   "Összefoglaló videó"
   ]
  },
  "ro": {
@@ -260,7 +260,7 @@
    "Înregistrează cu o atingere",
    "Revezi drumul",
    "Trimite un card sau un clip",
-   "Fără cont"
+   "Clip rezumat"
   ]
  },
  "hr": {
@@ -272,7 +272,7 @@
    "Snimaj jednim dodirom",
    "Ponovno pogledaj put",
    "Podijeli karticu ili video",
-   "Bez računa"
+   "Video sažetak"
   ]
  },
  "sl-SI": {
@@ -284,7 +284,7 @@
    "Snemaj z enim dotikom",
    "Znova poglej pot",
    "Deli kartico ali video",
-   "Brez računa"
+   "Video povzetek"
   ]
  },
  "ca": {
@@ -296,7 +296,7 @@
    "Enregistra amb un toc",
    "Torna a veure el camí",
    "Comparteix targeta o vídeo",
-   "Sense compte"
+   "Vídeo resum"
   ]
  },
  "tr": {
@@ -308,7 +308,7 @@
    "Tek dokunuşla kaydet",
    "Yola yeniden bak",
    "Kart veya video paylaş",
-   "Hesap gerekmez"
+   "Özet videosu"
   ]
  },
  "el": {
@@ -320,7 +320,7 @@
    "Καταγραφή με ένα άγγιγμα",
    "Δες ξανά τον δρόμο",
    "Μοιράσου κάρτα ή βίντεο",
-   "Χωρίς λογαριασμό"
+   "Βίντεο ανασκόπησης"
   ]
  },
  "ru": {
@@ -332,7 +332,7 @@
    "Запись в одно касание",
    "Вернитесь на дорогу",
    "Карточка или видео",
-   "Без аккаунта"
+   "Видеоитог"
   ]
  },
  "uk": {
@@ -344,7 +344,7 @@
    "Запис одним дотиком",
    "Поверніться на дорогу",
    "Картка або відео",
-   "Без облікового запису"
+   "Відеопідсумок"
   ]
  },
  "ar-SA": {
@@ -356,7 +356,7 @@
    "سجّل بلمسة واحدة",
    "عُد إلى الطريق",
    "شارك بطاقة أو فيديو",
-   "دون حساب"
+   "فيديو الملخص"
   ]
  },
  "he": {
@@ -368,7 +368,7 @@
    "הקלטה בנגיעה אחת",
    "חוזרים אל הדרך",
    "שיתוף ככרטיס או סרטון",
-   "ללא חשבון"
+   "סרטון סיכום"
   ]
  },
  "hi": {
@@ -380,7 +380,7 @@
    "एक टैप में रिकॉर्ड करें",
    "रास्ते को फिर देखें",
    "कार्ड या वीडियो शेयर करें",
-   "खाता ज़रूरी नहीं"
+   "रीकैप वीडियो"
   ]
  },
  "th": {
@@ -392,7 +392,7 @@
    "บันทึกด้วยแตะเดียว",
    "ย้อนดูเส้นทาง",
    "แชร์เป็นการ์ดหรือวิดีโอ",
-   "ไม่ต้องมีบัญชี"
+   "วิดีโอสรุป"
   ]
  },
  "vi": {
@@ -404,7 +404,7 @@
    "Ghi lại chỉ với một chạm",
    "Xem lại con đường",
    "Chia sẻ thẻ hoặc video",
-   "Không cần tài khoản"
+   "Video tổng kết"
   ]
  },
  "id": {
@@ -416,7 +416,7 @@
    "Rekam dengan satu ketukan",
    "Lihat lagi jalannya",
    "Bagikan kartu atau video",
-   "Tanpa akun"
+   "Video rekap"
   ]
  },
  "ms": {
@@ -428,7 +428,7 @@
    "Rakam dengan satu ketikan",
    "Lihat semula jalannya",
    "Kongsi kad atau video",
-   "Tanpa akaun"
+   "Video imbasan"
   ]
  },
  "bn-BD": {
@@ -440,7 +440,7 @@
    "এক ট্যাপে রেকর্ড",
    "পথটা আবার দেখুন",
    "কার্ড বা ভিডিও শেয়ার",
-   "অ্যাকাউন্ট লাগে না"
+   "রিক্যাপ ভিডিও"
   ]
  },
  "gu-IN": {
@@ -452,7 +452,7 @@
    "એક ટૅપમાં રેકોર્ડ",
    "રસ્તો ફરી જુઓ",
    "કાર્ડ કે વિડિયો શેર કરો",
-   "ખાતાની જરૂર નથી"
+   "રિકેપ વિડિયો"
   ]
  },
  "kn-IN": {
@@ -464,7 +464,7 @@
    "ಒಂದೇ ಟ್ಯಾಪ್‌ನಲ್ಲಿ ರೆಕಾರ್ಡ್",
    "ದಾರಿಯನ್ನು ಮತ್ತೆ ನೋಡಿ",
    "ಕಾರ್ಡ್ ಅಥವಾ ವೀಡಿಯೊ ಹಂಚಿ",
-   "ಖಾತೆ ಬೇಕಿಲ್ಲ"
+   "ರೀಕ್ಯಾಪ್ ವೀಡಿಯೊ"
   ]
  },
  "ml-IN": {
@@ -476,7 +476,7 @@
    "ഒറ്റ ടാപ്പിൽ റെക്കോർഡ്",
    "വഴി വീണ്ടും കാണൂ",
    "കാർഡോ വീഡിയോയോ പങ്കിടൂ",
-   "അക്കൗണ്ട് വേണ്ട"
+   "റീക്യാപ്പ് വീഡിയോ"
   ]
  },
  "mr-IN": {
@@ -488,7 +488,7 @@
    "एका टॅपमध्ये रेकॉर्ड",
    "रस्ता पुन्हा पहा",
    "कार्ड किंवा व्हिडिओ शेअर",
-   "खाते नको"
+   "रीकॅप व्हिडिओ"
   ]
  },
  "or-IN": {
@@ -500,7 +500,7 @@
    "ଗୋଟିଏ ଟ୍ୟାପରେ ରେକର୍ଡ",
    "ରାସ୍ତାକୁ ପୁଣି ଦେଖନ୍ତୁ",
    "କାର୍ଡ କି ଭିଡିଓ ସେୟାର୍",
-   "ଆକାଉଣ୍ଟ ଦରକାର ନାହିଁ"
+   "ରିକ୍ୟାପ୍ ଭିଡିଓ"
   ]
  },
  "pa-IN": {
@@ -512,7 +512,7 @@
    "ਇੱਕ ਟੈਪ ਨਾਲ ਰਿਕਾਰਡ",
    "ਰਾਹ ਮੁੜ ਵੇਖੋ",
    "ਕਾਰਡ ਜਾਂ ਵੀਡੀਓ ਸਾਂਝਾ ਕਰੋ",
-   "ਖਾਤੇ ਦੀ ਲੋੜ ਨਹੀਂ"
+   "ਰੀਕੈਪ ਵੀਡੀਓ"
   ]
  },
  "ta-IN": {
@@ -524,7 +524,7 @@
    "ஒரே தட்டலில் பதிவு",
    "பாதையை மீண்டும் காண்க",
    "அட்டை அல்லது வீடியோ பகிர்",
-   "கணக்கு தேவையில்லை"
+   "மறுபார்வை வீடியோ"
   ]
  },
  "te-IN": {
@@ -536,7 +536,7 @@
    "ఒక్క ట్యాప్‌తో రికార్డ్",
    "దారిని మళ్లీ చూడండి",
    "కార్డ్ లేదా వీడియో షేర్",
-   "ఖాతా అవసరం లేదు"
+   "రీక్యాప్ వీడియో"
   ]
  },
  "ur-PK": {
@@ -548,7 +548,7 @@
    "ایک ٹیپ میں ریکارڈ کریں",
    "راستہ دوبارہ دیکھیں",
    "کارڈ یا ویڈیو شیئر کریں",
-   "اکاؤنٹ ضروری نہیں"
+   "ریکیپ ویڈیو"
   ]
  },
  "en-GB": {
@@ -560,7 +560,7 @@
    "Record with one tap",
    "Look back at the road",
    "Share as a card or video",
-   "No account needed"
+   "Recap video"
   ]
  },
  "en-AU": {
@@ -572,7 +572,7 @@
    "Record with one tap",
    "Look back at the road",
    "Share as a card or video",
-   "No account needed"
+   "Recap video"
   ]
  },
  "en-CA": {
@@ -584,7 +584,7 @@
    "Record with one tap",
    "Look back at the road",
    "Share as a card or video",
-   "No account needed"
+   "Recap video"
   ]
  },
  "fr-CA": {
@@ -596,7 +596,7 @@
    "Enregistrez d'un geste",
    "Revoyez la route",
    "Partagez en carte ou vidéo",
-   "Sans compte"
+   "Vidéo récap"
   ]
  }
 }
