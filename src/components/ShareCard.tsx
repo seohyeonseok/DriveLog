@@ -1,5 +1,5 @@
 import { createContext, use, useEffect, type ComponentRef, type ReactNode, type Ref } from 'react';
-import { Image, Platform, StyleSheet, Text, View, type LayoutChangeEvent, type TextProps, type TextStyle } from 'react-native';
+import { Image, Platform, StyleSheet, View, type LayoutChangeEvent, type TextProps, type TextStyle } from 'react-native';
 import MapView from 'react-native-maps';
 import Svg, { Defs, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
@@ -41,6 +41,7 @@ import { colors, fonts, SPEED_RAMP } from '@/theme';
 import { DriveCover } from './DriveCover';
 import { canShowMap } from './RouteMap';
 import { RouteView } from './RouteView';
+import { Text } from './Text';
 
 /** value = 가로/세로 */
 export const RATIOS = { '4:5': 4 / 5, '1:1': 1, '9:16': 9 / 16 } as const;

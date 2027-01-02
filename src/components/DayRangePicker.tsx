@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useI18n } from '@/lib/i18n';
 import { monthGrid, pickDay } from '@/lib/recap';
 import { colors, fonts } from '@/theme';
+
+import { Text } from './Text';
+import { arrow } from './ui';
 
 export type PickedDays = { first: Date; last: Date; open: boolean };
 
@@ -28,9 +31,9 @@ export function DayRangePicker({
   return (
     <View>
       <View style={styles.header}>
-        <Arrow label="‹" name={t('recap.previousMonth')} onPress={() => move(-1)} />
+        <Arrow label={arrow('back')} name={t('recap.previousMonth')} onPress={() => move(-1)} />
         <Text style={styles.month}>{fmt.monthYear(new Date(year, month, 1).getTime())}</Text>
-        <Arrow label="›" name={t('recap.nextMonth')} onPress={() => move(1)} disabled={isLatest} />
+        <Arrow label={arrow('forward')} name={t('recap.nextMonth')} onPress={() => move(1)} disabled={isLatest} />
       </View>
       <View style={styles.week}>
         {fmt.weekdays().map((d, i) => (

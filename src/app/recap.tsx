@@ -14,7 +14,6 @@ import {
   type ScrollViewInstance,
   StyleSheet,
   Switch,
-  Text,
   TextInput,
   useWindowDimensions,
   View,
@@ -22,6 +21,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Rect } from 'react-native-svg';
 
+import { Text } from '@/components/Text';
 import { DayRangePicker, type PickedDays } from '@/components/DayRangePicker';
 import { RecapPreview, type RecapPreviewHandle } from '@/components/RecapPreview';
 import { Button, Chip } from '@/components/ui';

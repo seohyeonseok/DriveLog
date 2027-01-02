@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View, type TextStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type TextStyle } from 'react-native';
 import Svg, { Line, Path } from 'react-native-svg';
 
 import { speedProfile, toPath, type RoutePoint } from '@/lib/route';
@@ -7,6 +7,7 @@ import { colors, fonts, SPEED_RAMP } from '@/theme';
 import { DriveCover } from './DriveCover';
 import { RouteView } from './RouteView';
 import type { LayoutKey } from './ShareCard';
+import { Text } from './Text';
 
 const W = 64;
 const H = 80;

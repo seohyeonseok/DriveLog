@@ -8,13 +8,13 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/Text';
 import { RouteMap } from '@/components/RouteMap';
 import { SpeedChart } from '@/components/SpeedChart';
 import { Button, Card, Stat } from '@/components/ui';

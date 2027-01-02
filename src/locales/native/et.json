@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Teie asukohta kasutatakse marsruudi, kiiruse ja vahemaa salvestamiseks ning ümbruse kaardi kuvamiseks. Salvestamise ajal kogutakse seda ka väljalülitatud ekraaniga.",
+    "NSCameraUsageDescription": "Kaamerat kasutatakse jagamiskaartide taustafotode tegemiseks.",
+    "NSPhotoLibraryUsageDescription": "Teie fotosid kasutatakse jagamiskaartide tausta valimiseks.",
+    "NSPhotoLibraryAddUsageDescription": "Valmis jagamiskaardid ja kokkuvõttevideod salvestatakse teie fototeeki."
+  }
+}

@@ -12,7 +12,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -34,6 +33,7 @@ import {
   type ShareCardOptions,
   type SharePhoto,
 } from '@/components/ShareCard';
+import { Text } from '@/components/Text';
 import { Checkerboard } from '@/components/Checkerboard';
 import { LayoutThumb } from '@/components/LayoutThumb';
 import { Button, Chip } from '@/components/ui';

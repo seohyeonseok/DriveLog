@@ -5,16 +5,16 @@ import {
   Image,
   Pressable,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
+import { Text } from '@/components/Text';
 import { DriveCover } from '@/components/DriveCover';
 import { HomeMap } from '@/components/HomeMap';
-import { Button, BUTTON_HEIGHT, Card, Stat } from '@/components/ui';
+import { arrow, Button, BUTTON_HEIGHT, Card, Stat } from '@/components/ui';
 import { coverHeightFor } from '@/lib/coverImage';
 import { closeRecapBanner, getActiveDrive, getClosedRecapBanner, listDrives, type Drive } from '@/lib/db';
 import { listDriveCovers, type DriveCoverImage } from '@/lib/driveCover';
@@ -36,7 +36,7 @@ function Header({ drives }: { drives: Drive[] }) {
       {recap === 'lastMonth' && <RecapBanner month={bannerKey(now)} />}
       <View>
         <Text style={styles.eyebrow}>{t('home.feedTitle')}</Text>
-        <Text style={styles.greeting}>{t('home.greeting')}</Text>
+        <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7} style={styles.greeting}>{t('home.greeting')}</Text>
         <Text style={styles.subtitle}>{t('home.subtitle')}</Text>
       </View>
       {drives.length > 0 && (
@@ -85,7 +85,7 @@ function RecapBanner({ month }: { month: string }) {
         }}
         style={styles.bannerBody}>
         <Text style={styles.bannerText}>{t('home.recapBanner')}</Text>
-        <Text style={styles.bannerText}>›</Text>
+        <Text style={styles.bannerText}>{arrow('forward')}</Text>
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel={t('home.recapBannerClose')} onPress={close} style={styles.bannerClose}>
         <Text style={styles.bannerCloseText}>✕</Text>
@@ -155,7 +155,7 @@ function DriveCard({ drive, width, cover }: { drive: Drive; width: number; cover
           </Text>
           <Text style={styles.muted}>{formatDuration(drive.movingMs)}</Text>
         </View>
-        <Text style={styles.arrow}>›</Text>
+        <Text style={styles.arrow}>{arrow('forward')}</Text>
       </View>
       )}
     </Pressable>
