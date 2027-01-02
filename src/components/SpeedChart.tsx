@@ -39,7 +39,7 @@ export function SpeedChart({ points, width }: { points: TrackPoint[]; width: num
   };
 
   return (
-    <View>
+    <View style={{ direction: 'ltr' }}>
       <View style={styles.header}>
         <Text style={styles.title}>{t('chart.title')}</Text>
         <Text style={active ? styles.readout : styles.axis}>

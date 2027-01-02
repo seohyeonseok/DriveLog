@@ -108,13 +108,19 @@ export type Road = (typeof ROADS)[number];
 /** 타일 안의 좌표 범위. 모든 좌표를 여기에 맞춘다. */
 export const TILE_UNITS = 4096;
 
-export type Place = XYPoint & { ko: string; en: string; kind: number; rank: number };
+export type Place = XYPoint & { name: string; kind: number; rank: number };
 export type TileShapes = { water: XYPoint[][]; green: XYPoint[][]; roads: Record<Road, XYPoint[][]>; places: Place[] };
 
 /** 남길 지명과 순서. 시 → 구 → 읍·면 → 신도시. 동·마을처럼 작은 이름은 뺀다. */
 const PLACES = ['city', 'borough', 'town', 'suburb'];
 
-export function readTile(bytes: Uint8Array): TileShapes {
+/** 그 언어의 지명. 없으면 영어, 로마자, 현지 이름 순으로 쓴다. */
+export function placeName(p: Record<string, unknown>, language: string) {
+  const keys = [`name:${language}`, `name:${language.split('-')[0]}`, ...(language === 'ko' ? [] : ['name:en', 'name:latin']), 'name'];
+  return String(keys.map((k) => p[k]).find(Boolean) ?? '');
+}
+
+export function readTile(bytes: Uint8Array, language: string): TileShapes {
   const { layers } = new VectorTile(new PbfReader(bytes));
   const out: TileShapes = {
     water: [],
@@ -145,8 +151,8 @@ export function readTile(bytes: Uint8Array): TileShapes {
     const kind = PLACES.indexOf(String(p.class));
     const at = kind < 0 ? undefined : lines()[0]?.[0];
     if (!at) return;
-    const name = String(p.name ?? '');
-    out.places.push({ ...at, ko: String(p['name:ko'] ?? name), en: String(p['name:en'] ?? p['name:latin'] ?? name), kind, rank: Number(p.rank ?? 99) });
+    const name = placeName(p, language);
+    if (name) out.places.push({ ...at, name, kind, rank: Number(p.rank ?? 99) });
   });
   return out;
 }
@@ -158,13 +164,13 @@ export type Label = XYPoint & { text: string; from: number; to: number };
 const MAX_LABELS = 5;
 
 /** 장면마다 큰 지명부터 겹치지 않게 고른다. 글자가 놓이는 위아래는 피한다. */
-export function pickLabels(shots: Shot[], placesOf: (shot: Shot) => (Place & XYPoint)[], lang: 'ko' | 'en', widthOf: (s: string) => number): Label[] {
+export function pickLabels(shots: Shot[], placesOf: (shot: Shot) => (Place & XYPoint)[], widthOf: (s: string) => number): Label[] {
   return shots.flatMap((shot) => {
     const taken: { x: number; y: number; w: number }[] = [];
     const out: Label[] = [];
     const places = [...placesOf(shot)].sort((a, b) => a.kind - b.kind || a.rank - b.rank);
     for (const p of places) {
-      const text = p[lang];
+      const text = p.name;
       const w = widthOf(text);
       const x = STAGE.x + STAGE.width / 2 + (p.x - shot.view.cx) * shot.view.scale;
       const y = STAGE.y + STAGE.height / 2 + (p.y - shot.view.cy) * shot.view.scale;

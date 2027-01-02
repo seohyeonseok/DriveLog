@@ -228,14 +228,13 @@ export async function loadRecapMap(
   signal: AbortSignal,
   onLoad: (share: number) => void
 ) {
-  const lang = language === 'ko' ? 'ko' : 'en';
   const size = { width: WIDTH, height: HEIGHT };
   const { tiles, frames } = planMap(world, views, size);
   const files = await loadTiles(tiles, signal, onLoad);
   const shapes: TileShapes[] = [];
   const drawn = [];
   for (let i = 0; i < tiles.length; i++) {
-    const shape = readTile(files[i]);
+    const shape = readTile(files[i], language);
     shapes.push(shape);
     const widths = roadWidths(tiles[i].z);
     drawn.push({
@@ -262,14 +261,10 @@ export async function loadRecapMap(
       const k = box.side / TILE_UNITS;
       return shapes[i].places.map((p) => ({ ...p, x: box.x + p.x * k, y: box.y + p.y * k }));
     });
-  // 글꼴에 없는 글자(다른 나라 지명)는 네모로 나오므로 뺀다
-  const widthOf = (s: string) => font.getTextWidth(s);
-  const drawable = (s: string) => font.getGlyphIDs(s).every((id) => id > 0);
-  const labels = pickLabels(shots, (s) => placesOf(s).filter((p) => drawable(p[lang])), lang, widthOf).map((l) => ({
-    ...l,
-    width: widthOf(l.text),
-  }));
-  return { tiles: drawn, frames, labels, font, credit: Skia.Font(typeface, 22) };
+  // 글꼴에 없는 글자는 실제로 놓을 때 기기 글꼴로 그린다. 고르는 단계의 폭은 넉넉한 어림값이면 된다.
+  const widthOf = (s: string) => (font.getGlyphIDs(s).every((id) => id > 0) ? font.getTextWidth(s) : [...s].length * 36);
+  const labels = pickLabels(shots, placesOf, widthOf);
+  return { tiles: drawn, frames, labels, credit: Skia.Font(typeface, 22) };
 }
 
 export type RecapMap = Awaited<ReturnType<typeof loadRecapMap>>;
@@ -373,7 +368,7 @@ function textBlock(text: string, typeface: SkTypeface, color: string, sizes: num
 type Ink = { text: string; font: ReturnType<typeof Skia.Font>; width: number; image: { picture: ReturnType<typeof picture>; baseline: number } | null };
 
 /** 글자가 width보다 길면 줄여서 맞춘다 */
-function makeInk(text: string, typeface: SkTypeface, size: number, color: string, width = Infinity): Ink {
+function makeInk(text: string, typeface: SkTypeface, size: number, color: string, width = Infinity, halo?: string): Ink {
   const font = Skia.Font(typeface, size);
   if (font.getGlyphIDs(text).every((id) => id > 0)) {
     const full = font.getTextWidth(text);
@@ -385,7 +380,13 @@ function makeInk(text: string, typeface: SkTypeface, size: number, color: string
   const make = (fontSize: number) => {
     // 오른쪽에서 왼쪽으로 쓰는 글자도 자리의 왼쪽에 붙도록 폭을 글자에 맞춘다
     const p = Skia.ParagraphBuilder.Make({}, provider)
-      .pushStyle({ color: Skia.Color(color), fontFamilies: ['Recap'], fontSize, fontStyle: { weight: 800 } })
+      .pushStyle({
+        color: Skia.Color(color),
+        fontFamilies: ['Recap'],
+        fontSize,
+        fontStyle: { weight: 800 },
+        ...(halo && { shadows: [{ color: Skia.Color(halo), blurRadius: 6 }] }),
+      })
       .addText(text)
       .build();
     p.layout(100_000);
@@ -485,6 +486,7 @@ export function buildScene({
       fresh: rgb(palette.fresh),
       label: rgb(palette.label ?? palette.route),
     },
+    labels: map ? map.labels.map((l) => ({ ...l, ink: makeInk(l.text, typeface, 36, look.text, 500, look.bg) })) : [],
     glow: GLOW[style.glow],
     lines: look.lines,
     neon: look.neon,
@@ -912,7 +914,7 @@ export function createDrawer(scene: RecapScene, density: number): RecapDrawer {
     canvas.drawPicture(scene.shade);
     if (!map) canvas.restore();
     if (map) {
-      for (const l of map.labels) {
+      for (const l of scene.labels) {
         const x = MAP.x + MAP.width / 2 + (l.x - cx) * s;
         const y = MAP.y + MAP.height / 2 + (l.y - cy) * s + 12;
         // 카메라가 움직여 글자 자리로 들어가는 지명은 사라지게 한다
@@ -920,8 +922,8 @@ export function createDrawer(scene: RecapScene, density: number): RecapDrawer {
         const shown = inside * clamp((currentTime - l.from - (l.from > 0 ? 0.4 : 0)) / 0.3) * (1 - clamp((currentTime - l.to) / 0.2));
         if (shown <= 0) continue;
         halo.setColor(color(BG, 0.8 * shown));
-        canvas.drawText(l.text, x - l.width / 2, y, halo, map.font);
-        write(l.text, x - l.width / 2, y, map.font, TEXT, 0.72 * shown);
+        if (!l.ink.image) canvas.drawText(l.text, x - l.ink.width / 2, y, halo, l.ink.font);
+        put(l.ink, x - l.ink.width / 2, y, TEXT, 0.72 * shown);
       }
       write(MAP_CREDIT, LEFT, 1740, map.credit, MUTED, 0.6);
     }

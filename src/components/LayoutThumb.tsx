@@ -35,7 +35,7 @@ export function LayoutThumb({ layout, label, selected, startedAt, route, values,
       onPress={onPress}
       style={[styles.thumb, selected && styles.selected]}>
       <DriveCover startedAt={startedAt} width={W} height={H} />
-      <View style={styles.overlay} pointerEvents="none">
+      <View style={[styles.overlay, { direction: 'ltr' }]} pointerEvents="none">
         <Sketch layout={layout} route={route} values={values} />
       </View>
       <Text numberOfLines={1} style={styles.label}>

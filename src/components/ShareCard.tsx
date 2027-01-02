@@ -232,6 +232,7 @@ export function ShareCard({ ref, layout, width, height, options = DEFAULT_SHARE_
       ref={ref}
       collapsable={false}
       style={{
+        direction: 'ltr',
         width,
         height,
         backgroundColor: sticker ? 'transparent' : film ? colors.cream : colors.surfaceSolid,

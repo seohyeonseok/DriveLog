@@ -631,7 +631,7 @@ export default function Share() {
   return (
     <View style={{ flex: 1 }}>
       {/* 꾸미는 동안 결과가 계속 보이도록 카드는 스크롤 밖에 고정한다 */}
-      <View style={styles.preview}>
+      <View style={[styles.preview, { direction: 'ltr' }]}>
         <GestureDetector gesture={photoGesture}>
           <View style={{ width, height }}>
             {/* 투명한 곳을 알려주는 바둑판. 캡처되는 카드 밖이라 결과물에 남지 않는다 */}
