@@ -11,6 +11,7 @@ import {
   serializeFreeTemplate,
   type FreeTemplate,
 } from './freeCard';
+import { parseRecapStyle, type RecapStyle } from './recapStyle';
 import { toRoute, type RoutePoint } from './route';
 
 export type Drive = DriveStats & {
@@ -225,17 +226,17 @@ export function closeRecapBanner(month: string) {
   );
 }
 
-const RECAP_MAP_KEY = 'recapMap';
+const RECAP_STYLE_KEY = 'recapStyle';
 
-/** 리캡 영상에 지도를 깔지. 처음에는 켜져 있고, 끄면 다음에도 꺼진 채로 시작한다. */
-export const getRecapMap = (): boolean =>
-  db.getFirstSync<{ value: string }>('SELECT value FROM settings WHERE key = ?', RECAP_MAP_KEY)?.value !== 'off';
+/** 리캡 영상 꾸미기. 다음 리캡에도 이어서 쓴다. */
+export const getRecapStyle = (): RecapStyle =>
+  parseRecapStyle(db.getFirstSync<{ value: string }>('SELECT value FROM settings WHERE key = ?', RECAP_STYLE_KEY)?.value);
 
-export function saveRecapMap(on: boolean) {
+export function saveRecapStyle(style: RecapStyle) {
   db.runSync(
     'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
-    RECAP_MAP_KEY,
-    on ? 'on' : 'off'
+    RECAP_STYLE_KEY,
+    JSON.stringify(style)
   );
 }
 

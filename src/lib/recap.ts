@@ -3,17 +3,19 @@
  * React Native를 import하지 않아 테스트로 직접 실행한다. 카메라는 recapCamera.ts, 그리기는 recapVideo.ts에 있다.
  */
 import { haversineM, type TrackPoint } from './metrics.ts';
-import { boxOf, planCamera, spanOf, union, type Box, type Shot, type Trail, type View, type XYPoint } from './recapCamera.ts';
+import { boxOf, FPS, planCamera, spanOf, union, type Box, type Shot, type Trail, type View, type XYPoint } from './recapCamera.ts';
 
 // ── 기간 ─────────────────────────────────────────────
 
 export type RecapPeriod = 'lastMonth' | 'thisMonth';
+/** 시작과 끝(끝은 포함하지 않음) */
+export type Range = { start: number; end: number };
 
 /** 이 횟수부터 홈에서 리캡을 권하고, 영상에 하이라이트를 넣는다 */
 export const RECAP_MIN_DRIVES = 3;
 
-/** 기간의 시작과 끝(끝은 포함하지 않음). 기기 시간대의 달력을 따른다. */
-export function periodRange(period: RecapPeriod, now: Date): { start: number; end: number } {
+/** 기간의 시작과 끝. 기기 시간대의 달력을 따른다. */
+export function periodRange(period: RecapPeriod, now: Date): Range {
   const shift = period === 'lastMonth' ? -1 : 0;
   return {
     start: new Date(now.getFullYear(), now.getMonth() + shift, 1).getTime(),
@@ -21,8 +23,31 @@ export function periodRange(period: RecapPeriod, now: Date): { start: number; en
   };
 }
 
-export const inRange = <T extends { startedAt: number }>(drives: T[], { start, end }: { start: number; end: number }) =>
+export const inRange = <T extends { startedAt: number }>(drives: T[], { start, end }: Range) =>
   drives.filter((d) => d.startedAt >= start && d.startedAt < end);
+
+/** 직접 고른 시작일부터 종료일까지. 두 날을 모두 포함한다. */
+export function dayRange(first: Date, last: Date): Range {
+  const day = (d: Date, add: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + add).getTime();
+  return { start: day(first, 0), end: day(last, 1) };
+}
+
+/** 달력에서 날짜를 누를 때. 시작일을 고른 뒤 그보다 뒤를 누르면 종료일이 되고, 다시 누르면 새로 고른다. */
+export function pickDay(range: { first: Date; last: Date; open: boolean } | null, day: Date) {
+  if (range?.open && day >= range.first) return { first: range.first, last: day, open: false };
+  return { first: day, last: day, open: true };
+}
+
+/** 달력 한 달. 앞뒤 빈칸은 null이고 한 줄이 일요일부터 시작하는 7칸이다. */
+export function monthGrid(year: number, month: number): (Date | null)[][] {
+  const lead = new Date(year, month, 1).getDay();
+  const days = new Date(year, month + 1, 0).getDate();
+  const cells = Array.from({ length: Math.ceil((lead + days) / 7) * 7 }, (_, i) => {
+    const d = i - lead + 1;
+    return d >= 1 && d <= days ? new Date(year, month, d) : null;
+  });
+  return Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
+}
 
 /** 홈에서 권할 기간. 지난달이 먼저이고, 기록이 모자라면 이번 달, 둘 다 모자라면 null */
 export function suggestedPeriod(drives: { startedAt: number }[], now: Date): RecapPeriod | null {
@@ -267,6 +292,8 @@ export type RecapPlan = {
   longest: number | null;
   /** 프레임마다의 화면 범위와 장면 목록 */
   views: View[];
+  /** 프레임마다 그리고 있는 끝점. 양 끝의 흐려지는 구간에서는 null이라 출발·도착 위치가 드러나지 않는다. */
+  tips: (XYPoint | null)[];
   shots: Shot[];
   totals: { distanceM: number; movingMs: number; count: number };
 };
@@ -289,6 +316,7 @@ export function planRecap(
   const times = unitTimes(units.map((ids) => ids.reduce((s, i) => s + ordered[i].distanceM, 0)));
   const planned: PlannedDrive[] = [];
   const trail: Trail = [];
+  const tips: (XYPoint | null)[] = Array.from({ length: Math.round(recapSeconds(ordered.length) * FPS) + 1 }, () => null);
   units.forEach((ids, u) => {
     const [start, end] = times[u];
     const sum = ids.reduce((s, i) => s + ordered[i].distanceM, 0);
@@ -315,6 +343,11 @@ export function planRecap(
         pieces: pieces(length, fresh).map((p) => ({ ...p, points: sliceTrack(track, p.from, p.to) })),
       });
       for (const p of track) trail.push({ x: p.x, y: p.y, t: SCENE.title + at + (length > 0 ? p.d / length : 0) * (until - at) });
+      const edge = fadeLength(length);
+      for (let k = Math.ceil((SCENE.title + at) * FPS); k < (SCENE.title + until) * FPS; k++) {
+        const reached = (length * (k / FPS - SCENE.title - at)) / (until - at);
+        if (reached > edge && reached < length - edge) tips[k] = sliceTrack(track, reached, length)[0] ?? null;
+      }
       at = until;
     }
   });
@@ -337,6 +370,7 @@ export function planRecap(
     drives: planned,
     longest: highlight ? longest : null,
     ...camera,
+    tips,
     totals: {
       distanceM: ordered.reduce((s, d) => s + d.distanceM, 0),
       movingMs: ordered.reduce((s, d) => s + d.movingMs, 0),

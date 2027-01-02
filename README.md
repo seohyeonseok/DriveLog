@@ -59,7 +59,9 @@ Play 스토어에 올린 뒤에는 Google이 앱에 다시 서명하므로, Play
 
 지도 배경은 [OpenFreeMap](https://openfreemap.org/)의 벡터 타일(OpenStreetMap 데이터)을 받아 직접 그린다. 키가 필요 없고 영상에 써도 되지만 출처 표시를 지우면 안 된다. Google·Apple 지도는 영상으로 내보낼 수 없어 쓰지 않는다. 지도를 끄면 타일을 받지 않고 격자 배경으로 만든다. 지도를 받지 못해도 격자로 만들고 화면에 알린다.
 
-만드는 데 걸린 시간과 파일 크기를 화면에서 보려면 `EXPO_PUBLIC_RECAP_TIMING=1`을 주고 빌드한다.
+스타일(담백·기본 감성·화려), 색상, 이펙트, 문구, 기간을 꾸밀 수 있다. 미리보기는 영상을 만들지 않고 화면에 바로 그리며, 저장할 영상과 같은 그리기 코드(`recapScene.ts`)를 쓴다. 영상은 저장하거나 공유할 때 만든다. 꾸민 값은 다음 리캡에도 이어지고, 제목·코멘트·직접 고른 기간은 이어지지 않는다.
+
+만드는 데 걸린 시간과 파일 크기, 미리보기 속도를 화면에서 보려면 `EXPO_PUBLIC_RECAP_TIMING=1`을 주고 빌드한다.
 
 ## 인스타그램 스토리 공유
 
@@ -105,7 +107,9 @@ npm run typecheck && npm run lint && npm test
 | `src/lib/recap.ts` | 리캡 영상의 시간 배분, 처음 간 길, 흐림 계산 |
 | `src/lib/recapCamera.ts` | 리캡 영상의 장면 나누기와 카메라 움직임 |
 | `src/lib/recapMap.ts`, `recapTiles.ts` | 리캡 지도의 타일 고르기·읽기, 내려받기 |
-| `src/lib/recapVideo.ts` | 리캡 영상을 그려 mp4로 저장 |
+| `src/lib/recapStyle.ts` | 리캡 꾸미기의 선택지, 프리셋, 색 |
+| `src/lib/recapScene.ts` | 리캡의 한 장면 그리기 (미리보기와 영상이 함께 사용) |
+| `src/lib/recapVideo.ts` | 리캡 영상을 mp4로 저장 |
 | `src/lib/instagramStory.ts` | 카드나 투명 스티커를 인스타그램 스토리로 보내기 |
 | `src/app/` | 화면 (Expo Router): 목록, 기록, 상세, 공유 |
 

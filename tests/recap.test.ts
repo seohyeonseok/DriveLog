@@ -4,13 +4,16 @@ import test from 'node:test';
 import {
   bannerKey,
   cleanPoints,
+  dayRange,
   distanceAt,
   driveAt,
   fadeLength,
   FADE_STEPS,
   groupDrives,
   MIN_UNIT_SECONDS,
+  monthGrid,
   periodRange,
+  pickDay,
   pieces,
   planRecap,
   recapSeconds,
@@ -294,4 +297,42 @@ test('지명은 큰 것부터 겹치지 않게 놓는다', () => {
     (s) => s.length * 30
   );
   assert.deepEqual(labels.map((l) => l.text), ['서울', '수원']);
+});
+
+test('파티클이 따라가는 끝점은 출발·도착 근처에서 없다', () => {
+  const points = line(0, 0, 10_000, 0, 100);
+  const plan = planRecap([drive(at(2026, 12, 3), points, 10_000)], project, null);
+  assert.ok(plan);
+  const tips = plan.tips.filter((p) => p !== null);
+  assert.ok(tips.length > 100);
+  const first = project(points[0]);
+  const last = project(points[100]);
+  for (const p of tips) {
+    assert.ok(Math.hypot(p.x - first.x, p.y - first.y) > 195);
+    assert.ok(Math.hypot(p.x - last.x, p.y - last.y) > 195);
+  }
+});
+
+test('직접 고른 기간은 시작일과 종료일을 모두 포함한다', () => {
+  assert.deepEqual(dayRange(new Date(2026, 11, 30), new Date(2026, 11, 31)), {
+    start: new Date(2026, 11, 30).getTime(),
+    end: new Date(2027, 0, 1).getTime(),
+  });
+});
+
+test('달력은 시작일 다음에 종료일을 고르고, 앞선 날을 누르면 새로 시작한다', () => {
+  const d = (n: number) => new Date(2026, 11, n);
+  const first = pickDay(null, d(5));
+  assert.deepEqual(first, { first: d(5), last: d(5), open: true });
+  const both = pickDay(first, d(9));
+  assert.deepEqual(both, { first: d(5), last: d(9), open: false });
+  assert.deepEqual(pickDay(first, d(2)), { first: d(2), last: d(2), open: true });
+  assert.deepEqual(pickDay(both, d(20)), { first: d(20), last: d(20), open: true });
+});
+
+test('달력 한 달은 일요일부터 시작하는 7칸씩이다', () => {
+  const weeks = monthGrid(2026, 11);
+  assert.ok(weeks.every((w) => w.length === 7));
+  assert.equal(weeks[0].findIndex((d) => d !== null), 2);
+  assert.equal(weeks.flat().filter(Boolean).length, 31);
 });
