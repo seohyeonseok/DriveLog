@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Votre position sert à enregistrer votre itinéraire, votre vitesse et la distance, et à afficher la carte autour de vous. Pendant l’enregistrement, elle continue d’être collectée écran éteint.",
+    "NSCameraUsageDescription": "L’appareil photo sert à prendre des photos de fond pour les cartes à partager.",
+    "NSPhotoLibraryUsageDescription": "Vos photos servent à choisir le fond des cartes à partager.",
+    "NSPhotoLibraryAddUsageDescription": "Les cartes et les vidéos récap terminées sont enregistrées dans votre photothèque."
+  }
+}

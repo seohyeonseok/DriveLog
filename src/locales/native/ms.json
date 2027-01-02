@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Lokasi anda digunakan untuk merakam laluan, kelajuan dan jarak serta memaparkan peta di sekeliling anda. Semasa merakam, lokasi terus dikumpulkan walaupun skrin dimatikan.",
+    "NSCameraUsageDescription": "Kamera digunakan untuk mengambil foto latar bagi kad kongsi.",
+    "NSPhotoLibraryUsageDescription": "Foto anda digunakan untuk memilih latar bagi kad kongsi.",
+    "NSPhotoLibraryAddUsageDescription": "Kad kongsi dan video imbasan yang siap disimpan ke pustaka foto anda."
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Sijaintiasi käytetään reitin, nopeuden ja matkan tallentamiseen sekä ympäristön kartan näyttämiseen. Tallennuksen aikana sijaintia kerätään myös näytön ollessa pois päältä.",
+    "NSCameraUsageDescription": "Kameraa käytetään jakokorttien taustakuvien ottamiseen.",
+    "NSPhotoLibraryUsageDescription": "Kuviasi käytetään jakokorttien taustan valitsemiseen.",
+    "NSPhotoLibraryAddUsageDescription": "Valmiit jakokortit ja koostevideot tallennetaan kuvakirjastoosi."
+  }
+}

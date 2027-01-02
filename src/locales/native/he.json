@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "המיקום שלכם משמש לתיעוד המסלול, המהירות והמרחק ולהצגת המפה סביבכם. בזמן הקלטה הוא ממשיך להיאסף גם כשהמסך כבוי.",
+    "NSCameraUsageDescription": "המצלמה משמשת לצילום תמונות רקע לכרטיסי שיתוף.",
+    "NSPhotoLibraryUsageDescription": "התמונות שלכם משמשות לבחירת רקע לכרטיסי שיתוף.",
+    "NSPhotoLibraryAddUsageDescription": "כרטיסי שיתוף וסרטוני סיכום מוכנים נשמרים בספריית התמונות שלכם."
+  }
+}

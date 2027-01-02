@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Din plats används för att registrera rutt, hastighet och sträcka och för att visa kartan runt dig. Under inspelning fortsätter den att samlas in med skärmen av.",
+    "NSCameraUsageDescription": "Kameran används för att ta bakgrundsbilder till delningskort.",
+    "NSPhotoLibraryUsageDescription": "Dina bilder används för att välja bakgrund till delningskort.",
+    "NSPhotoLibraryAddUsageDescription": "Färdiga delningskort och återblicksvideor sparas i ditt bildbibliotek."
+  }
+}

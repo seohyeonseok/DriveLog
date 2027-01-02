@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Tu ubicación se usa para registrar la ruta, la velocidad y la distancia, y para mostrar el mapa a tu alrededor. Mientras grabas, se sigue recopilando con la pantalla apagada.",
+    "NSCameraUsageDescription": "La cámara se usa para hacer fotos de fondo para las tarjetas.",
+    "NSPhotoLibraryUsageDescription": "Tus fotos se usan para elegir el fondo de las tarjetas.",
+    "NSPhotoLibraryAddUsageDescription": "Las tarjetas y los vídeos resumen terminados se guardan en tu fototeca."
+  }
+}

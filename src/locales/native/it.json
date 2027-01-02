@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "La tua posizione viene usata per registrare percorso, velocità e distanza e per mostrare la mappa intorno a te. Durante la registrazione continua a essere rilevata anche a schermo spento.",
+    "NSCameraUsageDescription": "La fotocamera viene usata per scattare foto di sfondo per le card da condividere.",
+    "NSPhotoLibraryUsageDescription": "Le tue foto vengono usate per scegliere lo sfondo delle card da condividere.",
+    "NSPhotoLibraryAddUsageDescription": "Le card e i video riepilogo completati vengono salvati nella tua libreria foto."
+  }
+}

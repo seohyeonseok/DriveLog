@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Posisjonen din brukes til å registrere rute, fart og distanse og til å vise kartet rundt deg. Under opptak samles den fortsatt inn med skjermen av.",
+    "NSCameraUsageDescription": "Kameraet brukes til å ta bakgrunnsbilder til delekort.",
+    "NSPhotoLibraryUsageDescription": "Bildene dine brukes til å velge bakgrunn til delekort.",
+    "NSPhotoLibraryAddUsageDescription": "Ferdige delekort og tilbakeblikksvideoer lagres i bildebiblioteket ditt."
+  }
+}

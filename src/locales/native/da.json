@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Din lokalitet bruges til at registrere rute, hastighed og distance og til at vise kortet omkring dig. Under optagelse indsamles den fortsat med slukket skærm.",
+    "NSCameraUsageDescription": "Kameraet bruges til at tage baggrundsfotos til delekort.",
+    "NSPhotoLibraryUsageDescription": "Dine fotos bruges til at vælge en baggrund til delekort.",
+    "NSPhotoLibraryAddUsageDescription": "Færdige delekort og tilbagebliksvideoer gemmes i dit fotobibliotek."
+  }
+}

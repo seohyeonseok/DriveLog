@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "A sua localização é usada para gravar o percurso, a velocidade e a distância e para mostrar o mapa à sua volta. Durante a gravação, continua a ser recolhida com o ecrã desligado.",
+    "NSCameraUsageDescription": "A câmara é usada para tirar fotografias de fundo para os cartões.",
+    "NSPhotoLibraryUsageDescription": "As suas fotografias são usadas para escolher o fundo dos cartões.",
+    "NSPhotoLibraryAddUsageDescription": "Os cartões e vídeos de retrospetiva concluídos são guardados na sua fototeca."
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "位置信息用于记录你的路线、速度和距离，并显示周边地图。记录期间，即使关闭屏幕也会继续收集位置信息。",
+    "NSCameraUsageDescription": "相机用于拍摄分享卡片的背景照片。",
+    "NSPhotoLibraryUsageDescription": "照片用于选择分享卡片的背景。",
+    "NSPhotoLibraryAddUsageDescription": "制作完成的分享卡片和回顾视频会保存到你的照片图库。"
+  }
+}

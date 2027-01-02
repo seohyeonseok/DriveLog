@@ -1,5 +1,72 @@
+import ar from './ar.json';
+import ca from './ca.json';
+import cs from './cs.json';
+import da from './da.json';
+import de from './de.json';
+import el from './el.json';
 import en from './en.json';
+import es from './es.json';
+import fi from './fi.json';
+import fr from './fr.json';
+import he from './he.json';
+import hi from './hi.json';
+import hr from './hr.json';
+import hu from './hu.json';
+import id from './id.json';
+import it from './it.json';
+import ja from './ja.json';
 import ko from './ko.json';
+import ms from './ms.json';
+import nb from './nb.json';
+import nl from './nl.json';
+import pl from './pl.json';
+import pt from './pt.json';
+import ptBR from './pt-BR.json';
+import ro from './ro.json';
+import ru from './ru.json';
+import sk from './sk.json';
+import sv from './sv.json';
+import th from './th.json';
+import tr from './tr.json';
+import uk from './uk.json';
+import vi from './vi.json';
+import zhHans from './zh-Hans.json';
+import zhHant from './zh-Hant.json';
 
 /** 지원 언어. 추가 방법은 README의 "언어 추가" 참고. */
-export const translations = { en, ko };
+export const translations = {
+  ar,
+  ca,
+  cs,
+  da,
+  de,
+  el,
+  en,
+  es,
+  fi,
+  fr,
+  he,
+  hi,
+  hr,
+  hu,
+  id,
+  it,
+  ja,
+  ko,
+  ms,
+  nb,
+  nl,
+  pl,
+  pt,
+  'pt-BR': ptBR,
+  ro,
+  ru,
+  sk,
+  sv,
+  th,
+  tr,
+  uk,
+  vi,
+  'zh-Hans': zhHans,
+  'zh-Hant': zhHant,
+};

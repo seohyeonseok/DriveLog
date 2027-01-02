@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Lokasi Anda digunakan untuk merekam rute, kecepatan, dan jarak, serta menampilkan peta di sekitar Anda. Selama merekam, lokasi tetap dikumpulkan saat layar mati.",
+    "NSCameraUsageDescription": "Kamera digunakan untuk mengambil foto latar kartu berbagi.",
+    "NSPhotoLibraryUsageDescription": "Foto Anda digunakan untuk memilih latar kartu berbagi.",
+    "NSPhotoLibraryAddUsageDescription": "Kartu berbagi dan video rekap yang selesai disimpan ke pustaka foto Anda."
+  }
+}

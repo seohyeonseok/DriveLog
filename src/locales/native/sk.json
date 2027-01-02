@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Vaša poloha slúži na záznam trasy, rýchlosti a vzdialenosti a na zobrazenie mapy vo vašom okolí. Počas nahrávania sa zhromažďuje aj s vypnutou obrazovkou.",
+    "NSCameraUsageDescription": "Fotoaparát slúži na fotenie pozadia kariet na zdieľanie.",
+    "NSPhotoLibraryUsageDescription": "Vaše fotky slúžia na výber pozadia kariet na zdieľanie.",
+    "NSPhotoLibraryAddUsageDescription": "Hotové karty a video súhrny sa ukladajú do vašej knižnice fotiek."
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Locația ta este folosită pentru a înregistra traseul, viteza și distanța și pentru a afișa harta din jur. În timpul înregistrării, este colectată și cu ecranul stins.",
+    "NSCameraUsageDescription": "Camera este folosită pentru a face fotografii de fundal pentru cardurile de distribuit.",
+    "NSPhotoLibraryUsageDescription": "Pozele tale sunt folosite pentru a alege fundalul cardurilor de distribuit.",
+    "NSPhotoLibraryAddUsageDescription": "Cardurile și clipurile rezumat finalizate sunt salvate în biblioteca ta foto."
+  }
+}
