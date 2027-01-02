@@ -369,6 +369,36 @@ function textBlock(text: string, typeface: SkTypeface, color: string, sizes: num
   return { picture: picture((canvas) => paragraph.paint(canvas, 0, 0)), height: paragraph.getHeight() };
 }
 
+/** 한 줄 글자. 앱 글꼴로 그릴 수 없는 언어면 기기 글꼴로 미리 그려 둔 그림을 쓴다. */
+type Ink = { text: string; font: ReturnType<typeof Skia.Font>; width: number; image: { picture: ReturnType<typeof picture>; baseline: number } | null };
+
+/** 글자가 width보다 길면 줄여서 맞춘다 */
+function makeInk(text: string, typeface: SkTypeface, size: number, color: string, width = Infinity): Ink {
+  const font = Skia.Font(typeface, size);
+  if (font.getGlyphIDs(text).every((id) => id > 0)) {
+    const full = font.getTextWidth(text);
+    if (full <= width) return { text, font, width: full, image: null };
+    return { text, font: Skia.Font(typeface, (size * width) / full), width, image: null };
+  }
+  const provider = Skia.TypefaceFontProvider.Make();
+  provider.registerFont(typeface, 'Recap');
+  const make = (fontSize: number) => {
+    // 오른쪽에서 왼쪽으로 쓰는 글자도 자리의 왼쪽에 붙도록 폭을 글자에 맞춘다
+    const p = Skia.ParagraphBuilder.Make({}, provider)
+      .pushStyle({ color: Skia.Color(color), fontFamilies: ['Recap'], fontSize, fontStyle: { weight: 800 } })
+      .addText(text)
+      .build();
+    p.layout(100_000);
+    const own = Math.ceil(p.getLongestLine()) + 1;
+    p.layout(own);
+    return { p, own };
+  };
+  let made = make(size);
+  if (made.own > width) made = make((size * width) / made.own);
+  const { p, own } = made;
+  return { text, font, width: own, image: { picture: picture((canvas) => p.paint(canvas, 0, 0)), baseline: p.getLineMetrics()[0]?.baseline ?? size } };
+}
+
 /** 꾸미기 값을 입힌 장면. 가벼워서 설정을 바꿀 때마다 새로 만든다. */
 export function buildScene({
   prepared: { id, range, plan, drives, groups },
@@ -414,11 +444,17 @@ export function buildScene({
   const days = (first: number, last: number) => periodLabel(dayRange(new Date(first), new Date(last)), fmt, new Date(), range.start);
   const unitLabel = (first: number, last: number) =>
     plan.by === 'month' ? fmt.monthYear(first) : plan.by === 'year' ? fmt.year(first) : days(first, last);
-  // 기간이 길면 첫 화면의 큰 글자를 줄인다
-  const fit = (text: string, size: number, width: number) => font(Math.min(size, (size * width) / font(size).getTextWidth(text)));
+  const accent = palette.label ?? palette.route;
+  const ink = (text: string, size: number, color: string, width = RIGHT - LEFT) => makeInk(text, typeface, size, color, width);
   const brandWidth = fonts.label.getTextWidth('DriveLog');
   const posterWidth = RIGHT - LEFT - (style.brand ? brandWidth + 40 : 0);
   const longest = plan.longest === null ? null : plan.drives[plan.longest];
+  const dates = new Map<string, Ink>();
+  const dateInk = (text: string) => {
+    const made = dates.get(text) ?? ink(text, 46, accent);
+    dates.set(text, made);
+    return made;
+  };
   return {
     id: ++lastId,
     /** 지도 타일 그림을 다시 써도 되는지 알아보는 값 */
@@ -455,10 +491,13 @@ export function buildScene({
     particles: style.particles,
     pop: style.numbers === 'pop',
     brand: style.brand,
-    period,
-    periodFont: fit(period, 116, RIGHT - LEFT),
-    posterFont: fit(period, 64, posterWidth),
-    title: t('recap.myDrives'),
+    period: {
+      opening: ink(period, 116, look.text),
+      running: ink(period, 46, look.muted),
+      poster: ink(period, 64, look.text, posterWidth),
+      posterSmall: ink(period, 36, accent, posterWidth),
+    },
+    title: { opening: ink(t('recap.myDrives'), 64, accent), poster: ink(t('recap.myDrives'), 36, accent, posterWidth) },
     custom: texts.title
       ? {
           opening: textBlock(texts.title, typeface, look.text, [116, 104, 92, 80], RIGHT - LEFT, 2),
@@ -472,13 +511,13 @@ export function buildScene({
     // 매 프레임 바뀌면 잔상이 겹쳐 보여 1초에 10번만 바꾼다. 끝은 정확히 맞춘다.
     counter: Array.from({ length: (SCENE.draw * FPS) / COUNT_FRAMES + 1 }, (_, i) => {
       const at = (i * COUNT_FRAMES) / FPS;
-      return { ...counted(distanceAt(plan.drives, at)), date: unitLabel(...plan.drives[driveAt(plan.drives, at)].unit) };
+      return { ...counted(distanceAt(plan.drives, at)), date: dateInk(unitLabel(...plan.drives[driveAt(plan.drives, at)].unit)) };
     }),
-    highlight: longest && { ...number(longest.distanceM), label: t('recap.longest'), date: days(longest.startedAt, longest.startedAt) },
+    highlight: longest && { ...number(longest.distanceM), label: ink(t('recap.longest'), 46, accent), date: ink(days(longest.startedAt, longest.startedAt), 36, look.muted) },
     total: number(plan.totals.distanceM),
     stats: [
-      { label: t('metric.driveCount'), value: fmt.decimal(plan.totals.count, 0) },
-      { label: t('metric.drivingTime'), value: formatDuration(plan.totals.movingMs) },
+      { label: ink(t('metric.driveCount'), 36, look.muted, 280), value: fmt.decimal(plan.totals.count, 0) },
+      { label: ink(t('metric.drivingTime'), 36, look.muted, RIGHT - LEFT - 300), value: formatDuration(plan.totals.movingMs) },
     ],
   };
 }
@@ -579,13 +618,17 @@ export function createDrawer(scene: RecapScene, density: number): RecapDrawer {
       text.setColor(color(c, alpha));
       canvas.drawText(s, x, y, text, font);
     };
-    const paste = (block: { picture: ReturnType<typeof picture>; height: number }, x: number, y: number, alpha: number) => {
+    const paste = (block: { picture: ReturnType<typeof picture> }, x: number, y: number, alpha: number) => {
       if (alpha <= 0) return;
       fade.setAlphaf(alpha);
       canvas.saveLayer(fade);
       canvas.translate(x, y);
       canvas.drawPicture(block.picture);
       canvas.restore();
+    };
+    const put = (ink: Ink, x: number, y: number, c: number[], alpha: number) => {
+      if (ink.image) paste(ink.image, x, y - ink.image.baseline, alpha);
+      else write(ink.text, x, y, ink.font, c, alpha);
     };
     /** 숫자 묶음을 왼쪽 아래를 기준으로 키우며 그린다 */
     const popped = (since: number, y: number, draw: () => void) => {
@@ -889,17 +932,17 @@ export function createDrawer(scene: RecapScene, density: number): RecapDrawer {
       const top = 950 - scene.custom.opening.height / 2;
       paste(scene.custom.opening, LEFT, top, title);
     } else {
-      write(scene.period, LEFT, 930, scene.periodFont, TEXT, title);
-      write(scene.title, LEFT, 1030, fonts.heading, LABEL, title);
+      put(scene.period.opening, LEFT, 930, TEXT, title);
+      put(scene.title.opening, LEFT, 1030, LABEL, title);
     }
 
     // 그리는 동안의 기간, 날짜, 누적 거리
     const drawing = ease(t / 0.4);
-    write(scene.period, LEFT, 340, fonts.label, MUTED, drawing * leave(outroStart));
+    put(scene.period.running, LEFT, 340, MUTED, drawing * leave(outroStart));
     const counting = drawing * leave(drawEnd);
     if (counting > 0) {
       const c = scene.counter[Math.min(scene.counter.length - 1, Math.max(0, Math.ceil((t * FPS - 0.01) / COUNT_FRAMES)))];
-      write(c.date, LEFT, 1380, fonts.label, LABEL, counting);
+      put(c.date, LEFT, 1380, LABEL, counting);
       popped(t, 1540, () => {
         for (const k of c.chars) write(k.c, k.x, 1540, fonts.number, TEXT, counting);
         write(c.unit, c.unitX, 1540, fonts.unit, TEXT, counting);
@@ -910,12 +953,12 @@ export function createDrawer(scene: RecapScene, density: number): RecapDrawer {
     const h = scene.highlight;
     if (h) {
       const shown = enter(drawEnd) * leave(outroStart);
-      write(h.label, LEFT, 1380, fonts.label, LABEL, shown);
+      put(h.label, LEFT, 1380, LABEL, shown);
       popped(currentTime - drawEnd - 0.18, 1540, () => {
         write(h.value, LEFT, 1540, fonts.number, TEXT, shown);
         write(h.unit, h.unitX, 1540, fonts.unit, TEXT, shown);
       });
-      write(h.date, LEFT, 1606, fonts.small, MUTED, shown);
+      put(h.date, LEFT, 1606, MUTED, shown);
     }
 
     // 마지막 포스터. 움직임이 끝난 뒤에는 멈춰 있어 그대로 정지 화면이 된다.
@@ -923,10 +966,10 @@ export function createDrawer(scene: RecapScene, density: number): RecapDrawer {
     if (poster > 0) {
       if (scene.custom) {
         paste(scene.custom.poster, LEFT, 340 - scene.custom.poster.height, poster);
-        write(scene.period, LEFT, 384, fonts.small, LABEL, poster);
+        put(scene.period.posterSmall, LEFT, 384, LABEL, poster);
       } else {
-        write(scene.period, LEFT, 320, scene.posterFont, TEXT, poster);
-        write(scene.title, LEFT, 384, fonts.small, LABEL, poster);
+        put(scene.period.poster, LEFT, 320, TEXT, poster);
+        put(scene.title.poster, LEFT, 384, LABEL, poster);
       }
       if (scene.brand) {
         const brandX = RIGHT - scene.brandWidth;
@@ -938,7 +981,7 @@ export function createDrawer(scene: RecapScene, density: number): RecapDrawer {
         write(scene.total.unit, scene.total.unitX, 1440, fonts.unit, TEXT, poster);
       });
       for (let i = 0; i < scene.stats.length; i++) {
-        write(scene.stats[i].label, LEFT + i * 300, 1520, fonts.small, MUTED, poster);
+        put(scene.stats[i].label, LEFT + i * 300, 1520, MUTED, poster);
         write(scene.stats[i].value, LEFT + i * 300, 1592, fonts.stat, TEXT, poster);
       }
       if (scene.comment) paste(scene.comment, LEFT, 1632, poster);

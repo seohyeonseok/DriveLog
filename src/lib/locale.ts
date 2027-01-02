@@ -1,3 +1,9 @@
+/**
+ * 숫자는 0-9, 달력은 양력으로 통일한다. 리캡의 월 계산과 달력 화면이 양력이고,
+ * 공유 카드와 영상의 숫자 글꼴에 0-9만 있다.
+ */
+export const formatTag = (locale: string) => `${locale.split('-u-')[0]}-u-ca-gregory-nu-latn`;
+
 /** 기기의 언어 설정에서 앱이 쓸 언어를 고르는 순수 함수 */
 
 export type DeviceLocale = {

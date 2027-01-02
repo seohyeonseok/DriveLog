@@ -1,5 +1,7 @@
 /** 언어·지역에 맞는 숫자, 단위, 날짜 표시. 번역 문구는 src/locales에 있다. */
 
+import { formatTag } from './locale.ts';
+
 export type Units = 'metric' | 'imperial';
 
 export type FormatOptions = {
@@ -25,7 +27,8 @@ export function formatDuration(ms: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
 }
 
-export function createFormatter({ locale, units, uses24hourClock }: FormatOptions) {
+export function createFormatter({ locale: tag, units, uses24hourClock }: FormatOptions) {
+  const locale = formatTag(tag);
   const oneDecimal = new Intl.NumberFormat(locale, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
