@@ -14,7 +14,6 @@ import {
   type ScrollViewInstance,
   StyleSheet,
   Switch,
-  Text,
   TextInput,
   useWindowDimensions,
   View,
@@ -22,6 +21,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Rect } from 'react-native-svg';
 
+import { Text } from '@/components/Text';
 import { DayRangePicker, type PickedDays } from '@/components/DayRangePicker';
 import { RecapPreview, type RecapPreviewHandle } from '@/components/RecapPreview';
 import { Button, Chip } from '@/components/ui';
@@ -325,7 +325,7 @@ export default function Recap() {
       keyboardVerticalOffset={insets.top + 44}
       style={{ flex: 1 }}>
       <View style={styles.stage}>
-        <View style={[styles.frame, { width: width + 2, height: height + 2 }]}>
+        <View style={[styles.frame, { direction: 'ltr', width: width + 2, height: height + 2 }]}>
           {scene ? (
             <>
               <Pressable accessibilityRole="button" accessibilityLabel={t('recap.replay')} onPress={() => preview.current?.seek(0, true)}>
@@ -562,7 +562,7 @@ function PresetCard({ preset, selected, onPress }: { preset: RecapPreset; select
         {look.neon && <Path d={path} stroke="#FFFFFF" strokeWidth={1.2} strokeLinecap="round" fill="none" />}
       </Svg>
       <View style={styles.presetBody}>
-        <Text style={styles.presetName}>{t(name)}</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit style={styles.presetName}>{t(name)}</Text>
         <Text style={styles.presetHint}>{t(hint)}</Text>
       </View>
     </Pressable>
@@ -682,7 +682,7 @@ const styles = StyleSheet.create({
   notice: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingBottom: 6 },
   editor: { flex: 1 },
   tabs: { flexDirection: 'row', paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
-  tab: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent' },
+  tab: { flex: 1, minHeight: 44, paddingHorizontal: 3, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabSelected: { borderBottomColor: colors.accent },
   tabText: { color: colors.muted, fontFamily: fonts.bold, fontSize: 15 },
   panel: { padding: 16, gap: 16 },

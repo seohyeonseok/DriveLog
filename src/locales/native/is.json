@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Staðsetningin þín er notuð til að skrá leið, hraða og vegalengd og sýna kortið í kringum þig. Við skráningu er henni áfram safnað þótt slökkt sé á skjánum.",
+    "NSCameraUsageDescription": "Myndavélin er notuð til að taka bakgrunnsmyndir fyrir deilikort.",
+    "NSPhotoLibraryUsageDescription": "Myndirnar þínar eru notaðar til að velja bakgrunn fyrir deilikort.",
+    "NSPhotoLibraryAddUsageDescription": "Tilbúin deilikort og samantektarmyndbönd eru vistuð í myndasafninu þínu."
+  }
+}

@@ -12,7 +12,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -34,6 +33,7 @@ import {
   type ShareCardOptions,
   type SharePhoto,
 } from '@/components/ShareCard';
+import { Text } from '@/components/Text';
 import { Checkerboard } from '@/components/Checkerboard';
 import { LayoutThumb } from '@/components/LayoutThumb';
 import { Button, Chip } from '@/components/ui';
@@ -631,7 +631,7 @@ export default function Share() {
   return (
     <View style={{ flex: 1 }}>
       {/* 꾸미는 동안 결과가 계속 보이도록 카드는 스크롤 밖에 고정한다 */}
-      <View style={styles.preview}>
+      <View style={[styles.preview, { direction: 'ltr' }]}>
         <GestureDetector gesture={photoGesture}>
           <View style={{ width, height }}>
             {/* 투명한 곳을 알려주는 바둑판. 캡처되는 카드 밖이라 결과물에 남지 않는다 */}
@@ -1062,6 +1062,8 @@ export default function Share() {
             onPress={() => setTab(key)}
             style={styles.tab}>
             <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
               style={[
                 styles.tabLabel,
                 tab === key && styles.tabLabelSelected,
@@ -1123,7 +1125,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.line,
     backgroundColor: colors.bgElevated,
   },
-  tab: { flex: 1, alignItems: 'center', paddingTop: 12, paddingBottom: 10, minHeight: 48 },
+  tab: { flex: 1, alignItems: 'center', paddingHorizontal: 4, paddingTop: 12, paddingBottom: 10, minHeight: 48 },
   tabLabel: { color: colors.muted, fontFamily: fonts.semiBold, fontSize: 13 },
   tabLabelOff: { opacity: 0.45 },
   tabLabelSelected: { color: colors.accentSoft, fontFamily: fonts.bold },

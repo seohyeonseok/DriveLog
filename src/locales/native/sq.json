@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Vendndodhja jote përdoret për të regjistruar rrugën, shpejtësinë dhe distancën dhe për të shfaqur hartën rreth teje. Gjatë regjistrimit ajo mblidhet edhe me ekran të fikur.",
+    "NSCameraUsageDescription": "Kamera përdoret për të bërë foto sfondi për kartat e ndarjes.",
+    "NSPhotoLibraryUsageDescription": "Fotografitë e tua përdoren për të zgjedhur sfondin e kartave të ndarjes.",
+    "NSPhotoLibraryAddUsageDescription": "Kartat dhe videot përmbledhëse të përfunduara ruhen në bibliotekën tënde të fotografive."
+  }
+}

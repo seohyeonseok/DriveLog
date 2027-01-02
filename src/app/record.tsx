@@ -5,20 +5,19 @@ import {
   Alert,
   Linking,
   Modal,
-  Platform,
   Pressable,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
+import { Text } from '@/components/Text';
 import { LiveMap } from '@/components/LiveMap';
 import { canShowMap } from '@/components/RouteMap';
 import { RouteView } from '@/components/RouteView';
-import { Button, Chip, Stat } from '@/components/ui';
+import { arrow, Button, Chip, Stat } from '@/components/ui';
 import { getRecordSettings, saveRecordSettings } from '@/lib/db';
 import { formatDuration } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
@@ -149,7 +148,7 @@ export default function Record() {
             onPress={() => router.back()}
             hitSlop={8}
             style={({ pressed }) => [styles.navButton, pressed && styles.pressed]}>
-            <Text style={styles.navChevron}>{Platform.OS === 'ios' ? '‹' : '←'}</Text>
+            <Text style={styles.navChevron}>{arrow('back')}</Text>
             <Text style={styles.navLabel}>{t('record.back')}</Text>
           </Pressable>
           <Pressable

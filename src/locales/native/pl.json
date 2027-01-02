@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Twoja lokalizacja służy do zapisywania trasy, prędkości i dystansu oraz pokazywania mapy okolicy. Podczas nagrywania jest zbierana także przy wyłączonym ekranie.",
+    "NSCameraUsageDescription": "Aparat służy do robienia zdjęć w tle kart do udostępniania.",
+    "NSPhotoLibraryUsageDescription": "Twoje zdjęcia służą do wyboru tła kart do udostępniania.",
+    "NSPhotoLibraryAddUsageDescription": "Gotowe karty i filmy z podsumowaniem są zapisywane w Twojej bibliotece zdjęć."
+  }
+}

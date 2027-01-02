@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Konumunuz rotanızı, hızınızı ve mesafenizi kaydetmek ve çevrenizdeki haritayı göstermek için kullanılır. Kayıt sırasında ekran kapalıyken de toplanmaya devam eder.",
+    "NSCameraUsageDescription": "Kamera, paylaşım kartlarının arka plan fotoğraflarını çekmek için kullanılır.",
+    "NSPhotoLibraryUsageDescription": "Fotoğraflarınız, paylaşım kartlarına arka plan seçmek için kullanılır.",
+    "NSPhotoLibraryAddUsageDescription": "Tamamlanan paylaşım kartları ve özet videoları fotoğraf arşivinize kaydedilir."
+  }
+}

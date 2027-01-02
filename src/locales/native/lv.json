@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Jūsu atrašanās vieta tiek izmantota, lai reģistrētu maršrutu, ātrumu un attālumu un rādītu karti ap jums. Ieraksta laikā tā tiek vākta arī ar izslēgtu ekrānu.",
+    "NSCameraUsageDescription": "Kamera tiek izmantota, lai uzņemtu kopīgošanas kartīšu fona foto.",
+    "NSPhotoLibraryUsageDescription": "Jūsu fotoattēli tiek izmantoti, lai izvēlētos kopīgošanas kartīšu fonu.",
+    "NSPhotoLibraryAddUsageDescription": "Gatavās kartītes un pārskata video tiek saglabāti jūsu fotoattēlu bibliotēkā."
+  }
+}

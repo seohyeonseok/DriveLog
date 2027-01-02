@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
 import { formatDuration } from '@/lib/format';
@@ -7,6 +7,8 @@ import { useI18n } from '@/lib/i18n';
 import type { TrackPoint } from '@/lib/metrics';
 import { downsamplePeaks, toPath } from '@/lib/route';
 import { colors, fonts } from '@/theme';
+
+import { Text } from './Text';
 
 const HEIGHT = 140;
 const TOP = 8;
@@ -39,7 +41,7 @@ export function SpeedChart({ points, width }: { points: TrackPoint[]; width: num
   };
 
   return (
-    <View>
+    <View style={{ direction: 'ltr' }}>
       <View style={styles.header}>
         <Text style={styles.title}>{t('chart.title')}</Text>
         <Text style={active ? styles.readout : styles.axis}>

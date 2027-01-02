@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Dein Standort wird verwendet, um Route, Tempo und Strecke aufzuzeichnen und die Karte um dich herum anzuzeigen. Während der Aufzeichnung wird er auch bei ausgeschaltetem Bildschirm erfasst.",
+    "NSCameraUsageDescription": "Die Kamera wird verwendet, um Hintergrundfotos für Karten zum Teilen aufzunehmen.",
+    "NSPhotoLibraryUsageDescription": "Deine Fotos werden verwendet, um einen Hintergrund für Karten zum Teilen auszuwählen.",
+    "NSPhotoLibraryAddUsageDescription": "Fertige Karten und Rückblick-Videos werden in deiner Fotomediathek gespeichert."
+  }
+}

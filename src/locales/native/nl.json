@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Je locatie wordt gebruikt om je route, snelheid en afstand vast te leggen en de kaart om je heen te tonen. Tijdens het opnemen wordt je locatie ook met het scherm uit verzameld.",
+    "NSCameraUsageDescription": "De camera wordt gebruikt om achtergrondfoto’s voor deelkaarten te maken.",
+    "NSPhotoLibraryUsageDescription": "Je foto’s worden gebruikt om een achtergrond voor deelkaarten te kiezen.",
+    "NSPhotoLibraryAddUsageDescription": "Voltooide deelkaarten en terugblikvideo’s worden bewaard in je fotobibliotheek."
+  }
+}

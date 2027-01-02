@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "走行ルート、速度、距離を記録し、周辺の地図を表示するために位置情報を使用します。記録中は画面を消しても位置情報の取得が続きます。",
+    "NSCameraUsageDescription": "シェアカードの背景写真を撮影するためにカメラを使用します。",
+    "NSPhotoLibraryUsageDescription": "シェアカードの背景を選ぶために写真を使用します。",
+    "NSPhotoLibraryAddUsageDescription": "完成したシェアカードとまとめ動画を写真に保存します。"
+  }
+}

@@ -50,7 +50,7 @@ export function DriveCover({
   const road = roadPaths(width, height, horizon);
 
   return (
-    <View style={[{ width, height, overflow: 'hidden', backgroundColor: palette.sky[2] }, style]}>
+    <View style={[{ direction: 'ltr', width, height, overflow: 'hidden', backgroundColor: palette.sky[2] }, style]}>
       <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
         <Defs>
           <LinearGradient id={skyId} x1="0" y1="0" x2="0" y2="1">

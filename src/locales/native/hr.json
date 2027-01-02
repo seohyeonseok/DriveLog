@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Tvoja lokacija služi za bilježenje rute, brzine i udaljenosti te za prikaz karte oko tebe. Tijekom snimanja prikuplja se i kad je zaslon isključen.",
+    "NSCameraUsageDescription": "Kamera služi za snimanje pozadinskih fotografija za kartice za dijeljenje.",
+    "NSPhotoLibraryUsageDescription": "Tvoje fotografije služe za odabir pozadine kartica za dijeljenje.",
+    "NSPhotoLibraryAddUsageDescription": "Gotove kartice i video sažeci spremaju se u tvoju biblioteku fotografija."
+  }
+}

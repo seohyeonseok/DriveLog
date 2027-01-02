@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "A helyadataid az útvonal, a sebesség és a távolság rögzítésére, valamint a környék térképének megjelenítésére szolgálnak. Rögzítés közben kikapcsolt képernyővel is gyűjtjük őket.",
+    "NSCameraUsageDescription": "A kamerával háttérfotókat készíthetsz a megosztható kártyákhoz.",
+    "NSPhotoLibraryUsageDescription": "A fotóidból választhatsz hátteret a megosztható kártyákhoz.",
+    "NSPhotoLibraryAddUsageDescription": "Az elkészült kártyák és összefoglaló videók a fotótáradba kerülnek."
+  }
+}

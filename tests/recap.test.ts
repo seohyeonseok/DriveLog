@@ -26,7 +26,7 @@ import {
   type RecapDrive,
 } from '../src/lib/recap.ts';
 import { between, cutShots, fitView, FPS, MIN_SHOT_SECONDS, STAGE, type Box } from '../src/lib/recapCamera.ts';
-import { idealZoom, mapProjector, pickLabels, planMap, tileBox, tilesFor } from '../src/lib/recapMap.ts';
+import { idealZoom, mapProjector, pickLabels, placeName, planMap, tileBox, tilesFor } from '../src/lib/recapMap.ts';
 
 const at = (y: number, m: number, d: number, h = 9) => new Date(y, m - 1, d, h).getTime();
 const near = (a: number, b: number, e = 1e-6) => assert.ok(Math.abs(a - b) <= e, `${a} ≉ ${b}`);
@@ -288,13 +288,21 @@ test('지도는 장거리가 섞여도 적은 타일로 모든 프레임을 덮�
   assert.ok(map.frames.every((f) => f.now.length > 0));
 });
 
+test('지명은 앱 언어로, 없으면 영어와 현지 이름으로', () => {
+  const munich = { name: 'München', 'name:en': 'Munich', 'name:de': 'München', 'name:zh': '慕尼黑' };
+  assert.equal(placeName(munich, 'de'), 'München');
+  assert.equal(placeName(munich, 'zh-Hant'), '慕尼黑');
+  assert.equal(placeName(munich, 'sv'), 'Munich');
+  assert.equal(placeName({ name: '수원시' }, 'fr'), '수원시');
+  assert.equal(placeName({}, 'fr'), '');
+});
+
 test('지명은 큰 것부터 겹치지 않게 놓는다', () => {
   const view = { cx: 0, cy: 0, scale: 1 };
-  const place = (ko: string, x: number, y: number, kind: number, rank: number) => ({ ko, en: ko, x, y, kind, rank });
+  const place = (name: string, x: number, y: number, kind: number, rank: number) => ({ name, x, y, kind, rank });
   const labels = pickLabels(
     [{ from: 0, to: 5, view }],
     () => [place('작은읍', 10, 10, 2, 1), place('서울', 0, 0, 0, 2), place('수원', 0, 300, 0, 6), place('화면밖', 900, 0, 0, 1)],
-    'ko',
     (s) => s.length * 30
   );
   assert.deepEqual(labels.map((l) => l.text), ['서울', '수원']);

@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Joylashuvingiz marshrut, tezlik va masofani qayd etish hamda atrofingizdagi xaritani ko‘rsatish uchun ishlatiladi. Yozish paytida ekran o‘chiq bo‘lsa ham yig‘ilishda davom etadi.",
+    "NSCameraUsageDescription": "Kamera ulashish kartalari uchun fon suratlarini olishda ishlatiladi.",
+    "NSPhotoLibraryUsageDescription": "Suratlaringiz ulashish kartalariga fon tanlash uchun ishlatiladi.",
+    "NSPhotoLibraryAddUsageDescription": "Tayyor kartalar va yakuniy videolar suratlar kutubxonangizga saqlanadi."
+  }
+}

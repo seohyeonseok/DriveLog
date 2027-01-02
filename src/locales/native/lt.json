@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Jūsų vieta naudojama maršrutui, greičiui ir atstumui fiksuoti bei aplinkos žemėlapiui rodyti. Įrašant ji renkama ir išjungus ekraną.",
+    "NSCameraUsageDescription": "Kamera naudojama bendrinimo kortelių fono nuotraukoms fotografuoti.",
+    "NSPhotoLibraryUsageDescription": "Jūsų nuotraukos naudojamos bendrinimo kortelių fonui pasirinkti.",
+    "NSPhotoLibraryAddUsageDescription": "Baigtos kortelės ir apžvalgos vaizdo įrašai išsaugomi jūsų nuotraukų bibliotekoje."
+  }
+}

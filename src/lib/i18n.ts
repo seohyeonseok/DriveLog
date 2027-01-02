@@ -58,6 +58,9 @@ export const useI18n = (): Localized => localize(useLocales(), useCalendars());
 /** 컴포넌트 밖(알림 문구 등)에서 쓴다. */
 export const getI18n = (): Localized => localize(getLocales(), getCalendars());
 
+/** 마지막으로 쓴 언어. 글자를 그릴 때마다 기기에 물어보지 않으려고 따로 둔다. */
+export const currentLanguage = () => (cached?.value ?? getI18n()).language;
+
 /** 사용자가 붙인 제목이 없으면 출발 시각에 맞는 제목을 현재 언어로 만든다. */
 export const driveTitle = (t: Localized['t'], drive: { title: string; startedAt: number }) =>
   drive.title || t(`driveTitle.${dayPeriod(drive.startedAt)}`);

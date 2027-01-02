@@ -1,10 +1,19 @@
 import { useId, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { I18nManager, Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { colors, fonts } from '@/theme';
 
+import { Text } from './Text';
+
 export const BUTTON_HEIGHT = 56;
+
+/** 글자로 그리는 화살표. 오른쪽에서 왼쪽으로 쓰는 언어에서는 반대로 향한다. */
+export function arrow(to: 'back' | 'forward') {
+  const left = (to === 'back') !== I18nManager.isRTL;
+  // 앞의 표시는 글자 방향에 따라 기호가 한 번 더 뒤집히지 않게 한다
+  return '\u200E' + (to === 'back' && Platform.OS !== 'ios' ? (left ? '←' : '→') : left ? '‹' : '›');
+}
 
 type ButtonProps = {
   label: string;
@@ -44,7 +53,7 @@ export function Button({ label, onPress, variant = 'primary', disabled, style }:
           <Rect width={size.width} height={size.height} fill={`url(#${gradientId})`} />
         </Svg>
       )}
-      <Text style={[styles.buttonText, { color: primary ? colors.onAccent : colors.text }]}>
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[styles.buttonText, { color: primary ? colors.onAccent : colors.text }]}>
         {label}
       </Text>
     </Pressable>

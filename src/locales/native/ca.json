@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "La teva ubicació es fa servir per registrar la ruta, la velocitat i la distància i per mostrar el mapa del teu voltant. Mentre graves, es continua recollint amb la pantalla apagada.",
+    "NSCameraUsageDescription": "La càmera es fa servir per fer fotos de fons per a les targetes.",
+    "NSPhotoLibraryUsageDescription": "Les teves fotos es fan servir per triar el fons de les targetes.",
+    "NSPhotoLibraryAddUsageDescription": "Les targetes i els vídeos resum acabats es desen a la teva fototeca."
+  }
+}

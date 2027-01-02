@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "يُستخدم موقعك لتسجيل مسارك وسرعتك والمسافة ولعرض الخريطة من حولك. أثناء التسجيل يستمر جمعه والشاشة مطفأة.",
+    "NSCameraUsageDescription": "تُستخدم الكاميرا لالتقاط صور خلفية لبطاقات المشاركة.",
+    "NSPhotoLibraryUsageDescription": "تُستخدم صورك لاختيار خلفية لبطاقات المشاركة.",
+    "NSPhotoLibraryAddUsageDescription": "تُحفظ بطاقات المشاركة ومقاطع الملخص المكتملة في مكتبة صورك."
+  }
+}

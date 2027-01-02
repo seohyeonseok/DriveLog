@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Vị trí của bạn được dùng để ghi tuyến đường, tốc độ, quãng đường và hiển thị bản đồ xung quanh. Khi đang ghi, vị trí vẫn được thu thập cả khi tắt màn hình.",
+    "NSCameraUsageDescription": "Camera được dùng để chụp ảnh nền cho thẻ chia sẻ.",
+    "NSPhotoLibraryUsageDescription": "Ảnh của bạn được dùng để chọn nền cho thẻ chia sẻ.",
+    "NSPhotoLibraryAddUsageDescription": "Thẻ chia sẻ và video tổng kết hoàn thành được lưu vào thư viện ảnh của bạn."
+  }
+}
