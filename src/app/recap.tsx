@@ -5,10 +5,11 @@ import { useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEffect, useState } from 'react';
-import { Alert, AppState, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, AppState, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Chip } from '@/components/ui';
+import { getRecapMap, saveRecapMap } from '@/lib/db';
 import { useI18n } from '@/lib/i18n';
 import { openInstagramStory } from '@/lib/instagramStory';
 import type { RecapPeriod } from '@/lib/recap';
@@ -29,15 +30,17 @@ export default function Recap() {
   const params = useLocalSearchParams<{ period?: string }>();
   const [period, setPeriod] = useState<RecapPeriod>(params.period === 'thisMonth' ? 'thisMonth' : 'lastMonth');
   const typeface = useTypeface(require('pretendard/dist/public/static/Pretendard-ExtraBold.otf'));
-  // 기간을 오가도 다시 만들지 않는다
-  const [results, setResults] = useState<Partial<Record<RecapPeriod, Result>>>({});
+  const [withMap, setWithMap] = useState(getRecapMap);
+  // 기간과 지도를 오가도 다시 만들지 않는다
+  const [results, setResults] = useState<Partial<Record<string, Result>>>({});
   const [progress, setProgress] = useState(0);
   const [visible, setVisible] = useState(AppState.currentState !== 'background');
   const [busy, setBusy] = useState(false);
   const [storyFallback, setStoryFallback] = useState(false);
   useKeepAwake();
 
-  const result = results[period];
+  const key = `${period}-${withMap ? 'map' : 'grid'}`;
+  const result = results[key];
   const video = result && result !== 'failed' ? result.video : null;
   const making = !result;
 
@@ -56,10 +59,11 @@ export default function Recap() {
     if (!typeface || !visible || !making) return;
     const controller = new AbortController();
     const finish = (r: Result) => {
-      if (!controller.signal.aborted) setResults((all) => ({ ...all, [period]: r }));
+      if (!controller.signal.aborted) setResults((all) => ({ ...all, [key]: r }));
     };
     createRecapVideo({
       period,
+      withMap,
       i18n,
       typeface,
       signal: controller.signal,
@@ -77,14 +81,20 @@ export default function Recap() {
       controller.abort();
       setProgress(0);
     };
-  }, [typeface, visible, making, period, i18n]);
+  }, [typeface, visible, making, period, withMap, key, i18n]);
 
   const choose = (next: RecapPeriod) => {
     setPeriod(next);
     setStoryFallback(false);
   };
 
-  const retry = () => setResults((all) => ({ ...all, [period]: undefined }));
+  const toggleMap = (on: boolean) => {
+    setWithMap(on);
+    setStoryFallback(false);
+    saveRecapMap(on);
+  };
+
+  const retry = () => setResults((all) => ({ ...all, [key]: undefined }));
 
   const run = async (action: (uri: string) => Promise<void>) => {
     if (!video) return;
@@ -126,6 +136,17 @@ export default function Recap() {
         {PERIODS.map((p) => (
           <Chip key={p} label={t(`recap.${p}`)} selected={p === period} onPress={() => choose(p)} />
         ))}
+        <View style={styles.map}>
+          <Text style={styles.mapLabel}>{t('recap.map')}</Text>
+          <Switch
+            value={withMap}
+            onValueChange={toggleMap}
+            disabled={busy}
+            accessibilityLabel={t('recap.map')}
+            trackColor={{ true: colors.accent, false: colors.surface }}
+            thumbColor={colors.text}
+          />
+        </View>
       </View>
 
       <View style={styles.stage}>
@@ -164,6 +185,12 @@ export default function Recap() {
           {(video.ms / 1000).toFixed(1)}s · {(video.bytes / 1e6).toFixed(1)}MB
         </Text>
       )}
+      {video?.mapFailed && (
+        <View style={styles.notice}>
+          <Text style={styles.hint}>{t('recap.mapFailed')}</Text>
+          <Chip label={t('recap.retry')} selected={false} onPress={retry} />
+        </View>
+      )}
       {storyFallback && <Text style={styles.hint}>{t('share.storyFallback')}</Text>}
       <View style={styles.actions}>
         <Button label={t('share.story')} onPress={story} disabled={!video || busy} style={styles.story} />
@@ -194,7 +221,10 @@ function Player({ uri, label }: { uri: string; label: string }) {
 }
 
 const styles = StyleSheet.create({
-  periods: { flexDirection: 'row', justifyContent: 'center', gap: 8, paddingVertical: 10 },
+  periods: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 10 },
+  map: { flexDirection: 'row', alignItems: 'center', gap: 8, marginLeft: 'auto' },
+  mapLabel: { color: colors.text, fontFamily: fonts.semiBold, fontSize: 15 },
+  notice: { alignItems: 'center', gap: 6 },
   stage: { flex: 1, alignItems: 'center', paddingVertical: 6 },
   frame: {
     height: '100%',

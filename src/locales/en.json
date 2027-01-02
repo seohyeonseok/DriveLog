@@ -53,6 +53,8 @@
     "failed": "Couldn’t make the video",
     "retry": "Try again",
     "replay": "Play from the start",
+    "map": "Map",
+    "mapFailed": "Couldn't load the map, so this video was made without it.",
     "empty": "No drives in this period"
   },
   "record": {

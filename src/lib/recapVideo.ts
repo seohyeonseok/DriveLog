@@ -4,7 +4,10 @@
  */
 import { exportVideoComposition, getValidEncoderConfigurations, type FrameDrawer } from '@azzapp/react-native-skia-video';
 import {
+  BlendMode,
   BlurStyle,
+  FilterMode,
+  MipmapMode,
   PaintStyle,
   Skia,
   StrokeCap,
@@ -29,36 +32,46 @@ import {
   distanceAt,
   driveAt,
   FADE_STEPS,
-  fitView,
   inRange,
   periodRange,
   planRecap,
-  projector,
   SCENE,
   toTrack,
   VisitedRoads,
   type RecapPeriod,
   type RecapPlan,
-  type XYPoint,
 } from './recap';
+import { FPS, STAGE as MAP, type Shot, type XYPoint } from './recapCamera';
+import {
+  idealZoom,
+  MAP_CREDIT,
+  mapProjector,
+  pickLabels,
+  planMap,
+  readTile,
+  ROADS,
+  TILE_UNITS,
+  tileBox,
+  tilesFor,
+  type Road,
+  type TileShapes,
+  type World,
+} from './recapMap';
+import { loadTiles } from './recapTiles';
 
 const WIDTH = 1080;
 const HEIGHT = 1920;
-const FPS = 30;
 const BIT_RATE = 6_000_000;
 
-/** 경로가 들어가는 자리. 위아래는 글자와 인스타그램 버튼 자리로 비운다. */
-const MAP = { x: 90, y: 440, width: 900, height: 820 };
 const LEFT = 90;
 const RIGHT = WIDTH - 90;
 
-const ZOOM_SECONDS = 0.8;
+/** 거리 숫자를 바꾸는 간격(프레임) */
+const COUNT_FRAMES = 3;
 
 type RGB = [number, number, number];
 const rgb = (hex: string): RGB => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as RGB;
 
-/** 흐려지는 경로가 섞여 드는 색. 가운데 빛 번짐을 더한 배경색이다. */
-const FADE_TO = rgb('#1E1622');
 const ROUTE = rgb(colors.accent);
 const FRESH = rgb(SPEED_RAMP[4]);
 
@@ -83,14 +96,14 @@ const bounds = (route: Drive['route']) => {
 };
 
 /** 기간의 주행을 읽어 계획을 세운다. 기록이 없으면 null */
-async function loadPlan(period: RecapPeriod, now: Date, signal: AbortSignal): Promise<RecapPlan | null> {
+async function loadPlan(period: RecapPeriod, now: Date, signal: AbortSignal): Promise<{ plan: RecapPlan; world: World } | null> {
   const all = listDrives();
   const range = periodRange(period, now);
   const drives = inRange(all, range).filter((d) => d.route.length > 1);
   if (drives.length === 0) return null;
 
   const area = bounds(drives.flatMap((d) => d.route));
-  const project = projector({ lat: (area.minLat + area.maxLat) / 2, lon: (area.minLon + area.maxLon) / 2 });
+  const { project, world } = mapProjector({ lat: (area.minLat + area.maxLat) / 2, lon: (area.minLon + area.maxLon) / 2 });
 
   const earlier = all.filter((d) => d.startedAt < range.start);
   const visited = earlier.length > 0 ? new VisitedRoads() : null;
@@ -112,7 +125,8 @@ async function loadPlan(period: RecapPeriod, now: Date, signal: AbortSignal): Pr
     await breathe();
     throwIfAborted(signal);
   }
-  return planRecap(withPoints, project, visited);
+  const plan = planRecap(withPoints, project, visited);
+  return plan && { plan, world };
 }
 
 // ── 장면 ──────────────────────────────────────────────
@@ -120,6 +134,24 @@ async function loadPlan(period: RecapPeriod, now: Date, signal: AbortSignal): Pr
 const toPath = (points: XYPoint[]): SkPath => {
   const b = Skia.PathBuilder.Make();
   points.forEach((p, i) => (i === 0 ? b.moveTo(p.x, p.y) : b.lineTo(p.x, p.y)));
+  return b.detach();
+};
+
+/** 멀리서 볼 때 쓰는 성긴 경로의 점 간격(m). 화면에서 1픽셀 남짓이 되는 것을 골라 그린다. */
+const COARSE_M = [0, 30, 120, 480];
+
+const thin = (points: XYPoint[], step: number) => {
+  let last = points[0];
+  return points.filter((p, i) => {
+    if (i > 0 && i < points.length - 1 && Math.hypot(p.x - last.x, p.y - last.y) < step) return false;
+    last = p;
+    return true;
+  });
+};
+
+const toShape = (lines: XYPoint[][]): SkPath => {
+  const b = Skia.PathBuilder.Make();
+  for (const line of lines) line.forEach((p, i) => (i === 0 ? b.moveTo(p.x, p.y) : b.lineTo(p.x, p.y)));
   return b.detach();
 };
 
@@ -145,7 +177,111 @@ function background() {
   return recorder.finishRecordingAsPicture();
 }
 
-function buildScene(plan: RecapPlan, period: RecapPeriod, now: Date, { t, fmt }: Localized, typeface: SkTypeface) {
+/** 타일을 그려 두는 그림의 한 변(픽셀) */
+const TILE_RASTER = 1024;
+const MAP_COLORS = { land: '#1A151F', water: '#10192B', green: '#1A1D20' };
+const ROAD_COLORS: Record<Road, string> = {
+  minor: 'rgba(255, 232, 204, 0.07)',
+  tertiary: 'rgba(255, 232, 204, 0.09)',
+  secondary: 'rgba(255, 232, 204, 0.11)',
+  primary: 'rgba(255, 232, 204, 0.14)',
+  trunk: 'rgba(255, 232, 204, 0.17)',
+  motorway: 'rgba(255, 220, 190, 0.22)',
+};
+/** 도로 굵기. 멀리서 볼수록 큰길만 가늘게 남긴다. 0이면 그리지 않는다. */
+const roadWidths = (z: number): Record<Road, number> =>
+  z <= 7
+    ? { minor: 0, tertiary: 0, secondary: 0, primary: 1.5, trunk: 2.5, motorway: 3.5 }
+    : z <= 10
+      ? { minor: 0, tertiary: 0, secondary: 1.5, primary: 2.5, trunk: 3.5, motorway: 4.5 }
+      : z <= 12
+        ? { minor: 1.5, tertiary: 2.5, secondary: 3.5, primary: 5, trunk: 6.5, motorway: 7.5 }
+        : { minor: 4, tertiary: 6, secondary: 8, primary: 10, trunk: 11, motorway: 12 };
+
+/** 글자가 놓이는 위아래를 누른다. 지도는 어둡게 덮고, 격자 배경에서는 경로만 지워 격자를 그대로 남긴다. */
+function shade(eraseOnly: boolean) {
+  const recorder = Skia.PictureRecorder();
+  const canvas = recorder.beginRecording(Skia.XYWHRect(0, 0, WIDTH, HEIGHT));
+  const paint = Skia.Paint();
+  const bg = (alpha: number) => Skia.Color(`rgba(23, 18, 29, ${alpha})`);
+  paint.setShader(
+    Skia.Shader.MakeLinearGradient(
+      { x: 0, y: 0 },
+      { x: 0, y: HEIGHT },
+      [bg(0.92), bg(0.75), bg(0), bg(0), bg(0.82), bg(0.94)],
+      [0, 0.17, MAP.y / HEIGHT, (MAP.y + MAP.height) / HEIGHT, 0.72, 1],
+      TileMode.Clamp
+    )
+  );
+  if (eraseOnly) paint.setBlendMode(BlendMode.DstOut);
+  canvas.drawPaint(paint);
+  return recorder.finishRecordingAsPicture();
+}
+
+/** 지도에 쓸 타일을 내려받아 그릴 모양으로 바꾼다 */
+async function buildMap(
+  { views, shots }: RecapPlan,
+  world: World,
+  lang: 'ko' | 'en',
+  typeface: SkTypeface,
+  signal: AbortSignal,
+  onLoad: (share: number) => void
+) {
+  const size = { width: WIDTH, height: HEIGHT };
+  const { tiles, frames } = planMap(world, views, size);
+  const files = await loadTiles(tiles, signal, onLoad);
+  const shapes: TileShapes[] = [];
+  const drawn = [];
+  for (let i = 0; i < tiles.length; i++) {
+    const shape = readTile(files[i]);
+    shapes.push(shape);
+    const widths = roadWidths(tiles[i].z);
+    drawn.push({
+      ...tileBox(world, tiles[i]),
+      water: toShape(shape.water),
+      green: toShape(shape.green),
+      roads: ROADS.filter((r) => widths[r] > 0 && shape.roads[r].length > 0).map((r) => ({
+        path: toShape(shape.roads[r]),
+        width: (widths[r] * TILE_UNITS) / TILE_RASTER,
+        color: Skia.Color(ROAD_COLORS[r]),
+      })),
+    });
+    await breathe();
+    throwIfAborted(signal);
+  }
+
+  const font = Skia.Font(typeface, 36);
+  const number = new Map(tiles.map((t, i) => [`${t.z}/${t.x}/${t.y}`, i]));
+  const placesOf = (shot: Shot) =>
+    tilesFor(world, shot.view, idealZoom(world, shot.view.scale), size).flatMap((t) => {
+      const i = number.get(`${t.z}/${t.x}/${t.y}`);
+      if (i === undefined) return [];
+      const box = tileBox(world, t);
+      const k = box.side / TILE_UNITS;
+      return shapes[i].places.map((p) => ({ ...p, x: box.x + p.x * k, y: box.y + p.y * k }));
+    });
+  // 글꼴에 없는 글자(다른 나라 지명)는 네모로 나오므로 뺀다
+  const widthOf = (s: string) => font.getTextWidth(s);
+  const drawable = (s: string) => font.getGlyphIDs(s).every((id) => id > 0);
+  const labels = pickLabels(shots, (s) => placesOf(s).filter((p) => drawable(p[lang])), lang, widthOf).map((l) => ({
+    ...l,
+    width: widthOf(l.text),
+  }));
+  return {
+    tiles: drawn,
+    frames,
+    labels,
+    font,
+    credit: Skia.Font(typeface, 22),
+    land: Skia.Color(MAP_COLORS.land),
+    water: Skia.Color(MAP_COLORS.water),
+    green: Skia.Color(MAP_COLORS.green),
+  };
+}
+
+type MapScene = Awaited<ReturnType<typeof buildMap>>;
+
+function buildScene(plan: RecapPlan, map: MapScene | null, period: RecapPeriod, now: Date, { t, fmt }: Localized, typeface: SkTypeface) {
   const font = (size: number) => Skia.Font(typeface, size);
   const fonts = { title: font(116), heading: font(64), number: font(168), unit: font(68), label: font(46), stat: font(64), small: font(36) };
   const number = (m: number) => {
@@ -153,14 +289,30 @@ function buildScene(plan: RecapPlan, period: RecapPeriod, now: Date, { t, fmt }:
     return { value, unit, unitX: LEFT + fonts.number.getTextWidth(value) + 18 };
   };
 
+  // 숫자가 바뀔 때 글자와 단위가 좌우로 튀지 않게 모든 숫자에 같은 폭을 준다
+  const digit = Math.max(...[...'0123456789'].map((c) => fonts.number.getTextWidth(c)));
+  const counted = (m: number) => {
+    const { value, unit } = fmt.distance(m);
+    let x = LEFT;
+    const chars = [...value].map((c) => {
+      const isDigit = c >= '0' && c <= '9';
+      const own = fonts.number.getTextWidth(c);
+      const at = isDigit ? x + (digit - own) / 2 : x;
+      x += isDigit ? digit : own;
+      return { c, x: at };
+    });
+    return { chars, unit, unitX: x + 18 };
+  };
+
   const frames = SCENE.draw * FPS;
   const longest = plan.longest === null ? null : plan.drives[plan.longest];
   return {
-    plan: { seconds: plan.seconds, zoomAt: plan.zoomAt, longest: plan.longest },
+    plan: { seconds: plan.seconds, longest: plan.longest },
+    views: plan.views,
+    map,
     background: background(),
+    shade: shade(!map),
     fonts,
-    from: fitView(plan.startBox, MAP.width, MAP.height),
-    to: fitView(plan.fullBox, MAP.width, MAP.height),
     drives: plan.drives.map((d) => ({
       start: d.start,
       end: d.end,
@@ -170,7 +322,7 @@ function buildScene(plan: RecapPlan, period: RecapPeriod, now: Date, { t, fmt }:
         to: p.to,
         level: p.level / FADE_STEPS,
         fresh: p.fresh,
-        path: toPath(p.points),
+        paths: COARSE_M.map((m) => toPath(thin(p.points, m))),
         points: p.points,
       })),
     })),
@@ -181,7 +333,9 @@ function buildScene(plan: RecapPlan, period: RecapPeriod, now: Date, { t, fmt }:
     // 숫자·날짜 표시는 화면 쪽에서만 만들 수 있어 프레임마다의 글자를 미리 만든다
     counter: Array.from({ length: frames + 1 }, (_, i) => {
       const at = i / FPS;
-      return { ...number(distanceAt(plan.drives, at)), date: fmt.monthDay(plan.drives[driveAt(plan.drives, at)].startedAt) };
+      // 매 프레임 바뀌면 잔상이 겹쳐 보여 1초에 10번만 바꾼다. 끝은 정확히 맞춘다.
+      const shown = Math.min(SCENE.draw, Math.ceil(i / COUNT_FRAMES) * COUNT_FRAMES / FPS);
+      return { ...counted(distanceAt(plan.drives, shown)), date: fmt.monthDay(plan.drives[driveAt(plan.drives, at)].startedAt) };
     }),
     highlight: longest && { ...number(longest.distanceM), label: t('recap.longest'), date: fmt.monthDay(longest.startedAt) },
     total: number(plan.totals.distanceM),
@@ -193,6 +347,9 @@ function buildScene(plan: RecapPlan, period: RecapPeriod, now: Date, { t, fmt }:
 }
 
 type Scene = ReturnType<typeof buildScene>;
+
+/** 그려 둔 지도 타일. 화면에서 벗어나면 지워 메모리를 아낀다. */
+type TileCache = { surface: SkSurface; scene: number; images: Record<number, SkImage> };
 
 /** 이미 그린 경로를 담아 두는 그림. 영상을 만드는 스레드에만 있고, 다음 영상도 같은 표면을 다시 쓴다. */
 type LayerCache = { surface: SkSurface; width: number; height: number; key: string; image: SkImage | null };
@@ -206,10 +363,17 @@ function createDrawer(scene: Scene, scale: number, sceneId: number): FrameDrawer
   const blur = stroke.copy();
   const text = Skia.Paint();
   text.setAntiAlias(true);
+  // 경로 위에서도 지명이 읽히게 두르는 어두운 테두리
+  const halo = stroke.copy();
+  halo.setStrokeWidth(9);
+  const BG = rgb(colors.bg);
   const TEXT = rgb(colors.text);
   const MUTED = rgb(colors.muted);
   const SOFT = rgb(colors.accentSoft);
-  const { from, to, plan, drives, fonts } = scene;
+  const { plan, drives, fonts, views, map } = scene;
+  const tilePaint = Skia.Paint();
+  const fill = Skia.Paint();
+  fill.setAntiAlias(true);
   const drawStart = SCENE.title;
   const drawEnd = drawStart + SCENE.draw;
   const outroStart = plan.seconds - SCENE.outro;
@@ -222,7 +386,6 @@ function createDrawer(scene: Scene, scale: number, sceneId: number): FrameDrawer
       return c * c * (3 - 2 * c);
     };
     const color = (c: number[], alpha = 1) => Float32Array.of(c[0], c[1], c[2], alpha);
-    const mix = (a: number[], b: number[], f: number) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
     const write = (s: string, x: number, y: number, font: typeof fonts.title, c: number[], alpha: number) => {
       if (alpha <= 0) return;
       text.setColor(color(c, alpha));
@@ -231,8 +394,82 @@ function createDrawer(scene: Scene, scale: number, sceneId: number): FrameDrawer
 
     canvas.save();
     canvas.scale(scale, scale);
-    canvas.drawPicture(scene.background);
+    const frame = Math.min(views.length - 1, Math.max(0, Math.round(currentTime * FPS)));
+    const { cx, cy, scale: s } = views[frame];
+    const aim = (target: SkCanvas) => {
+      target.translate(MAP.x + MAP.width / 2, MAP.y + MAP.height / 2);
+      target.scale(s, s);
+      target.translate(-cx, -cy);
+    };
 
+    if (!map) {
+      canvas.drawPicture(scene.background);
+    } else {
+      const shared = globalThis as unknown as { __driveLogRecapTiles?: TileCache };
+      let store = shared.__driveLogRecapTiles;
+      if (!store) {
+        const surface = Skia.Surface.MakeOffscreen(TILE_RASTER, TILE_RASTER);
+        if (!surface) throw new Error('recap tile surface');
+        store = { surface, scene: sceneId, images: {} };
+        shared.__driveLogRecapTiles = store;
+      }
+      const { now, old, oldAlpha } = map.frames[frame];
+      for (const id of Object.keys(store.images)) {
+        const i = Number(id);
+        if (store.scene === sceneId && (now.includes(i) || old.includes(i))) continue;
+        store.images[i].dispose();
+        delete store.images[i];
+      }
+      store.scene = sceneId;
+
+      const tileImage = (i: number) => {
+        const known = store.images[i];
+        if (known) return known;
+        const tile = map.tiles[i];
+        const c = store.surface.getCanvas();
+        c.clear(map.land);
+        c.save();
+        c.scale(TILE_RASTER / TILE_UNITS, TILE_RASTER / TILE_UNITS);
+        fill.setColor(map.green);
+        c.drawPath(tile.green, fill);
+        fill.setColor(map.water);
+        c.drawPath(tile.water, fill);
+        for (const road of tile.roads) {
+          stroke.setColor(road.color);
+          stroke.setStrokeWidth(road.width);
+          c.drawPath(road.path, stroke);
+        }
+        c.restore();
+        store.surface.flush();
+        const image = store.surface.makeImageSnapshot();
+        store.images[i] = image;
+        return image;
+      };
+      const drawTiles = (list: number[], alpha: number) => {
+        tilePaint.setAlphaf(alpha);
+        for (const i of list) {
+          const tile = map.tiles[i];
+          // 타일 사이에 틈이 보이지 않게 조금 겹친다
+          const over = 0.5 / s;
+          canvas.drawImageRectOptions(
+            tileImage(i),
+            { x: 0, y: 0, width: TILE_RASTER, height: TILE_RASTER },
+            { x: tile.x - over, y: tile.y - over, width: tile.side + 2 * over, height: tile.side + 2 * over },
+            FilterMode.Linear,
+            MipmapMode.None,
+            tilePaint
+          );
+        }
+      };
+      canvas.clear(map.land);
+      canvas.save();
+      aim(canvas);
+      drawTiles(now, 1);
+      if (oldAlpha > 0) drawTiles(old, oldAlpha);
+      canvas.restore();
+    }
+
+    if (!map) canvas.saveLayer();
     const t = currentTime - drawStart;
     const inHighlight = plan.longest !== null ? ease((currentTime - drawEnd) / 0.4) : 0;
     const inOutro = ease((currentTime - outroStart) / 0.4);
@@ -241,16 +478,8 @@ function createDrawer(scene: Scene, scale: number, sceneId: number): FrameDrawer
     const enter = (at: number) => ease((currentTime - at - 0.18) / 0.22);
 
     if (t >= 0) {
-      // 줌아웃은 한 지점을 기준으로 멀어지게, 화면에 담기는 길이를 고르게 늘린다
-      const z = plan.zoomAt === null ? 1 : ease((t - plan.zoomAt) / ZOOM_SECONDS);
-      const s = 1 / (1 / from.scale + (1 / to.scale - 1 / from.scale) * z);
-      const cx = from.cx + (to.cx - from.cx) * z;
-      const cy = from.cy + (to.cy - from.cy) * z;
-      const aim = (target: SkCanvas) => {
-        target.translate(MAP.x + MAP.width / 2, MAP.y + MAP.height / 2);
-        target.scale(s, s);
-        target.translate(-cx, -cy);
-      };
+      let detail = 0;
+      while (detail + 1 < COARSE_M.length && COARSE_M[detail + 1] * s <= 1.2) detail++;
 
       type Layer = { drive: (typeof drives)[number]; strength: number; freshStrength: number };
       const settled: Layer[] = [];
@@ -282,21 +511,22 @@ function createDrawer(scene: Scene, scale: number, sceneId: number): FrameDrawer
         for (let step = 1; step <= FADE_STEPS; step++) {
           const level = step / FADE_STEPS;
           for (const l of layers) {
-            const c = mix(FADE_TO, fresh ? FRESH : ROUTE, (fresh ? l.freshStrength : l.strength) * level * share);
-            stroke.setColor(color(c));
+            stroke.setColor(color(fresh ? FRESH : ROUTE, (fresh ? l.freshStrength : l.strength) * level * share));
             for (const p of l.drive.pieces) {
-              if (p.fresh === fresh && Math.abs(p.level - level) < 1e-6) target.drawPath(p.path, stroke);
+              if (p.fresh === fresh && Math.abs(p.level - level) < 1e-6) target.drawPath(p.paths[detail], stroke);
             }
           }
         }
       };
-      // 겹치는 길이 쌓여 밝아지지 않게 불투명한 색으로, 어두운 것부터 그린다
+      // 겹치는 길이 쌓여 밝아지지 않게, 따로 둔 투명한 면에서 어두운 것부터 덮어쓴다
       const drawRoutes = (target: SkCanvas, layers: Layer[]) => {
         layers.sort((a, b) => a.strength - b.strength);
+        stroke.setBlendMode(BlendMode.Src);
         pass(target, layers, 22, 0.16, false);
         pass(target, layers, 22, 0.2, true);
         pass(target, layers, 7, 1, false);
         pass(target, layers, 7, 1, true);
+        stroke.setBlendMode(BlendMode.SrcOver);
       };
 
       // 밝기와 화면 범위가 그대로면 지난 프레임에 그려 둔 그림을 다시 쓴다. 주행이 많은 달에 크게 빨라진다.
@@ -309,7 +539,7 @@ function createDrawer(scene: Scene, scale: number, sceneId: number): FrameDrawer
           cache = { surface, width, height, key: '', image: null };
           store.__driveLogRecapLayer = cache;
         }
-        const key = [sceneId, settled.length, z, inHighlight, inOutro].join('|');
+        const key = [sceneId, settled.length, cx, cy, s, inHighlight, inOutro].join('|');
         if (cache.key !== key || !cache.image) {
           cache.image?.dispose();
           const layer = cache.surface.getCanvas();
@@ -328,9 +558,14 @@ function createDrawer(scene: Scene, scale: number, sceneId: number): FrameDrawer
         canvas.drawImage(cache.image, 0, 0);
         canvas.restore();
       }
+      if (settling.length > 0) {
+        canvas.saveLayer();
+        aim(canvas);
+        drawRoutes(canvas, settling);
+        canvas.restore();
+      }
       canvas.save();
       aim(canvas);
-      drawRoutes(canvas, settling);
 
       // 지금 그리는 주행. 강조할 때는 가장 긴 주행이 이 자리를 쓴다.
       const head = active >= 0 ? drives[active] : inHighlight > 0 && plan.longest !== null ? drives[plan.longest] : null;
@@ -344,7 +579,7 @@ function createDrawer(scene: Scene, scale: number, sceneId: number): FrameDrawer
           if (!glow) stroke.setStrokeWidth(9 / s);
           for (const p of head.pieces) {
             if (p.from >= reached) break;
-            let path = p.path;
+            let path = p.paths[detail];
             if (p.to > reached) {
               // 그리는 중인 조각은 지금까지 온 만큼만
               const b = Skia.PathBuilder.Make();
@@ -376,6 +611,23 @@ function createDrawer(scene: Scene, scale: number, sceneId: number): FrameDrawer
       canvas.restore();
     }
 
+    canvas.drawPicture(scene.shade);
+    if (!map) canvas.restore();
+    if (map) {
+      for (const l of map.labels) {
+        const x = MAP.x + MAP.width / 2 + (l.x - cx) * s;
+        const y = MAP.y + MAP.height / 2 + (l.y - cy) * s + 12;
+        // 카메라가 움직여 글자 자리로 들어가는 지명은 사라지게 한다
+        const inside = clamp((y - MAP.y - 20) / 50) * clamp((MAP.y + MAP.height + 20 - y) / 50);
+        const shown = inside * clamp((currentTime - l.from - (l.from > 0 ? 0.4 : 0)) / 0.3) * (1 - clamp((currentTime - l.to) / 0.2));
+        if (shown <= 0) continue;
+        halo.setColor(color(BG, 0.8 * shown));
+        canvas.drawText(l.text, x - l.width / 2, y, halo, map.font);
+        write(l.text, x - l.width / 2, y, map.font, TEXT, 0.72 * shown);
+      }
+      write(MAP_CREDIT, LEFT, 1700, map.credit, MUTED, 0.6);
+    }
+
     // 제목
     const title = ease(currentTime / 0.6) * (1 - ease((currentTime - drawStart + 0.4) / 0.4));
     write(scene.month, LEFT, 930, fonts.title, TEXT, title);
@@ -388,7 +640,7 @@ function createDrawer(scene: Scene, scale: number, sceneId: number): FrameDrawer
     if (counting > 0) {
       const c = scene.counter[Math.min(scene.counter.length - 1, Math.max(0, Math.round(t * FPS)))];
       write(c.date, LEFT, 1380, fonts.label, SOFT, counting);
-      write(c.value, LEFT, 1540, fonts.number, TEXT, counting);
+      for (const k of c.chars) write(k.c, k.x, 1540, fonts.number, TEXT, counting);
       write(c.unit, c.unitX, 1540, fonts.unit, TEXT, counting);
     }
 
@@ -423,6 +675,9 @@ function createDrawer(scene: Scene, scale: number, sceneId: number): FrameDrawer
 
 // ── 저장 ──────────────────────────────────────────────
 
+/** 진행률에서 지도를 받는 몫 */
+const MAP_SHARE = 0.15;
+
 const recapDir = () => new Directory(Paths.cache, 'recap');
 
 /** 만들어 둔 영상을 지운다. 앨범에 저장한 영상은 그대로 남는다. */
@@ -435,17 +690,20 @@ export function clearRecapVideos() {
   }
 }
 
-export type RecapVideo = { uri: string; /** 만드는 데 걸린 시간 */ ms: number; bytes: number };
+export type RecapVideo = { uri: string; /** 만드는 데 걸린 시간 */ ms: number; bytes: number; /** 지도를 받지 못해 격자로 만들었는지 */ mapFailed: boolean };
 
 /** 기간의 영상을 만든다. 기록이 없으면 null. 취소하면 던진다. */
 export async function createRecapVideo({
   period,
+  withMap,
   i18n,
   typeface,
   signal,
   onProgress,
 }: {
   period: RecapPeriod;
+  /** 지도 배경. 끄면 격자 배경이다. */
+  withMap: boolean;
   i18n: Localized;
   typeface: SkTypeface;
   signal: AbortSignal;
@@ -454,9 +712,19 @@ export async function createRecapVideo({
 }): Promise<RecapVideo | null> {
   const began = Date.now();
   const now = new Date();
-  const plan = await loadPlan(period, now, signal);
-  if (!plan) return null;
-  const scene = buildScene(plan, period, now, i18n, typeface);
+  const loaded = await loadPlan(period, now, signal);
+  if (!loaded) return null;
+  const { plan, world } = loaded;
+  const lang = i18n.language === 'ko' ? 'ko' : 'en';
+  const map = withMap
+    ? await buildMap(plan, world, lang, typeface, signal, (share) => onProgress(share * MAP_SHARE)).catch((e) => {
+        throwIfAborted(signal);
+        console.warn(e);
+        return null;
+      })
+    : null;
+  const before = map ? MAP_SHARE : 0;
+  const scene = buildScene(plan, map, period, now, i18n, typeface);
   await breathe();
   throwIfAborted(signal);
 
@@ -478,7 +746,7 @@ export async function createRecapVideo({
     bitRate: config.bitRate,
     encoderName: config.encoderName,
     abortSignal: signal,
-    onProgress: ({ framesCompleted, nbFrames }) => onProgress(framesCompleted / nbFrames),
+    onProgress: ({ framesCompleted, nbFrames }) => onProgress(before + (1 - before) * (framesCompleted / nbFrames)),
   });
-  return { uri: file.uri, ms: Date.now() - began, bytes: file.size };
+  return { uri: file.uri, ms: Date.now() - began, bytes: file.size, mapFailed: withMap && !map };
 }

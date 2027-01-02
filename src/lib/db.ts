@@ -225,6 +225,20 @@ export function closeRecapBanner(month: string) {
   );
 }
 
+const RECAP_MAP_KEY = 'recapMap';
+
+/** 리캡 영상에 지도를 깔지. 처음에는 켜져 있고, 끄면 다음에도 꺼진 채로 시작한다. */
+export const getRecapMap = (): boolean =>
+  db.getFirstSync<{ value: string }>('SELECT value FROM settings WHERE key = ?', RECAP_MAP_KEY)?.value !== 'off';
+
+export function saveRecapMap(on: boolean) {
+  db.runSync(
+    'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+    RECAP_MAP_KEY,
+    on ? 'on' : 'off'
+  );
+}
+
 const SHARE_TEMPLATE_KEY = 'shareTemplate';
 
 /** 금손 모드에서 저장한 내 템플릿. 없으면 null이라 프리셋 배치로 시작한다. */

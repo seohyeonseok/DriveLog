@@ -3,20 +3,16 @@ import test from 'node:test';
 
 import {
   bannerKey,
-  boxOf,
   cleanPoints,
   distanceAt,
   driveAt,
   fadeLength,
-  findZoom,
   FADE_STEPS,
-  fitView,
   groupDrives,
   MIN_UNIT_SECONDS,
   periodRange,
   pieces,
   planRecap,
-  projector,
   recapSeconds,
   sliceTrack,
   suggestedPeriod,
@@ -26,12 +22,14 @@ import {
   type LatLon,
   type RecapDrive,
 } from '../src/lib/recap.ts';
+import { between, cutShots, fitView, FPS, MIN_SHOT_SECONDS, STAGE, type Box } from '../src/lib/recapCamera.ts';
+import { idealZoom, mapProjector, pickLabels, planMap, tileBox, tilesFor } from '../src/lib/recapMap.ts';
 
 const at = (y: number, m: number, d: number, h = 9) => new Date(y, m - 1, d, h).getTime();
 const near = (a: number, b: number, e = 1e-6) => assert.ok(Math.abs(a - b) <= e, `${a} ≉ ${b}`);
 
 const ORIGIN = { lat: 37.5, lon: 127 };
-const project = projector(ORIGIN);
+const { project, world } = mapProjector(ORIGIN);
 /** 기준점에서 동쪽 x, 남쪽 y 미터인 지점 */
 const geo = (x: number, y: number): LatLon => ({
   lat: ORIGIN.lat - y / 111320,
@@ -86,17 +84,33 @@ test('24회까지는 주행마다, 넘으면 날짜별로 묶는다', () => {
   assert.deepEqual(days.flat(), drives.map((_, i) => i));
 });
 
-test('먼저 그린 범위보다 3배 이상 커지는 곳에서, 여럿이면 가장 크게 커지는 곳에서 한 번 줌아웃한다', () => {
-  const box = (size: number) => ({ minX: 0, minY: 0, maxX: size, maxY: size / 2 });
-  // 왕복 장거리도 첫 번째에서 줌아웃한다
-  assert.deepEqual(findZoom([box(5000), box(6000), box(300_000), box(300_000)]), { unit: 2, before: box(6000) });
-  // 4배보다 50배가 크다
-  assert.equal(findZoom([box(1500), box(6000), box(300_000)])?.unit, 2);
-  // 첫 주행이 장거리거나 모두 비슷하면 처음부터 전체 범위
-  assert.equal(findZoom([box(300_000), box(5000)]), null);
-  assert.equal(findZoom([box(5000), box(14_000)]), null);
-  // 주차장에서 잠깐 움직인 기록 뒤의 동네 주행은 장거리가 아니다
-  assert.equal(findZoom([box(60), box(2000)]), null);
+const box = (size: number, x = 0): Box => ({ minX: x, minY: 0, maxX: x + size, maxY: size / 2 });
+const timed = (list: [number, Box][]) => {
+  let at = 0;
+  return list.map(([seconds, b]) => ({ start: at, end: (at += seconds), box: b }));
+};
+
+test('크기가 비슷한 주행은 한 장면이고, 장거리와 동네 주행은 장면이 나뉜다', () => {
+  assert.equal(cutShots(timed([[3, box(5000)], [3, box(7000)], [3, box(6000)]])).length, 1);
+  const shots = cutShots(timed([[1, box(5000)], [1, box(6000)], [4, box(300_000)], [1, box(4000)], [1, box(5000)]]));
+  assert.deepEqual(shots.map((s) => s.box.maxX), [6000, 300_000, 5000]);
+  assert.deepEqual(shots.map((s) => [s.start, s.end]), [[0, 2], [2, 6], [6, 8]]);
+});
+
+test('짧은 주행이 이어져도 장면마다 최소 시간을 지킨다', () => {
+  const shots = cutShots(timed(Array.from({ length: 24 }, (_, i) => [0.375, box(i % 2 ? 200_000 : 2000)])));
+  for (const s of shots) assert.ok(s.end - s.start >= MIN_SHOT_SECONDS - 1e-9);
+  near(shots[0].start, 0);
+  near(shots.at(-1)!.end, 9);
+  assert.equal(cutShots(timed([[0.5, box(2000)]])).length, 1);
+});
+
+test('멀리 떨어진 곳으로 옮길 때는 물러났다가 다가간다', () => {
+  const a = fitView(box(5000));
+  const b = fitView(box(5000, 300_000));
+  const mid = between(a, b, 0.5);
+  assert.ok(300_000 * mid.scale <= STAGE.width + 1);
+  assert.deepEqual(between(a, b, 1), b);
 });
 
 test('아주 짧은 경로도 1km보다 좁게 확대하지 않는다', () => {
@@ -168,8 +182,30 @@ test('계획은 날짜순이고 거리 합계가 끝에서 총 거리와 같다'
   assert.equal(plan.seconds, 15);
   assert.deepEqual(plan.drives.map((d) => d.distanceM), [4000, 5000, 300_000, 301_000]);
   assert.equal(plan.longest, 3);
-  near(plan.zoomAt!, plan.drives[2].start);
-  near(boxOf([{ x: plan.startBox.maxX, y: 0 }])!.maxX, 4000, 5);
+  // 동네에서는 가까이, 장거리에서는 멀리, 마지막에는 전체
+  const seen = (t: number) => STAGE.width / plan.views[Math.round(t * FPS)].scale;
+  assert.ok(seen(0) < 20_000, String(seen(0)));
+  near(seen(15) / 300_000, 1, 0.01);
+  assert.deepEqual(plan.views.at(-1), plan.views.at(-20));
+  assert.equal(plan.views.length, 15 * FPS + 1);
+  // 그리는 곳은 늘 화면 안에 있고, 카메라는 한 프레임에 크게 튀지 않는다
+  plan.drives.forEach((d) => {
+    for (let t = d.start + 0.05; t < d.end; t += 0.1) {
+      const v = plan.views[Math.round((t + 2) * FPS)];
+      const reached = (d.length * (t - d.start)) / (d.end - d.start);
+      const piece = d.pieces.find((p) => p.to >= reached);
+      if (!piece || d.distanceM < 100_000) continue;
+      const head = piece.points.at(-1)!;
+      const from = piece.points[0];
+      const f = (reached - piece.from) / (piece.to - piece.from);
+      const x = (from.x + (head.x - from.x) * f - v.cx) * v.scale;
+      assert.ok(Math.abs(x) <= 540, `${t} ${x}`);
+    }
+  });
+  for (let i = 1; i < plan.views.length; i++) {
+    const jump = Math.abs(Math.log(plan.views[i].scale / plan.views[i - 1].scale));
+    assert.ok(jump < 0.35, `${i} ${jump}`);
+  }
   near(distanceAt(plan.drives, 0), 0);
   near(distanceAt(plan.drives, 9), 610_000, 1e-3);
   assert.equal(driveAt(plan.drives, 0), 0);
@@ -209,4 +245,53 @@ test('기록이 두 번이면 하이라이트 없이 13초다', () => {
 
 test('좌표가 없으면 계획도 없다', () => {
   assert.equal(planRecap([], project, null), null);
+});
+
+const FRAME = { width: 1080, height: 1920 };
+
+test('타일은 화면 전체를 빈틈없이 덮고 경로와 같은 자리에 놓인다', () => {
+  const view = { cx: 1200, cy: -800, scale: 0.2 };
+  const z = idealZoom(world, view.scale);
+  const boxes = tilesFor(world, view, z, FRAME).map((t) => tileBox(world, t));
+  const left = view.cx - 540 / view.scale;
+  const top = view.cy - 850 / view.scale;
+  for (const [x, y] of [[left, top], [left + 1080 / view.scale, top], [left, top + 1920 / view.scale], [left + 1080 / view.scale, top + 1920 / view.scale]])
+    assert.ok(boxes.some((b) => x >= b.x && x <= b.x + b.side && y >= b.y && y <= b.y + b.side));
+  // 서울 강남역 근처의 알려진 타일 번호
+  const p = project({ lat: 37.4979, lon: 127.0276 });
+  const found = tilesFor(world, { cx: p.x, cy: p.y, scale: 1 }, 14, FRAME).find((t) => {
+    const b = tileBox(world, t);
+    return p.x >= b.x && p.x < b.x + b.side && p.y >= b.y && p.y < b.y + b.side;
+  });
+  assert.deepEqual(found, { z: 14, x: 13973, y: 6348 });
+});
+
+test('지도는 장거리가 섞여도 적은 타일로 모든 프레임을 덮는다', () => {
+  const plan = planRecap(
+    [
+      drive(at(2027, 1, 3), line(0, 0, 4000, 0), 4000),
+      drive(at(2027, 1, 5), line(0, 0, 0, 9000), 9000),
+      drive(at(2027, 1, 20), line(0, 0, 200_000, 200_000, 500), 300_000),
+      drive(at(2027, 1, 22), line(200_000, 200_000, 0, 0, 500), 301_000),
+      drive(at(2027, 1, 25), line(0, 0, 3000, 0), 3000),
+    ],
+    project,
+    null
+  )!;
+  const map = planMap(world, plan.views, FRAME);
+  assert.ok(map.tiles.length < 150, String(map.tiles.length));
+  assert.equal(map.frames.length, plan.views.length);
+  assert.ok(map.frames.every((f) => f.now.length > 0));
+});
+
+test('지명은 큰 것부터 겹치지 않게 놓는다', () => {
+  const view = { cx: 0, cy: 0, scale: 1 };
+  const place = (ko: string, x: number, y: number, kind: number, rank: number) => ({ ko, en: ko, x, y, kind, rank });
+  const labels = pickLabels(
+    [{ from: 0, to: 5, view }],
+    () => [place('작은읍', 10, 10, 2, 1), place('서울', 0, 0, 0, 2), place('수원', 0, 300, 0, 6), place('화면밖', 900, 0, 0, 1)],
+    'ko',
+    (s) => s.length * 30
+  );
+  assert.deepEqual(labels.map((l) => l.text), ['서울', '수원']);
 });

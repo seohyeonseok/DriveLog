@@ -1,8 +1,9 @@
 /**
- * 월간 리캡 영상의 계산. 기간, 시간 배분, 처음 간 길, 줌아웃, 경로 조각을 정한다.
- * React Native를 import하지 않아 테스트로 직접 실행한다. 그리기는 recapVideo.ts에 있다.
+ * 월간 리캡 영상의 계산. 기간, 시간 배분, 처음 간 길, 경로 조각을 정한다.
+ * React Native를 import하지 않아 테스트로 직접 실행한다. 카메라는 recapCamera.ts, 그리기는 recapVideo.ts에 있다.
  */
 import { haversineM, type TrackPoint } from './metrics.ts';
+import { boxOf, planCamera, spanOf, union, type Box, type Shot, type Trail, type View, type XYPoint } from './recapCamera.ts';
 
 // ── 기간 ─────────────────────────────────────────────
 
@@ -37,13 +38,10 @@ export const bannerKey = (now: Date) => `${now.getFullYear()}-${String(now.getMo
 
 // ── 좌표 ─────────────────────────────────────────────
 
-export type XYPoint = { x: number; y: number };
 export type LatLon = Pick<TrackPoint, 'lat' | 'lon'>;
 /** 경로를 미터 평면에 옮긴 것. d는 출발부터의 길이(m) */
 export type Track = (XYPoint & { d: number })[];
-export type Box = { minX: number; minY: number; maxX: number; maxY: number };
 
-const METERS_PER_DEGREE = 111320;
 const MAX_ACCURACY_M = 50;
 /** 이보다 빠른 이동(360km/h)은 GPS 튐으로 본다 */
 const MAX_PLAUSIBLE_SPEED = 100;
@@ -61,12 +59,6 @@ export function cleanPoints(points: Pick<TrackPoint, 't' | 'lat' | 'lon' | 'accu
     out.push(p);
   }
   return out;
-}
-
-/** 위경도를 기준점에서의 미터로 바꾼다. 위쪽이 북쪽이고 y는 아래로 커진다. */
-export function projector(origin: LatLon) {
-  const kx = METERS_PER_DEGREE * Math.cos((origin.lat * Math.PI) / 180);
-  return (p: LatLon): XYPoint => ({ x: (p.lon - origin.lon) * kx, y: (origin.lat - p.lat) * METERS_PER_DEGREE });
 }
 
 /** 가까운 좌표를 솎고 누적 길이를 붙인다. 정차 중 흔들림도 함께 사라진다. 양 끝은 남긴다. */
@@ -103,31 +95,6 @@ export function sliceTrack(track: Track, from: number, to: number): XYPoint[] {
   }
   return out;
 }
-
-export function boxOf(points: XYPoint[]): Box | null {
-  if (points.length === 0) return null;
-  const box = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
-  for (const p of points) {
-    box.minX = Math.min(box.minX, p.x);
-    box.minY = Math.min(box.minY, p.y);
-    box.maxX = Math.max(box.maxX, p.x);
-    box.maxY = Math.max(box.maxY, p.y);
-  }
-  return box;
-}
-
-const union = (a: Box | null, b: Box | null): Box | null =>
-  !a || !b
-    ? (a ?? b)
-    : {
-        minX: Math.min(a.minX, b.minX),
-        minY: Math.min(a.minY, b.minY),
-        maxX: Math.max(a.maxX, b.maxX),
-        maxY: Math.max(a.maxY, b.maxY),
-      };
-
-/** 가로와 세로 중 큰 쪽 */
-const spanOf = (b: Box) => Math.max(b.maxX - b.minX, b.maxY - b.minY);
 
 // ── 처음 간 길 ─────────────────────────────────────────
 
@@ -243,43 +210,6 @@ export function unitTimes(distances: number[], total: number = SCENE.draw): [num
   });
 }
 
-// ── 화면 범위 ───────────────────────────────────────────
-
-export const ZOOM_RATIO = 3;
-
-/**
- * 먼저 그린 주행들의 범위보다 화면이 3배 이상 커지는 단위. 여럿이면 가장 크게 커지는 곳.
- * 없으면 null이고 처음부터 전체 범위로 그린다.
- */
-export function findZoom(boxes: (Box | null)[]): { unit: number; before: Box } | null {
-  let seen: Box | null = null;
-  let best: { unit: number; before: Box; ratio: number } | null = null;
-  boxes.forEach((box, unit) => {
-    const next = union(seen, box);
-    if (seen && next) {
-      // 거의 움직이지 않은 주행 뒤에 작은 주행이 와도 몇 배로 커진다. 화면에 보이는 최소 범위로 견준다.
-      const ratio = spanOf(next) / Math.max(spanOf(seen), MIN_SPAN_M);
-      if (ratio >= ZOOM_RATIO && (!best || ratio > best.ratio)) best = { unit, before: seen, ratio };
-    }
-    seen = next;
-  });
-  return best && { unit: (best as { unit: number }).unit, before: (best as { before: Box }).before };
-}
-
-/** 이보다 좁게 확대하지 않는다 */
-export const MIN_SPAN_M = 1000;
-
-export type View = { cx: number; cy: number; /** 1m가 차지하는 픽셀 */ scale: number };
-
-export function fitView(box: Box, width: number, height: number): View {
-  const scale = Math.min(
-    width / Math.max(box.maxX - box.minX, 1),
-    height / Math.max(box.maxY - box.minY, 1),
-    Math.min(width, height) / MIN_SPAN_M
-  );
-  return { cx: (box.minX + box.maxX) / 2, cy: (box.minY + box.maxY) / 2, scale };
-}
-
 // ── 경로 조각 ───────────────────────────────────────────
 
 /** 양 끝을 흐리는 길이. 짧은 주행도 가운데는 보이게 거리의 25%를 넘지 않는다. */
@@ -335,11 +265,9 @@ export type RecapPlan = {
   drives: PlannedDrive[];
   /** 가장 길었던 주행 번호. 하이라이트가 없으면 null */
   longest: number | null;
-  /** 처음 화면 범위. 줌아웃이 있으면 full과 다르다. */
-  startBox: Box;
-  fullBox: Box;
-  /** 줌아웃이 시작되는 시각(그리기 시작부터의 초) */
-  zoomAt: number | null;
+  /** 프레임마다의 화면 범위와 장면 목록 */
+  views: View[];
+  shots: Shot[];
   totals: { distanceM: number; movingMs: number; count: number };
 };
 
@@ -357,16 +285,15 @@ export function planRecap(
   const unitBoxes = units.map((ids) => ids.reduce<Box | null>((b, i) => union(b, driveBoxes[i]), null));
   const fullBox = unitBoxes.reduce<Box | null>(union, null);
   if (!fullBox) return null;
-  const zoom = findZoom(unitBoxes);
 
   const times = unitTimes(units.map((ids) => ids.reduce((s, i) => s + ordered[i].distanceM, 0)));
   const planned: PlannedDrive[] = [];
+  const trail: Trail = [];
   units.forEach((ids, u) => {
     const [start, end] = times[u];
     const sum = ids.reduce((s, i) => s + ordered[i].distanceM, 0);
-    // 처음 보이는 화면에서 1픽셀보다 촘촘한 좌표는 그리지 않는다
-    const box = zoom && u < zoom.unit ? zoom.before : fullBox;
-    const step = Math.max(5, spanOf(box) / 1000);
+    // 가까이서 볼 때도 1~2픽셀보다 촘촘한 좌표는 그리지 않는다
+    const step = Math.max(5, spanOf(unitBoxes[u] ?? fullBox) / 1000);
     let at = start;
     for (const i of ids) {
       const d = ordered[i];
@@ -387,18 +314,29 @@ export function planRecap(
         length,
         pieces: pieces(length, fresh).map((p) => ({ ...p, points: sliceTrack(track, p.from, p.to) })),
       });
+      for (const p of track) trail.push({ x: p.x, y: p.y, t: SCENE.title + at + (length > 0 ? p.d / length : 0) * (until - at) });
       at = until;
     }
   });
 
   const longest = planned.reduce((best, d, i) => (d.distanceM > planned[best].distanceM ? i : best), 0);
+  const highlight = hasHighlight(planned.length);
+  const seconds = recapSeconds(planned.length);
+  const camera = planCamera({
+    units: units.map((_, u) => ({ start: SCENE.title + times[u][0], end: SCENE.title + times[u][1], box: unitBoxes[u] ?? fullBox })),
+    trail,
+    longest: highlight ? driveBoxes[longest] : null,
+    full: fullBox,
+    drawStart: SCENE.title,
+    drawEnd: SCENE.title + SCENE.draw,
+    outroStart: seconds - SCENE.outro,
+    seconds,
+  });
   return {
-    seconds: recapSeconds(planned.length),
+    seconds,
     drives: planned,
-    longest: hasHighlight(planned.length) ? longest : null,
-    startBox: zoom?.before ?? fullBox,
-    fullBox,
-    zoomAt: zoom ? times[zoom.unit][0] : null,
+    longest: highlight ? longest : null,
+    ...camera,
     totals: {
       distanceM: ordered.reduce((s, d) => s + d.distanceM, 0),
       movingMs: ordered.reduce((s, d) => s + d.movingMs, 0),
