@@ -16,10 +16,11 @@ import { DriveCover } from '@/components/DriveCover';
 import { HomeMap } from '@/components/HomeMap';
 import { Button, BUTTON_HEIGHT, Card, Stat } from '@/components/ui';
 import { coverHeightFor } from '@/lib/coverImage';
-import { getActiveDrive, listDrives, type Drive } from '@/lib/db';
+import { closeRecapBanner, getActiveDrive, getClosedRecapBanner, listDrives, type Drive } from '@/lib/db';
 import { listDriveCovers, type DriveCoverImage } from '@/lib/driveCover';
 import { formatDuration } from '@/lib/format';
 import { driveTitle, useI18n } from '@/lib/i18n';
+import { bannerKey, periodRange, suggestedPeriod, type RecapPeriod } from '@/lib/recap';
 import { colors, fonts } from '@/theme';
 
 function Header({ drives }: { drives: Drive[] }) {
@@ -27,10 +28,12 @@ function Header({ drives }: { drives: Drive[] }) {
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
   const month = drives.filter((d) => d.startedAt >= monthStart);
+  const recap = suggestedPeriod(drives, now);
   const sum = (pick: (d: Drive) => number) => month.reduce((s, d) => s + pick(d), 0);
 
   return (
     <View style={{ gap: 14 }}>
+      {recap === 'lastMonth' && <RecapBanner month={bannerKey(now)} />}
       <View>
         <Text style={styles.eyebrow}>{t('home.feedTitle')}</Text>
         <Text style={styles.greeting}>{t('home.greeting')}</Text>
@@ -47,8 +50,46 @@ function Header({ drives }: { drives: Drive[] }) {
             <Stat label={t('metric.drivingTime')} value={formatDuration(sum((d) => d.movingMs))} />
             <Stat label={t('metric.driveCount')} value={String(month.length)} />
           </View>
+          {recap && (
+            <Button
+              label={t('home.recapButton', { month: fmt.month(periodRange(recap, now).start) })}
+              variant="secondary"
+              onPress={() => openRecap(recap)}
+              style={styles.recapButton}
+            />
+          )}
         </Card>
       )}
+    </View>
+  );
+}
+
+const openRecap = (period: RecapPeriod) => router.push({ pathname: '/recap', params: { period } });
+
+/** 달이 바뀌면 한 번 알린다. 닫거나 눌러서 보면 그 달에는 다시 나오지 않는다. */
+function RecapBanner({ month }: { month: string }) {
+  const { t } = useI18n();
+  const [closed, setClosed] = useState(() => getClosedRecapBanner() === month);
+  if (closed) return null;
+  const close = () => {
+    closeRecapBanner(month);
+    setClosed(true);
+  };
+  return (
+    <View style={styles.banner}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => {
+          close();
+          openRecap('lastMonth');
+        }}
+        style={styles.bannerBody}>
+        <Text style={styles.bannerText}>{t('home.recapBanner')}</Text>
+        <Text style={styles.bannerText}>›</Text>
+      </Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('home.recapBannerClose')} onPress={close} style={styles.bannerClose}>
+        <Text style={styles.bannerCloseText}>✕</Text>
+      </Pressable>
     </View>
   );
 }
@@ -188,6 +229,12 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
+  banner: { flexDirection: 'row', borderRadius: 18, backgroundColor: colors.accent, overflow: 'hidden' },
+  bannerBody: { flex: 1, flexDirection: 'row', justifyContent: 'space-between', gap: 8, paddingVertical: 14, paddingLeft: 18 },
+  bannerText: { flexShrink: 1, color: colors.onAccent, fontFamily: fonts.bold, fontSize: 15 },
+  bannerClose: { minWidth: 48, alignItems: 'center', justifyContent: 'center' },
+  bannerCloseText: { color: colors.onAccent, fontFamily: fonts.bold, fontSize: 15 },
+  recapButton: { marginTop: 14, minHeight: 46 },
   eyebrow: {
     color: colors.accentSoft,
     fontSize: 12,

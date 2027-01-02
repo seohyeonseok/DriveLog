@@ -3,6 +3,6 @@
     "NSLocationWhenInUseUsageDescription": "Your location is used to record your route, speed and distance, and to show the map around you. While recording, it continues to be collected with the screen off.",
     "NSCameraUsageDescription": "The camera is used to take background photos for share cards.",
     "NSPhotoLibraryUsageDescription": "Your photos are used to choose a background for share cards.",
-    "NSPhotoLibraryAddUsageDescription": "Finished share cards are saved to your photo library."
+    "NSPhotoLibraryAddUsageDescription": "Finished share cards and recap videos are saved to your photo library."
   }
 }

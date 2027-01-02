@@ -14,6 +14,7 @@ type Leaves<T> = {
 export type TranslationKey = Leaves<(typeof translations)['en']>;
 
 export type Localized = {
+  language: Language;
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
   fmt: Formatter;
 };
@@ -42,6 +43,7 @@ function localize(
     cached = {
       key,
       value: {
+        language,
         t: (k, params) => i18n.t(k, params),
         fmt: createFormatter({ locale: formatLocale, units, uses24hourClock }),
       },

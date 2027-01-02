@@ -43,6 +43,12 @@ export function createFormatter({ locale, units, uses24hourClock }: FormatOption
     ...(uses24hourClock === null ? {} : { hourCycle: uses24hourClock ? 'h23' : 'h12' }),
   });
   const month = new Intl.DateTimeFormat(locale, { month: 'long' });
+  const monthYear = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long' });
+  const monthDay = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' });
+
+  const yearMonthDay = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric' });
+  const year = new Intl.DateTimeFormat(locale, { year: 'numeric' });
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'narrow' });
 
   /** m/s → 표시 단위의 속도 */
   const speedValue = (mps: number) => (mps * 3600) / METERS_PER_UNIT[units];
@@ -72,6 +78,16 @@ export function createFormatter({ locale, units, uses24hourClock }: FormatOption
     date: (t: number) => date.format(t),
     time: (t: number) => time.format(t),
     month: (t: number) => month.format(t),
+    /** 2027년 1월 */
+    monthYear: (t: number) => monthYear.format(t),
+    /** 1월 5일 */
+    monthDay: (t: number) => monthDay.format(t),
+    /** 2026년 */
+    year: (t: number) => year.format(t),
+    /** 2026년 12월 5일 */
+    yearMonthDay: (t: number) => yearMonthDay.format(t),
+    /** 일요일부터 토요일까지의 짧은 이름 */
+    weekdays: () => Array.from({ length: 7 }, (_, i) => weekday.format(new Date(2027, 0, 3 + i).getTime())),
   };
 }
 

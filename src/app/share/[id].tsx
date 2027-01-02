@@ -42,7 +42,7 @@ import { deleteDriveCover, getDriveCover, saveDriveCover } from '@/lib/driveCove
 import { allMetrics, type MetricKey } from '@/lib/driveMetrics';
 import { useI18n, type TranslationKey } from '@/lib/i18n';
 import { driveInsights } from '@/lib/insights';
-import { openInstagramStory, type StoryImages } from '@/lib/instagramStory';
+import { openInstagramStory, type StoryAssets } from '@/lib/instagramStory';
 import {
   clampPhotoTransform,
   DEFAULT_PHOTO_TRANSFORM,
@@ -562,7 +562,7 @@ export default function Share() {
   const sendStory = (backgroundPhoto?: string) =>
     run(async () => {
       const uri = await captureCard();
-      const images: StoryImages = transparent ? { sticker: uri, background: backgroundPhoto } : { background: uri };
+      const images: StoryAssets = transparent ? { sticker: uri, background: backgroundPhoto } : { background: uri };
       if (await openInstagramStory(images)) return;
       setStoryFallback(true);
       await openShareMenu(uri);

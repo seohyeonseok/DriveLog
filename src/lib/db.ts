@@ -11,6 +11,7 @@ import {
   serializeFreeTemplate,
   type FreeTemplate,
 } from './freeCard';
+import { parseRecapStyle, type RecapStyle } from './recapStyle';
 import { toRoute, type RoutePoint } from './route';
 
 export type Drive = DriveStats & {
@@ -143,6 +144,13 @@ export function getPoints(driveId: number, afterT = 0): TrackPoint[] {
   );
 }
 
+/** 리캡 영상용. 경로를 그리는 데 필요한 값만 읽는다. */
+export const getDriveTrack = (driveId: number) =>
+  db.getAllSync<Pick<TrackPoint, 't' | 'lat' | 'lon' | 'accuracy'>>(
+    'SELECT t, lat, lon, accuracy FROM points WHERE drive_id = ? ORDER BY t',
+    driveId
+  );
+
 function saveSummary(driveId: number, stats: DriveStats, points: TrackPoint[]) {
   db.runSync(
     'UPDATE drives SET distance_m = ?, moving_ms = ?, max_speed = ?, avg_speed = ?, route = ? WHERE id = ?',
@@ -201,6 +209,34 @@ export function saveRecordSettings(settings: RecordSettings) {
     'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
     RECORD_SETTINGS_KEY,
     serializeRecordSettings(settings)
+  );
+}
+
+const RECAP_BANNER_KEY = 'recapBannerClosed';
+
+/** 리캡 배너를 닫은 달. 달이 바뀌면 다시 보여준다. */
+export const getClosedRecapBanner = (): string | null =>
+  db.getFirstSync<{ value: string }>('SELECT value FROM settings WHERE key = ?', RECAP_BANNER_KEY)?.value ?? null;
+
+export function closeRecapBanner(month: string) {
+  db.runSync(
+    'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+    RECAP_BANNER_KEY,
+    month
+  );
+}
+
+const RECAP_STYLE_KEY = 'recapStyle';
+
+/** 리캡 영상 꾸미기. 다음 리캡에도 이어서 쓴다. */
+export const getRecapStyle = (): RecapStyle =>
+  parseRecapStyle(db.getFirstSync<{ value: string }>('SELECT value FROM settings WHERE key = ?', RECAP_STYLE_KEY)?.value);
+
+export function saveRecapStyle(style: RecapStyle) {
+  db.runSync(
+    'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+    RECAP_STYLE_KEY,
+    JSON.stringify(style)
   );
 }
 
