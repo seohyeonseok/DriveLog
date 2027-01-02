@@ -80,6 +80,12 @@ Play 스토어에 올린 뒤에는 Google이 앱에 다시 서명하므로, Play
 
 지역별 번역은 `pt-BR`, `zh-Hant`처럼 이름 붙인다. 지원하지 않는 언어의 기기에는 영어로 표시한다.
 
+언어는 기기의 언어 설정을 따른다. iOS는 설정 > 앱 > DriveLog, Android 13 이상은 앱 정보의 언어에서 앱만 따로 바꿀 수도 있다.
+
+- 화면의 글자는 React Native의 `Text` 대신 `src/components/Text.tsx`를 쓴다. 태국어처럼 위아래로 부호가 붙는 글자가 잘리지 않게 줄 높이를 맞춘다. 그런 언어를 추가하면 `src/lib/locale.ts`의 `TALL`에, 아랍어처럼 이어 쓰는 언어는 `JOINED`에 넣는다.
+- 리캡 영상은 Pretendard에 없는 글자를 기기 글꼴로 그린다.
+- App Store 소개 글은 `store/app-store/listing.json`에 언어별로 있다.
+
 ## 검사
 
 ```sh

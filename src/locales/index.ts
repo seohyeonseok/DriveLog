@@ -42,6 +42,7 @@ import my from './my.json';
 import nb from './nb.json';
 import ne from './ne.json';
 import nl from './nl.json';
+import or from './or.json';
 import pa from './pa.json';
 import pl from './pl.json';
 import pt from './pt.json';
@@ -113,6 +114,7 @@ export const translations = {
   nb,
   ne,
   nl,
+  or,
   pa,
   pl,
   pt,

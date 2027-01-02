@@ -57,7 +57,7 @@ export function resolveLocale<T extends string>(
 }
 
 const JOINED = ['ar', 'fa', 'ur'];
-const TALL = ['th', 'lo', 'km', 'my', 'hi', 'mr', 'ne', 'bn', 'pa', 'gu', 'ta', 'te', 'kn', 'ml', 'si'];
+const TALL = ['th', 'lo', 'km', 'my', 'hi', 'mr', 'ne', 'bn', 'or', 'pa', 'gu', 'ta', 'te', 'kn', 'ml', 'si'];
 
 /** 글자 모양의 갈래. joined: 이어 쓰는 글자, tall: 위아래로 부호가 붙는 글자 */
 export const scriptOf = (language: string): 'plain' | 'joined' | 'tall' =>

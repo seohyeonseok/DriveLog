@@ -1,0 +1,602 @@
+{
+ "ko": {
+  "name": "DriveLog - 드라이브 기록",
+  "subtitle": "달린 길을 한 장에",
+  "keywords": "드라이브,주행기록,운전일지,경로기록,GPS,속도,내차,여행기록,바이크,라이딩,코스,리캡",
+  "description": "좋았던 드라이브는 길까지 기억하고 싶으니까요. DriveLog는 출발부터 도착까지 달린 길을 기록하고, 한 장의 카드로 남겨 줍니다.\n\n■ 버튼 한 번으로 기록\n• 주행을 시작하면 지나온 길이 지도에 실시간으로 그려집니다.\n• 화면을 끄거나 내비게이션 앱을 써도 기록은 계속됩니다.\n\n■ 달린 길 다시 보기\n• 속도에 따라 색이 달라지는 경로로 빠르고 느렸던 구간을 볼 수 있습니다.\n• 거리, 주행 시간, 평균 속도, 코너 수, 오른 높이를 자동으로 계산합니다.\n\n■ 카드와 영상으로 공유\n• 내 사진 위에 경로와 기록을 얹어 보세요.\n• 한 달의 드라이브를 지도 위에서 경로가 움직이는 리캡 영상으로 만들 수 있습니다.\n• 레이아웃, 색상, 보여 줄 지표를 직접 고르세요.\n\n■ 계정 없이 바로 사용\n• 가입이 필요 없습니다. 주행 기록은 휴대폰에 저장되며 개발자에게 전송되지 않습니다.\n• 휴대폰 백업을 켜 두었다면 백업에는 포함될 수 있습니다.\n\n■ 알아 두세요\n• 지표는 GPS로 계산한 참고값이며, 터널이나 고층 건물 사이에서는 정확도가 떨어질 수 있습니다.\n• 기록 중에는 백그라운드에서 GPS를 쓰므로 배터리가 더 닳을 수 있습니다.\n• 운전 중에는 휴대폰을 조작하지 말고, 교통 법규와 제한 속도를 지켜 주세요.",
+  "captions": [
+   "버튼 한 번으로 기록",
+   "달린 길 다시 보기",
+   "카드와 영상으로 공유",
+   "계정 없이 바로 사용"
+  ]
+ },
+ "en-US": {
+  "name": "DriveLog - Drive Journal",
+  "subtitle": "Your road, in one picture",
+  "keywords": "route,tracker,gps,speed,car,road trip,mileage,trip,driving,map,motorcycle,recap,ride,travel",
+  "description": "Some drives are worth remembering, road and all. DriveLog records your route from start to finish and turns it into a card you can keep.\n\n■ Record with one tap\n• Start a drive and watch your route draw itself on the map.\n• Recording continues with the screen off or while you use a navigation app.\n\n■ Look back at the road\n• The route changes color with speed, so you can see where you were fast or slow.\n• Distance, driving time, average speed, corners and climb are worked out for you.\n\n■ Share as a card or video\n• Put your route and stats on your own photo.\n• Turn a month of drives into a recap video, with your route moving across a map.\n• Choose the layout, colors and stats yourself.\n\n■ No account needed\n• No sign-up. Your drives are stored on your phone and are not sent to the developer.\n• If phone backup is on, they may be included in your backup.\n\n■ Good to know\n• Stats are GPS estimates and can be less accurate in tunnels or among tall buildings.\n• Recording uses GPS in the background, which can use more battery.\n• Do not handle your phone while driving. Follow traffic laws and speed limits.",
+  "captions": [
+   "Record with one tap",
+   "Look back at the road",
+   "Share as a card or video",
+   "No account needed"
+  ]
+ },
+ "ja": {
+  "name": "DriveLog - ドライブ記録",
+  "subtitle": "走った道を、一枚に",
+  "keywords": "ドライブ,走行記録,ルート,GPS,速度,車,運転,日記,ツーリング,バイク,地図,旅行,振り返り,ログ",
+  "description": "よかったドライブは、道ごと覚えておきたいから。DriveLogは出発から到着までの道を記録し、一枚のカードに残します。\n\n■ ワンタップで記録\n• ドライブを始めると、走った道が地図にリアルタイムで描かれます。\n• 画面を消しても、ナビアプリを使っていても記録は続きます。\n\n■ 走った道を振り返る\n• 速度で色が変わるルートで、速かった区間と遅かった区間がわかります。\n• 距離、走行時間、平均速度、コーナー数、上った高さを自動で計算します。\n\n■ カードや動画でシェア\n• 自分の写真にルートと記録を重ねられます。\n• 1か月のドライブを、地図の上をルートが動くまとめ動画にできます。\n• レイアウト、色、表示する項目は自由に選べます。\n\n■ アカウント不要\n• 登録はいりません。走行記録はスマートフォンに保存され、開発者には送信されません。\n• スマートフォンのバックアップがオンの場合、バックアップに含まれることがあります。\n\n■ ご注意\n• 数値はGPSによる目安です。トンネルや高層ビルの間では精度が下がることがあります。\n• 記録中はバックグラウンドでGPSを使うため、バッテリーの消費が増えることがあります。\n• 運転中はスマートフォンを操作せず、交通ルールと制限速度を守ってください。",
+  "captions": [
+   "ワンタップで記録",
+   "走った道を振り返る",
+   "カードや動画でシェア",
+   "アカウント不要"
+  ]
+ },
+ "zh-Hans": {
+  "name": "DriveLog - 驾驶日记",
+  "subtitle": "把走过的路留在一张图里",
+  "keywords": "驾驶,行车记录,路线,轨迹,GPS,速度,汽车,自驾,旅行,摩托车,骑行,地图,里程,回顾,日志",
+  "description": "美好的驾驶，值得连同道路一起记住。DriveLog 记录从出发到到达的路线，并把它变成一张可以珍藏的卡片。\n\n■ 一键开始记录\n• 开始驾驶后，走过的路会实时画在地图上。\n• 关闭屏幕或使用导航应用时，记录仍会继续。\n\n■ 回看走过的路\n• 路线颜色随速度变化，快慢路段一目了然。\n• 自动计算距离、驾驶时间、平均速度、弯道数和爬升高度。\n\n■ 用卡片或视频分享\n• 把路线和数据放到自己的照片上。\n• 把一个月的驾驶做成回顾视频，让路线在地图上移动。\n• 布局、颜色和显示的数据都由你选择。\n\n■ 无需账号\n• 无需注册。驾驶记录保存在手机中，不会发送给开发者。\n• 如果开启了手机备份，记录可能会包含在备份中。\n\n■ 使用须知\n• 数据为 GPS 估算值，在隧道或高楼之间可能不够准确。\n• 记录时会在后台使用 GPS，耗电可能增加。\n• 驾驶时请勿操作手机，并遵守交通法规和限速。",
+  "captions": [
+   "一键开始记录",
+   "回看走过的路",
+   "用卡片或视频分享",
+   "无需账号"
+  ]
+ },
+ "zh-Hant": {
+  "name": "DriveLog - 駕駛日記",
+  "subtitle": "把走過的路留在一張圖裡",
+  "keywords": "駕駛,行車紀錄,路線,軌跡,GPS,速度,汽車,自駕,旅行,機車,騎車,地圖,里程,回顧,日誌",
+  "description": "美好的駕駛，值得連同道路一起記住。DriveLog 記錄從出發到抵達的路線，並把它變成一張可以珍藏的卡片。\n\n■ 一鍵開始記錄\n• 開始駕駛後，走過的路會即時畫在地圖上。\n• 關閉螢幕或使用導航 App 時，記錄仍會繼續。\n\n■ 回看走過的路\n• 路線顏色隨速度變化，快慢路段一目了然。\n• 自動計算距離、駕駛時間、平均速度、彎道數和爬升高度。\n\n■ 用卡片或影片分享\n• 把路線和數據放到自己的照片上。\n• 把一個月的駕駛做成回顧影片，讓路線在地圖上移動。\n• 版面、顏色和顯示的數據都由你選擇。\n\n■ 不需要帳號\n• 不需註冊。駕駛紀錄儲存在手機中，不會傳送給開發者。\n• 如果開啟了手機備份，紀錄可能會包含在備份中。\n\n■ 使用須知\n• 數據為 GPS 估算值，在隧道或高樓之間可能不夠準確。\n• 記錄時會在背景使用 GPS，耗電可能增加。\n• 駕駛時請勿操作手機，並遵守交通法規與速限。",
+  "captions": [
+   "一鍵開始記錄",
+   "回看走過的路",
+   "用卡片或影片分享",
+   "不需要帳號"
+  ]
+ },
+ "es-ES": {
+  "name": "DriveLog - Diario de ruta",
+  "subtitle": "Tu camino en una imagen",
+  "keywords": "ruta,coche,gps,velocidad,viaje,conducir,mapa,moto,kilometraje,registro,trayecto,resumen",
+  "description": "Hay viajes que merecen recordarse con carretera y todo. DriveLog registra tu ruta de principio a fin y la convierte en una tarjeta para guardar.\n\n■ Graba con un toque\n• Empieza a conducir y mira cómo se dibuja tu ruta en el mapa.\n• La grabación sigue con la pantalla apagada o mientras usas un navegador.\n\n■ Vuelve a ver el camino\n• La ruta cambia de color según la velocidad, para ver dónde ibas rápido o despacio.\n• Distancia, tiempo, velocidad media, curvas y desnivel se calculan solos.\n\n■ Comparte tarjeta o vídeo\n• Pon tu ruta y tus datos sobre tu propia foto.\n• Convierte un mes de viajes en un vídeo resumen con la ruta moviéndose sobre el mapa.\n• Elige tú el diseño, los colores y los datos.\n\n■ Sin cuenta\n• No hay que registrarse. Tus viajes se guardan en el teléfono y no se envían al desarrollador.\n• Si tienes activada la copia de seguridad del teléfono, pueden incluirse en ella.\n\n■ Ten en cuenta\n• Los datos son estimaciones por GPS y pueden ser menos precisos en túneles o entre edificios altos.\n• La grabación usa el GPS en segundo plano y puede gastar más batería.\n• No manejes el teléfono mientras conduces. Respeta las normas de tráfico y los límites de velocidad.",
+  "captions": [
+   "Graba con un toque",
+   "Vuelve a ver el camino",
+   "Comparte tarjeta o vídeo",
+   "Sin cuenta"
+  ]
+ },
+ "es-MX": {
+  "name": "DriveLog - Diario de ruta",
+  "subtitle": "Tu camino en una imagen",
+  "keywords": "ruta,auto,carro,gps,velocidad,viaje,manejar,mapa,moto,kilometraje,registro,trayecto,resumen",
+  "description": "Hay viajes que merecen recordarse con carretera y todo. DriveLog registra tu ruta de principio a fin y la convierte en una tarjeta para guardar.\n\n■ Graba con un toque\n• Empieza a manejar y mira cómo se dibuja tu ruta en el mapa.\n• La grabación sigue con la pantalla apagada o mientras usas una app de navegación.\n\n■ Vuelve a ver el camino\n• La ruta cambia de color según la velocidad, para ver dónde ibas rápido o lento.\n• Distancia, tiempo, velocidad promedio, curvas y desnivel se calculan solos.\n\n■ Comparte tarjeta o video\n• Pon tu ruta y tus datos sobre tu propia foto.\n• Convierte un mes de viajes en un video resumen con la ruta moviéndose sobre el mapa.\n• Elige tú el diseño, los colores y los datos.\n\n■ Sin cuenta\n• No tienes que registrarte. Tus viajes se guardan en el teléfono y no se envían al desarrollador.\n• Si tienes activado el respaldo del teléfono, pueden incluirse en él.\n\n■ Ten en cuenta\n• Los datos son estimaciones por GPS y pueden ser menos precisos en túneles o entre edificios altos.\n• La grabación usa el GPS en segundo plano y puede gastar más batería.\n• No uses el teléfono mientras manejas. Respeta las leyes de tránsito y los límites de velocidad.",
+  "captions": [
+   "Graba con un toque",
+   "Vuelve a ver el camino",
+   "Comparte tarjeta o video",
+   "Sin cuenta"
+  ]
+ },
+ "fr-FR": {
+  "name": "DriveLog - Journal de route",
+  "subtitle": "Votre route en une image",
+  "keywords": "trajet,voiture,gps,vitesse,route,voyage,conduite,carte,moto,kilométrage,itinéraire,balade",
+  "description": "Certaines balades méritent qu'on se souvienne aussi de la route. DriveLog enregistre votre trajet du départ à l'arrivée et en fait une carte à garder.\n\n■ Enregistrez d'un geste\n• Démarrez et regardez votre trajet se dessiner sur la carte.\n• L'enregistrement continue écran éteint ou avec une app de navigation.\n\n■ Revoyez la route\n• Le tracé change de couleur selon la vitesse : vous voyez où vous étiez rapide ou lent.\n• Distance, durée, vitesse moyenne, virages et dénivelé sont calculés pour vous.\n\n■ Partagez en carte ou vidéo\n• Placez votre trajet et vos chiffres sur votre propre photo.\n• Transformez un mois de trajets en vidéo récap, avec le tracé qui avance sur la carte.\n• Choisissez la mise en page, les couleurs et les chiffres.\n\n■ Sans compte\n• Aucune inscription. Vos trajets sont stockés sur votre téléphone et ne sont pas envoyés au développeur.\n• Si la sauvegarde du téléphone est activée, ils peuvent y être inclus.\n\n■ Bon à savoir\n• Les chiffres sont des estimations GPS, parfois moins précises dans les tunnels ou entre de grands immeubles.\n• L'enregistrement utilise le GPS en arrière-plan et peut consommer plus de batterie.\n• Ne manipulez pas votre téléphone en conduisant. Respectez le code de la route et les limitations de vitesse.",
+  "captions": [
+   "Enregistrez d'un geste",
+   "Revoyez la route",
+   "Partagez en carte ou vidéo",
+   "Sans compte"
+  ]
+ },
+ "de-DE": {
+  "name": "DriveLog - Fahrtenalbum",
+  "subtitle": "Deine Strecke in einem Bild",
+  "keywords": "Strecke,Auto,GPS,Tempo,Route,Fahrt,Karte,Motorrad,Kilometer,Roadtrip,Tour,Rückblick,Reise",
+  "description": "Manche Fahrten möchte man samt Straße in Erinnerung behalten. DriveLog zeichnet deine Strecke vom Start bis zum Ziel auf und macht daraus eine Karte zum Aufheben.\n\n■ Aufzeichnen per Tipp\n• Fahr los und sieh zu, wie deine Strecke auf der Karte entsteht.\n• Die Aufzeichnung läuft auch bei ausgeschaltetem Display oder mit einer Navi-App weiter.\n\n■ Die Strecke neu erleben\n• Die Linie wechselt je nach Tempo die Farbe. So siehst du, wo du schnell oder langsam warst.\n• Strecke, Fahrzeit, Durchschnittstempo, Kurven und Anstieg werden automatisch berechnet.\n\n■ Als Bild oder Video teilen\n• Lege Strecke und Werte über dein eigenes Foto.\n• Mach aus einem Monat ein Rückblickvideo, in dem deine Strecke über die Karte läuft.\n• Layout, Farben und Werte wählst du selbst.\n\n■ Ohne Konto\n• Keine Anmeldung. Deine Fahrten liegen auf deinem Telefon und werden nicht an den Entwickler gesendet.\n• Ist das Telefon-Backup aktiv, können sie darin enthalten sein.\n\n■ Gut zu wissen\n• Die Werte sind GPS-Schätzungen und können in Tunneln oder zwischen hohen Gebäuden ungenauer sein.\n• Die Aufzeichnung nutzt GPS im Hintergrund und kann mehr Akku verbrauchen.\n• Bediene dein Telefon nicht während der Fahrt. Beachte Verkehrsregeln und Tempolimits.",
+  "captions": [
+   "Aufzeichnen per Tipp",
+   "Die Strecke neu erleben",
+   "Als Bild oder Video teilen",
+   "Ohne Konto"
+  ]
+ },
+ "it": {
+  "name": "DriveLog - Diario di guida",
+  "subtitle": "La tua strada in un'immagine",
+  "keywords": "percorso,auto,gps,velocità,viaggio,guida,mappa,moto,chilometri,tragitto,strada,riepilogo",
+  "description": "Certi viaggi meritano di essere ricordati, strada compresa. DriveLog registra il percorso dall'inizio alla fine e lo trasforma in una scheda da conservare.\n\n■ Registra con un tocco\n• Parti e guarda il percorso disegnarsi sulla mappa.\n• La registrazione continua a schermo spento o mentre usi un navigatore.\n\n■ Rivedi la strada\n• Il percorso cambia colore con la velocità: vedi dove andavi veloce o piano.\n• Distanza, tempo di guida, velocità media, curve e salita sono calcolati per te.\n\n■ Condividi scheda o video\n• Metti percorso e dati sulla tua foto.\n• Trasforma un mese di viaggi in un video riepilogo, con il percorso che si muove sulla mappa.\n• Scegli tu layout, colori e dati.\n\n■ Senza account\n• Nessuna registrazione. I viaggi restano sul telefono e non vengono inviati allo sviluppatore.\n• Se il backup del telefono è attivo, possono esservi inclusi.\n\n■ Da sapere\n• I dati sono stime GPS e possono essere meno precisi in galleria o tra edifici alti.\n• La registrazione usa il GPS in background e può consumare più batteria.\n• Non usare il telefono mentre guidi. Rispetta il codice della strada e i limiti di velocità.",
+  "captions": [
+   "Registra con un tocco",
+   "Rivedi la strada",
+   "Condividi scheda o video",
+   "Senza account"
+  ]
+ },
+ "pt-BR": {
+  "name": "DriveLog - Diário de viagem",
+  "subtitle": "Seu caminho em uma imagem",
+  "keywords": "rota,carro,gps,velocidade,viagem,dirigir,mapa,moto,quilometragem,trajeto,estrada,resumo",
+  "description": "Alguns passeios merecem ser lembrados com estrada e tudo. O DriveLog registra sua rota do início ao fim e a transforma em um cartão para guardar.\n\n■ Grave com um toque\n• Comece a dirigir e veja sua rota se desenhar no mapa.\n• A gravação continua com a tela apagada ou enquanto você usa um app de navegação.\n\n■ Reveja o caminho\n• A rota muda de cor com a velocidade, mostrando onde você foi rápido ou devagar.\n• Distância, tempo, velocidade média, curvas e subida são calculados para você.\n\n■ Compartilhe cartão ou vídeo\n• Coloque sua rota e seus dados sobre a sua própria foto.\n• Transforme um mês de viagens em um vídeo de resumo, com a rota se movendo no mapa.\n• Escolha o layout, as cores e os dados.\n\n■ Sem conta\n• Sem cadastro. Suas viagens ficam no celular e não são enviadas ao desenvolvedor.\n• Se o backup do celular estiver ativado, elas podem ser incluídas nele.\n\n■ Bom saber\n• Os dados são estimativas por GPS e podem ser menos precisos em túneis ou entre prédios altos.\n• A gravação usa o GPS em segundo plano e pode gastar mais bateria.\n• Não mexa no celular ao dirigir. Respeite as leis de trânsito e os limites de velocidade.",
+  "captions": [
+   "Grave com um toque",
+   "Reveja o caminho",
+   "Compartilhe cartão ou vídeo",
+   "Sem conta"
+  ]
+ },
+ "pt-PT": {
+  "name": "DriveLog - Diário de condução",
+  "subtitle": "O seu caminho numa imagem",
+  "keywords": "rota,carro,gps,velocidade,viagem,conduzir,mapa,mota,quilómetros,trajeto,estrada,resumo",
+  "description": "Algumas viagens merecem ser recordadas com estrada e tudo. O DriveLog regista a sua rota do início ao fim e transforma-a num cartão para guardar.\n\n■ Grave com um toque\n• Comece a conduzir e veja a rota a desenhar-se no mapa.\n• A gravação continua com o ecrã desligado ou enquanto usa uma app de navegação.\n\n■ Reveja o caminho\n• A rota muda de cor com a velocidade, para ver onde foi rápido ou devagar.\n• Distância, tempo, velocidade média, curvas e subida são calculados por si.\n\n■ Partilhe cartão ou vídeo\n• Coloque a rota e os dados sobre a sua própria foto.\n• Transforme um mês de viagens num vídeo de resumo, com a rota a mover-se no mapa.\n• Escolha o esquema, as cores e os dados.\n\n■ Sem conta\n• Sem registo. As suas viagens ficam no telemóvel e não são enviadas ao programador.\n• Se a cópia de segurança do telemóvel estiver ativa, podem ser incluídas nela.\n\n■ Convém saber\n• Os dados são estimativas por GPS e podem ser menos precisos em túneis ou entre edifícios altos.\n• A gravação usa o GPS em segundo plano e pode gastar mais bateria.\n• Não mexa no telemóvel enquanto conduz. Respeite o código da estrada e os limites de velocidade.",
+  "captions": [
+   "Grave com um toque",
+   "Reveja o caminho",
+   "Partilhe cartão ou vídeo",
+   "Sem conta"
+  ]
+ },
+ "nl-NL": {
+  "name": "DriveLog - Rijdagboek",
+  "subtitle": "Jouw weg in één beeld",
+  "keywords": "route,auto,gps,snelheid,rit,rijden,kaart,motor,kilometers,roadtrip,reis,terugblik,tocht",
+  "description": "Sommige ritten wil je onthouden, met weg en al. DriveLog legt je route vast van start tot finish en maakt er een kaart van om te bewaren.\n\n■ Opnemen met één tik\n• Ga rijden en zie je route op de kaart verschijnen.\n• De opname loopt door met het scherm uit of terwijl je een navigatie-app gebruikt.\n\n■ Bekijk de weg opnieuw\n• De route verandert van kleur met je snelheid, zodat je ziet waar je snel of langzaam reed.\n• Afstand, rijtijd, gemiddelde snelheid, bochten en klim worden voor je berekend.\n\n■ Deel als kaart of video\n• Zet je route en cijfers op je eigen foto.\n• Maak van een maand ritten een terugblikvideo waarin je route over de kaart beweegt.\n• Kies zelf de indeling, kleuren en cijfers.\n\n■ Geen account nodig\n• Geen registratie. Je ritten staan op je telefoon en worden niet naar de ontwikkelaar gestuurd.\n• Als de telefoonback-up aanstaat, kunnen ze daarin zitten.\n\n■ Goed om te weten\n• Cijfers zijn gps-schattingen en kunnen minder nauwkeurig zijn in tunnels of tussen hoge gebouwen.\n• De opname gebruikt gps op de achtergrond en kan meer batterij verbruiken.\n• Bedien je telefoon niet tijdens het rijden. Houd je aan de verkeersregels en snelheidslimieten.",
+  "captions": [
+   "Opnemen met één tik",
+   "Bekijk de weg opnieuw",
+   "Deel als kaart of video",
+   "Geen account nodig"
+  ]
+ },
+ "sv": {
+  "name": "DriveLog - Kördagbok",
+  "subtitle": "Din väg i en bild",
+  "keywords": "rutt,bil,gps,hastighet,resa,körning,karta,motorcykel,kilometer,roadtrip,tur,tillbakablick",
+  "description": "Vissa turer vill man minnas med väg och allt. DriveLog spelar in din rutt från start till mål och gör den till ett kort att spara.\n\n■ Spela in med ett tryck\n• Börja köra och se rutten ritas på kartan.\n• Inspelningen fortsätter med släckt skärm eller medan du använder en navigeringsapp.\n\n■ Se vägen igen\n• Rutten byter färg med hastigheten, så du ser var det gick fort eller långsamt.\n• Sträcka, körtid, medelhastighet, kurvor och stigning räknas ut åt dig.\n\n■ Dela som kort eller video\n• Lägg rutten och siffrorna på ditt eget foto.\n• Gör en månads turer till en återblicksvideo där rutten rör sig över kartan.\n• Välj layout, färger och siffror själv.\n\n■ Inget konto behövs\n• Ingen registrering. Dina turer sparas i telefonen och skickas inte till utvecklaren.\n• Om telefonens säkerhetskopiering är på kan de ingå i den.\n\n■ Bra att veta\n• Siffrorna är GPS-uppskattningar och kan vara mindre exakta i tunnlar eller mellan höga hus.\n• Inspelningen använder GPS i bakgrunden och kan dra mer batteri.\n• Använd inte telefonen när du kör. Följ trafikregler och hastighetsgränser.",
+  "captions": [
+   "Spela in med ett tryck",
+   "Se vägen igen",
+   "Dela som kort eller video",
+   "Inget konto behövs"
+  ]
+ },
+ "da": {
+  "name": "DriveLog - Køredagbog",
+  "subtitle": "Din vej i ét billede",
+  "keywords": "rute,bil,gps,hastighed,tur,kørsel,kort,motorcykel,kilometer,roadtrip,rejse,tilbageblik",
+  "description": "Nogle køreture vil man huske med vej og det hele. DriveLog optager din rute fra start til slut og laver den til et kort, du kan gemme.\n\n■ Optag med ét tryk\n• Begynd at køre, og se ruten blive tegnet på kortet.\n• Optagelsen fortsætter med slukket skærm, eller mens du bruger en navigationsapp.\n\n■ Se vejen igen\n• Ruten skifter farve med hastigheden, så du kan se, hvor det gik hurtigt eller langsomt.\n• Afstand, køretid, gennemsnitsfart, sving og stigning beregnes for dig.\n\n■ Del som kort eller video\n• Læg ruten og tallene på dit eget foto.\n• Lav en måneds ture til en tilbagebliksvideo, hvor ruten bevæger sig over kortet.\n• Vælg selv layout, farver og tal.\n\n■ Ingen konto\n• Ingen tilmelding. Dine ture gemmes på telefonen og sendes ikke til udvikleren.\n• Hvis telefonens sikkerhedskopiering er slået til, kan de indgå i den.\n\n■ Godt at vide\n• Tallene er GPS-skøn og kan være mindre præcise i tunneler eller mellem høje bygninger.\n• Optagelsen bruger GPS i baggrunden og kan bruge mere batteri.\n• Brug ikke telefonen, mens du kører. Overhold færdselsregler og fartgrænser.",
+  "captions": [
+   "Optag med ét tryk",
+   "Se vejen igen",
+   "Del som kort eller video",
+   "Ingen konto"
+  ]
+ },
+ "no": {
+  "name": "DriveLog - Kjøredagbok",
+  "subtitle": "Veien din i ett bilde",
+  "keywords": "rute,bil,gps,fart,tur,kjøring,kart,motorsykkel,kilometer,roadtrip,reise,tilbakeblikk",
+  "description": "Noen kjøreturer vil man huske med vei og alt. DriveLog tar opp ruten fra start til mål og gjør den til et kort du kan ta vare på.\n\n■ Ta opp med ett trykk\n• Begynn å kjøre og se ruten tegnes på kartet.\n• Opptaket fortsetter med skjermen av eller mens du bruker en navigasjonsapp.\n\n■ Se veien på nytt\n• Ruten skifter farge med farten, så du ser hvor det gikk fort eller sakte.\n• Avstand, kjøretid, snittfart, svinger og stigning regnes ut for deg.\n\n■ Del som kort eller video\n• Legg ruten og tallene på ditt eget bilde.\n• Gjør en måned med turer til en tilbakeblikksvideo der ruten beveger seg over kartet.\n• Velg oppsett, farger og tall selv.\n\n■ Ingen konto\n• Ingen registrering. Turene lagres på telefonen og sendes ikke til utvikleren.\n• Hvis sikkerhetskopiering av telefonen er på, kan de være med der.\n\n■ Greit å vite\n• Tallene er GPS-anslag og kan være mindre nøyaktige i tunneler eller mellom høye bygninger.\n• Opptaket bruker GPS i bakgrunnen og kan bruke mer batteri.\n• Ikke bruk telefonen mens du kjører. Følg trafikkregler og fartsgrenser.",
+  "captions": [
+   "Ta opp med ett trykk",
+   "Se veien på nytt",
+   "Del som kort eller video",
+   "Ingen konto"
+  ]
+ },
+ "fi": {
+  "name": "DriveLog - Ajopäiväkirja",
+  "subtitle": "Ajamasi tie yhdessä kuvassa",
+  "keywords": "reitti,auto,gps,nopeus,matka,ajo,kartta,moottoripyörä,kilometrit,ajelu,kooste,tie",
+  "description": "Jotkin ajot haluaa muistaa teineen päivineen. DriveLog tallentaa reitin alusta loppuun ja tekee siitä kortin muistoksi.\n\n■ Tallenna napautuksella\n• Lähde ajamaan ja katso, kuinka reitti piirtyy kartalle.\n• Tallennus jatkuu näytön ollessa pois päältä tai navigointisovellusta käyttäessäsi.\n\n■ Katso tie uudelleen\n• Reitin väri vaihtuu nopeuden mukaan, joten näet, missä ajoit nopeasti tai hitaasti.\n• Matka, ajoaika, keskinopeus, mutkat ja nousu lasketaan puolestasi.\n\n■ Jaa korttina tai videona\n• Aseta reitti ja luvut omaan kuvaasi.\n• Tee kuukauden ajoista koostevideo, jossa reitti liikkuu kartalla.\n• Valitse itse asettelu, värit ja luvut.\n\n■ Ei tiliä\n• Ei rekisteröitymistä. Ajot tallentuvat puhelimeen, eikä niitä lähetetä kehittäjälle.\n• Jos puhelimen varmuuskopiointi on päällä, ne voivat sisältyä siihen.\n\n■ Hyvä tietää\n• Luvut ovat GPS-arvioita ja voivat olla epätarkempia tunneleissa tai korkeiden rakennusten välissä.\n• Tallennus käyttää GPS:ää taustalla ja voi kuluttaa enemmän akkua.\n• Älä käytä puhelinta ajaessasi. Noudata liikennesääntöjä ja nopeusrajoituksia.",
+  "captions": [
+   "Tallenna napautuksella",
+   "Katso tie uudelleen",
+   "Jaa korttina tai videona",
+   "Ei tiliä"
+  ]
+ },
+ "pl": {
+  "name": "DriveLog - Dziennik jazdy",
+  "subtitle": "Twoja droga na jednym obrazku",
+  "keywords": "trasa,samochód,gps,prędkość,podróż,jazda,mapa,motocykl,kilometry,przejazd,podsumowanie",
+  "description": "Niektóre przejażdżki warto zapamiętać razem z drogą. DriveLog zapisuje trasę od początku do końca i zamienia ją w kartę na pamiątkę.\n\n■ Nagrywaj jednym dotknięciem\n• Rusz i patrz, jak trasa rysuje się na mapie.\n• Nagrywanie trwa przy wyłączonym ekranie i podczas korzystania z nawigacji.\n\n■ Zobacz drogę jeszcze raz\n• Trasa zmienia kolor wraz z prędkością, więc widać, gdzie było szybko, a gdzie wolno.\n• Dystans, czas jazdy, średnia prędkość, zakręty i podjazdy liczą się same.\n\n■ Udostępnij kartę lub film\n• Umieść trasę i dane na własnym zdjęciu.\n• Zamień miesiąc przejazdów w film z podsumowaniem, w którym trasa porusza się po mapie.\n• Sam wybierasz układ, kolory i dane.\n\n■ Bez konta\n• Bez rejestracji. Przejazdy są zapisane w telefonie i nie są wysyłane do twórcy.\n• Jeśli kopia zapasowa telefonu jest włączona, mogą się w niej znaleźć.\n\n■ Warto wiedzieć\n• Dane to szacunki z GPS i mogą być mniej dokładne w tunelach lub wśród wysokich budynków.\n• Nagrywanie używa GPS w tle i może zużywać więcej baterii.\n• Nie używaj telefonu podczas jazdy. Przestrzegaj przepisów i ograniczeń prędkości.",
+  "captions": [
+   "Nagrywaj jednym dotknięciem",
+   "Zobacz drogę jeszcze raz",
+   "Udostępnij kartę lub film",
+   "Bez konta"
+  ]
+ },
+ "cs": {
+  "name": "DriveLog - Deník jízd",
+  "subtitle": "Vaše cesta v jednom obrázku",
+  "keywords": "trasa,auto,gps,rychlost,cesta,jízda,mapa,motorka,kilometry,výlet,přehled,řízení",
+  "description": "Některé jízdy stojí za zapamatování i s cestou. DriveLog zaznamená trasu od začátku do konce a promění ji v kartu na památku.\n\n■ Nahrávejte klepnutím\n• Vyjeďte a sledujte, jak se trasa kreslí na mapě.\n• Záznam pokračuje i s vypnutou obrazovkou nebo při používání navigace.\n\n■ Vraťte se na cestu\n• Trasa mění barvu podle rychlosti, takže vidíte, kde jste jeli rychle a kde pomalu.\n• Vzdálenost, doba jízdy, průměrná rychlost, zatáčky a stoupání se spočítají samy.\n\n■ Sdílejte kartu nebo video\n• Umístěte trasu a údaje na vlastní fotku.\n• Proměňte měsíc jízd v souhrnné video, kde se trasa pohybuje po mapě.\n• Rozvržení, barvy a údaje si vyberete sami.\n\n■ Bez účtu\n• Bez registrace. Jízdy jsou uložené v telefonu a neodesílají se vývojáři.\n• Pokud máte zapnuté zálohování telefonu, mohou být součástí zálohy.\n\n■ Dobré vědět\n• Údaje jsou odhady z GPS a v tunelech či mezi vysokými budovami mohou být méně přesné.\n• Záznam používá GPS na pozadí a může spotřebovat více baterie.\n• Při řízení nepoužívejte telefon. Dodržujte předpisy a rychlostní limity.",
+  "captions": [
+   "Nahrávejte klepnutím",
+   "Vraťte se na cestu",
+   "Sdílejte kartu nebo video",
+   "Bez účtu"
+  ]
+ },
+ "sk": {
+  "name": "DriveLog - Denník jázd",
+  "subtitle": "Vaša cesta v jednom obrázku",
+  "keywords": "trasa,auto,gps,rýchlosť,cesta,jazda,mapa,motorka,kilometre,výlet,prehľad,šoférovanie",
+  "description": "Niektoré jazdy stoja za zapamätanie aj s cestou. DriveLog zaznamená trasu od začiatku do konca a premení ju na kartu na pamiatku.\n\n■ Nahrávajte ťuknutím\n• Vyrazte a sledujte, ako sa trasa kreslí na mape.\n• Záznam pokračuje aj s vypnutou obrazovkou alebo pri používaní navigácie.\n\n■ Vráťte sa na cestu\n• Trasa mení farbu podľa rýchlosti, takže vidíte, kde ste išli rýchlo a kde pomaly.\n• Vzdialenosť, čas jazdy, priemerná rýchlosť, zákruty a stúpanie sa vypočítajú samy.\n\n■ Zdieľajte kartu či video\n• Umiestnite trasu a údaje na vlastnú fotku.\n• Premeňte mesiac jázd na súhrnné video, kde sa trasa pohybuje po mape.\n• Rozloženie, farby a údaje si vyberiete sami.\n\n■ Bez účtu\n• Bez registrácie. Jazdy sú uložené v telefóne a neposielajú sa vývojárovi.\n• Ak máte zapnuté zálohovanie telefónu, môžu byť súčasťou zálohy.\n\n■ Dobré vedieť\n• Údaje sú odhady z GPS a v tuneloch či medzi vysokými budovami môžu byť menej presné.\n• Záznam používa GPS na pozadí a môže spotrebovať viac batérie.\n• Pri šoférovaní nepoužívajte telefón. Dodržiavajte predpisy a rýchlostné limity.",
+  "captions": [
+   "Nahrávajte ťuknutím",
+   "Vráťte sa na cestu",
+   "Zdieľajte kartu či video",
+   "Bez účtu"
+  ]
+ },
+ "hu": {
+  "name": "DriveLog - Vezetési napló",
+  "subtitle": "Az utad egyetlen képen",
+  "keywords": "útvonal,autó,gps,sebesség,utazás,vezetés,térkép,motor,kilométer,túra,összefoglaló",
+  "description": "Vannak utak, amelyekre az úttal együtt érdemes emlékezni. A DriveLog az indulástól az érkezésig rögzíti az útvonalat, és megőrizhető kártyává alakítja.\n\n■ Rögzítés egy érintéssel\n• Indulj el, és nézd, ahogy az útvonal kirajzolódik a térképen.\n• A rögzítés kikapcsolt képernyővel vagy navigáció közben is folytatódik.\n\n■ Nézd vissza az utat\n• Az útvonal színe a sebességgel változik, így látod, hol mentél gyorsan vagy lassan.\n• A távolságot, időt, átlagsebességet, kanyarokat és emelkedést az app kiszámolja.\n\n■ Oszd meg képként, videón\n• Tedd az útvonalat és az adatokat a saját fotódra.\n• Készíts egy hónap útjaiból összefoglaló videót, amelyben az útvonal a térképen mozog.\n• Az elrendezést, a színeket és az adatokat te választod.\n\n■ Fiók nélkül\n• Nincs regisztráció. Az útjaid a telefonodon maradnak, és nem kerülnek a fejlesztőhöz.\n• Ha a telefon biztonsági mentése be van kapcsolva, abba bekerülhetnek.\n\n■ Jó tudni\n• Az adatok GPS-becslések, alagútban vagy magas épületek között pontatlanabbak lehetnek.\n• A rögzítés a háttérben GPS-t használ, ami jobban merítheti az akkumulátort.\n• Vezetés közben ne használd a telefont. Tartsd be a közlekedési szabályokat és a sebességhatárokat.",
+  "captions": [
+   "Rögzítés egy érintéssel",
+   "Nézd vissza az utat",
+   "Oszd meg képként, videón",
+   "Fiók nélkül"
+  ]
+ },
+ "ro": {
+  "name": "DriveLog - Jurnal de drum",
+  "subtitle": "Drumul tău într-o imagine",
+  "keywords": "traseu,mașină,gps,viteză,călătorie,condus,hartă,motocicletă,kilometri,drum,rezumat",
+  "description": "Unele drumuri merită ținute minte cu totul. DriveLog îți înregistrează traseul de la start la sosire și îl transformă într-un card de păstrat.\n\n■ Înregistrează cu o atingere\n• Pornește și privește traseul desenându-se pe hartă.\n• Înregistrarea continuă cu ecranul stins sau cât folosești o aplicație de navigație.\n\n■ Revezi drumul\n• Traseul își schimbă culoarea cu viteza, ca să vezi unde ai mers repede sau încet.\n• Distanța, timpul, viteza medie, virajele și urcarea se calculează automat.\n\n■ Trimite un card sau un clip\n• Pune traseul și datele peste propria fotografie.\n• Transformă o lună de drumuri într-un clip rezumat, cu traseul mișcându-se pe hartă.\n• Alegi singur aspectul, culorile și datele.\n\n■ Fără cont\n• Fără înregistrare. Drumurile rămân pe telefon și nu sunt trimise dezvoltatorului.\n• Dacă backupul telefonului este pornit, pot fi incluse în el.\n\n■ Bine de știut\n• Datele sunt estimări GPS și pot fi mai puțin exacte în tuneluri sau între clădiri înalte.\n• Înregistrarea folosește GPS în fundal și poate consuma mai multă baterie.\n• Nu folosi telefonul la volan. Respectă regulile de circulație și limitele de viteză.",
+  "captions": [
+   "Înregistrează cu o atingere",
+   "Revezi drumul",
+   "Trimite un card sau un clip",
+   "Fără cont"
+  ]
+ },
+ "hr": {
+  "name": "DriveLog - Dnevnik vožnje",
+  "subtitle": "Tvoj put u jednoj slici",
+  "keywords": "ruta,auto,gps,brzina,putovanje,vožnja,karta,motocikl,kilometri,izlet,sažetak,cesta",
+  "description": "Neke vožnje vrijedi pamtiti zajedno s cestom. DriveLog snima rutu od početka do kraja i pretvara je u karticu za uspomenu.\n\n■ Snimaj jednim dodirom\n• Kreni i gledaj kako se ruta crta na karti.\n• Snimanje se nastavlja i s ugašenim zaslonom ili uz navigaciju.\n\n■ Ponovno pogledaj put\n• Ruta mijenja boju s brzinom pa vidiš gdje si vozio brzo, a gdje sporo.\n• Udaljenost, vrijeme, prosječna brzina, zavoji i uspon računaju se sami.\n\n■ Podijeli karticu ili video\n• Stavi rutu i podatke na vlastitu fotografiju.\n• Pretvori mjesec vožnji u video sažetak u kojem se ruta kreće po karti.\n• Raspored, boje i podatke biraš sam.\n\n■ Bez računa\n• Bez registracije. Vožnje su spremljene na telefonu i ne šalju se razvojnom programeru.\n• Ako je sigurnosno kopiranje telefona uključeno, mogu biti dio kopije.\n\n■ Dobro je znati\n• Podaci su GPS procjene i mogu biti manje točni u tunelima ili među visokim zgradama.\n• Snimanje koristi GPS u pozadini i može trošiti više baterije.\n• Ne koristi telefon dok voziš. Poštuj prometne propise i ograničenja brzine.",
+  "captions": [
+   "Snimaj jednim dodirom",
+   "Ponovno pogledaj put",
+   "Podijeli karticu ili video",
+   "Bez računa"
+  ]
+ },
+ "sl-SI": {
+  "name": "DriveLog - Dnevnik voženj",
+  "subtitle": "Tvoja pot na eni sliki",
+  "keywords": "pot,avto,gps,hitrost,potovanje,vožnja,zemljevid,motor,kilometri,izlet,povzetek,cesta",
+  "description": "Nekatere vožnje si je vredno zapomniti skupaj s cesto. DriveLog posname pot od začetka do konca in jo spremeni v kartico za spomin.\n\n■ Snemaj z enim dotikom\n• Odpelji in glej, kako se pot riše na zemljevidu.\n• Snemanje se nadaljuje z ugasnjenim zaslonom ali med uporabo navigacije.\n\n■ Znova poglej pot\n• Pot spreminja barvo s hitrostjo, zato vidiš, kje je šlo hitro in kje počasi.\n• Razdalja, čas vožnje, povprečna hitrost, ovinki in vzpon se izračunajo sami.\n\n■ Deli kartico ali video\n• Postavi pot in podatke na svojo fotografijo.\n• Spremeni mesec voženj v video povzetek, v katerem se pot premika po zemljevidu.\n• Postavitev, barve in podatke izbereš sam.\n\n■ Brez računa\n• Brez registracije. Vožnje so shranjene v telefonu in se ne pošiljajo razvijalcu.\n• Če je varnostno kopiranje telefona vklopljeno, so lahko vključene vanj.\n\n■ Dobro je vedeti\n• Podatki so ocene GPS in so lahko manj natančni v predorih ali med visokimi stavbami.\n• Snemanje uporablja GPS v ozadju in lahko porabi več baterije.\n• Med vožnjo ne uporabljaj telefona. Upoštevaj prometne predpise in omejitve hitrosti.",
+  "captions": [
+   "Snemaj z enim dotikom",
+   "Znova poglej pot",
+   "Deli kartico ali video",
+   "Brez računa"
+  ]
+ },
+ "ca": {
+  "name": "DriveLog - Diari de ruta",
+  "subtitle": "El teu camí en una imatge",
+  "keywords": "ruta,cotxe,gps,velocitat,viatge,conduir,mapa,moto,quilòmetres,trajecte,carretera,resum",
+  "description": "Hi ha viatges que val la pena recordar amb carretera i tot. DriveLog enregistra la ruta de principi a fi i la converteix en una targeta per guardar.\n\n■ Enregistra amb un toc\n• Comença a conduir i mira com es dibuixa la ruta al mapa.\n• L'enregistrament continua amb la pantalla apagada o mentre fas servir un navegador.\n\n■ Torna a veure el camí\n• La ruta canvia de color amb la velocitat, i veus on anaves de pressa o a poc a poc.\n• Distància, temps, velocitat mitjana, revolts i desnivell es calculen sols.\n\n■ Comparteix targeta o vídeo\n• Posa la ruta i les dades sobre la teva pròpia foto.\n• Converteix un mes de viatges en un vídeo resum amb la ruta movent-se pel mapa.\n• Tria tu el disseny, els colors i les dades.\n\n■ Sense compte\n• No cal registrar-se. Els viatges es desen al telèfon i no s'envien al desenvolupador.\n• Si tens activada la còpia de seguretat del telèfon, s'hi poden incloure.\n\n■ Cal saber\n• Les dades són estimacions per GPS i poden ser menys precises en túnels o entre edificis alts.\n• L'enregistrament fa servir el GPS en segon pla i pot gastar més bateria.\n• No facis servir el telèfon mentre condueixes. Respecta les normes de trànsit i els límits de velocitat.",
+  "captions": [
+   "Enregistra amb un toc",
+   "Torna a veure el camí",
+   "Comparteix targeta o vídeo",
+   "Sense compte"
+  ]
+ },
+ "tr": {
+  "name": "DriveLog - Sürüş Günlüğü",
+  "subtitle": "Geçtiğin yol tek karede",
+  "keywords": "rota,araba,gps,hız,yolculuk,sürüş,harita,motosiklet,kilometre,gezi,yol,özet",
+  "description": "Bazı sürüşler yoluyla birlikte hatırlanmaya değer. DriveLog rotanı baştan sona kaydeder ve saklayabileceğin bir karta dönüştürür.\n\n■ Tek dokunuşla kaydet\n• Yola çık ve rotanın haritada çizilişini izle.\n• Ekran kapalıyken veya navigasyon kullanırken kayıt sürer.\n\n■ Yola yeniden bak\n• Rota hıza göre renk değiştirir; nerede hızlı, nerede yavaş olduğunu görürsün.\n• Mesafe, sürüş süresi, ortalama hız, viraj ve tırmanış senin için hesaplanır.\n\n■ Kart veya video paylaş\n• Rotanı ve verilerini kendi fotoğrafının üzerine yerleştir.\n• Bir aylık sürüşleri, rotanın haritada ilerlediği bir özet videosuna dönüştür.\n• Düzeni, renkleri ve verileri sen seç.\n\n■ Hesap gerekmez\n• Kayıt yok. Sürüşlerin telefonunda saklanır ve geliştiriciye gönderilmez.\n• Telefon yedeklemesi açıksa yedeğe dahil olabilir.\n\n■ Bilmen gerekenler\n• Veriler GPS tahminidir; tünellerde veya yüksek binalar arasında daha az doğru olabilir.\n• Kayıt arka planda GPS kullanır ve daha fazla pil tüketebilir.\n• Araç kullanırken telefonla ilgilenme. Trafik kurallarına ve hız sınırlarına uy.",
+  "captions": [
+   "Tek dokunuşla kaydet",
+   "Yola yeniden bak",
+   "Kart veya video paylaş",
+   "Hesap gerekmez"
+  ]
+ },
+ "el": {
+  "name": "DriveLog - Ημερολόγιο οδήγησης",
+  "subtitle": "Ο δρόμος σου σε μια εικόνα",
+  "keywords": "διαδρομή,αυτοκίνητο,gps,ταχύτητα,ταξίδι,οδήγηση,χάρτης,μηχανή,χιλιόμετρα,βόλτα,δρόμος",
+  "description": "Κάποιες βόλτες αξίζει να τις θυμάσαι μαζί με τον δρόμο. Το DriveLog καταγράφει τη διαδρομή από την αρχή ως το τέλος και την κάνει κάρτα για να τη φυλάξεις.\n\n■ Καταγραφή με ένα άγγιγμα\n• Ξεκίνα και δες τη διαδρομή να σχεδιάζεται στον χάρτη.\n• Η καταγραφή συνεχίζεται με σβηστή οθόνη ή όταν χρησιμοποιείς πλοήγηση.\n\n■ Δες ξανά τον δρόμο\n• Η διαδρομή αλλάζει χρώμα με την ταχύτητα και βλέπεις πού πήγαινες γρήγορα ή αργά.\n• Απόσταση, χρόνος, μέση ταχύτητα, στροφές και ανάβαση υπολογίζονται αυτόματα.\n\n■ Μοιράσου κάρτα ή βίντεο\n• Βάλε τη διαδρομή και τα στοιχεία πάνω στη δική σου φωτογραφία.\n• Κάνε έναν μήνα διαδρομών βίντεο ανασκόπησης, με τη διαδρομή να κινείται στον χάρτη.\n• Διάλεξε εσύ διάταξη, χρώματα και στοιχεία.\n\n■ Χωρίς λογαριασμό\n• Χωρίς εγγραφή. Οι διαδρομές μένουν στο τηλέφωνό σου και δεν στέλνονται στον προγραμματιστή.\n• Αν είναι ενεργό το αντίγραφο ασφαλείας του τηλεφώνου, μπορεί να περιλαμβάνονται σε αυτό.\n\n■ Καλό είναι να ξέρεις\n• Τα στοιχεία είναι εκτιμήσεις GPS και μπορεί να είναι λιγότερο ακριβή σε σήραγγες ή ανάμεσα σε ψηλά κτίρια.\n• Η καταγραφή χρησιμοποιεί GPS στο παρασκήνιο και μπορεί να ξοδεύει περισσότερη μπαταρία.\n• Μη χειρίζεσαι το τηλέφωνο όσο οδηγείς. Τήρησε τον ΚΟΚ και τα όρια ταχύτητας.",
+  "captions": [
+   "Καταγραφή με ένα άγγιγμα",
+   "Δες ξανά τον δρόμο",
+   "Μοιράσου κάρτα ή βίντεο",
+   "Χωρίς λογαριασμό"
+  ]
+ },
+ "ru": {
+  "name": "DriveLog - Дневник поездок",
+  "subtitle": "Ваша дорога в одном кадре",
+  "keywords": "маршрут,авто,gps,скорость,поездка,вождение,карта,мотоцикл,километраж,путешествие,итоги",
+  "description": "Некоторые поездки хочется запомнить вместе с дорогой. DriveLog записывает маршрут от старта до финиша и превращает его в карточку на память.\n\n■ Запись в одно касание\n• Начните поездку и смотрите, как маршрут рисуется на карте.\n• Запись идёт и с выключенным экраном, и при работе навигатора.\n\n■ Вернитесь на дорогу\n• Цвет маршрута меняется со скоростью: видно, где вы ехали быстро, а где медленно.\n• Расстояние, время, средняя скорость, повороты и подъём считаются сами.\n\n■ Карточка или видео\n• Наложите маршрут и цифры на своё фото.\n• Превратите месяц поездок в видеоитоги, где маршрут движется по карте.\n• Макет, цвета и показатели выбираете вы.\n\n■ Без аккаунта\n• Регистрация не нужна. Поездки хранятся на телефоне и не отправляются разработчику.\n• Если включено резервное копирование телефона, они могут попасть в копию.\n\n■ Важно знать\n• Показатели рассчитаны по GPS и могут быть менее точными в туннелях и среди высоких зданий.\n• Запись использует GPS в фоне и может сильнее расходовать заряд.\n• Не пользуйтесь телефоном за рулём. Соблюдайте ПДД и ограничения скорости.",
+  "captions": [
+   "Запись в одно касание",
+   "Вернитесь на дорогу",
+   "Карточка или видео",
+   "Без аккаунта"
+  ]
+ },
+ "uk": {
+  "name": "DriveLog - Щоденник поїздок",
+  "subtitle": "Ваша дорога в одному кадрі",
+  "keywords": "маршрут,авто,gps,швидкість,поїздка,водіння,карта,мотоцикл,кілометраж,подорож,підсумок",
+  "description": "Деякі поїздки хочеться запам'ятати разом із дорогою. DriveLog записує маршрут від старту до фінішу й перетворює його на картку на згадку.\n\n■ Запис одним дотиком\n• Почніть поїздку й дивіться, як маршрут малюється на карті.\n• Запис триває і з вимкненим екраном, і під час роботи навігатора.\n\n■ Поверніться на дорогу\n• Колір маршруту змінюється зі швидкістю: видно, де ви їхали швидко, а де повільно.\n• Відстань, час, середня швидкість, повороти й підйом обчислюються самі.\n\n■ Картка або відео\n• Накладіть маршрут і показники на власне фото.\n• Перетворіть місяць поїздок на відеопідсумок, де маршрут рухається по карті.\n• Макет, кольори й показники обираєте ви.\n\n■ Без облікового запису\n• Реєстрація не потрібна. Поїздки зберігаються на телефоні й не надсилаються розробнику.\n• Якщо ввімкнено резервне копіювання телефона, вони можуть потрапити до копії.\n\n■ Варто знати\n• Показники обчислено за GPS, вони можуть бути менш точними в тунелях і серед високих будівель.\n• Запис використовує GPS у фоні й може більше витрачати заряд.\n• Не користуйтеся телефоном за кермом. Дотримуйтеся ПДР та обмежень швидкості.",
+  "captions": [
+   "Запис одним дотиком",
+   "Поверніться на дорогу",
+   "Картка або відео",
+   "Без облікового запису"
+  ]
+ },
+ "ar-SA": {
+  "name": "DriveLog - يوميات القيادة",
+  "subtitle": "طريقك في صورة واحدة",
+  "keywords": "مسار,سيارة,GPS,سرعة,رحلة,قيادة,خريطة,دراجة نارية,كيلومترات,سفر,طريق,ملخص",
+  "description": "بعض الرحلات تستحق أن تُذكر بطريقها أيضًا. يسجّل DriveLog مسارك من البداية إلى النهاية ويحوّله إلى بطاقة تحتفظ بها.\n\n■ سجّل بلمسة واحدة\n• ابدأ القيادة وشاهد مسارك يُرسم على الخريطة.\n• يستمر التسجيل والشاشة مطفأة أو أثناء استخدام تطبيق الملاحة.\n\n■ عُد إلى الطريق\n• يتغيّر لون المسار مع السرعة، فترى أين كنت سريعًا أو بطيئًا.\n• تُحسب المسافة والوقت ومتوسط السرعة والمنعطفات والصعود تلقائيًا.\n\n■ شارك بطاقة أو فيديو\n• ضع مسارك وأرقامك فوق صورتك.\n• حوّل رحلات شهر كامل إلى فيديو ملخص يتحرك فيه المسار على الخريطة.\n• اختر التصميم والألوان والأرقام بنفسك.\n\n■ دون حساب\n• لا حاجة إلى التسجيل. تُحفظ رحلاتك على هاتفك ولا تُرسل إلى المطوّر.\n• إذا كان النسخ الاحتياطي للهاتف مفعّلًا فقد تُضمَّن فيه.\n\n■ معلومات مهمة\n• الأرقام تقديرات من GPS وقد تقل دقتها في الأنفاق أو بين المباني العالية.\n• يستخدم التسجيل GPS في الخلفية وقد يستهلك مزيدًا من البطارية.\n• لا تستخدم هاتفك أثناء القيادة. التزم بقوانين المرور وحدود السرعة.",
+  "captions": [
+   "سجّل بلمسة واحدة",
+   "عُد إلى الطريق",
+   "شارك بطاقة أو فيديو",
+   "دون حساب"
+  ]
+ },
+ "he": {
+  "name": "DriveLog - יומן נסיעות",
+  "subtitle": "הדרך שלך בתמונה אחת",
+  "keywords": "מסלול,רכב,GPS,מהירות,נסיעה,נהיגה,מפה,אופנוע,קילומטרים,טיול,דרך,סיכום",
+  "description": "יש נסיעות ששווה לזכור יחד עם הדרך. DriveLog מקליט את המסלול מההתחלה ועד הסוף והופך אותו לכרטיס למזכרת.\n\n■ הקלטה בנגיעה אחת\n• התחילו לנסוע וראו את המסלול מצטייר על המפה.\n• ההקלטה נמשכת גם כשהמסך כבוי או בזמן שימוש באפליקציית ניווט.\n\n■ חוזרים אל הדרך\n• צבע המסלול משתנה לפי המהירות, וכך רואים איפה נסעתם מהר או לאט.\n• מרחק, זמן נהיגה, מהירות ממוצעת, פניות וטיפוס מחושבים עבורכם.\n\n■ שיתוף ככרטיס או סרטון\n• הניחו את המסלול והנתונים על תמונה שלכם.\n• הפכו חודש של נסיעות לסרטון סיכום שבו המסלול נע על המפה.\n• בחרו בעצמכם פריסה, צבעים ונתונים.\n\n■ ללא חשבון\n• אין צורך בהרשמה. הנסיעות נשמרות בטלפון ואינן נשלחות למפתח.\n• אם גיבוי הטלפון פועל, ייתכן שהן ייכללו בו.\n\n■ כדאי לדעת\n• הנתונים הם הערכות GPS ועשויים להיות מדויקים פחות במנהרות או בין בניינים גבוהים.\n• ההקלטה משתמשת ב-GPS ברקע ועלולה לצרוך יותר סוללה.\n• אל תשתמשו בטלפון בזמן נהיגה. שמרו על חוקי התנועה ועל המהירות המותרת.",
+  "captions": [
+   "הקלטה בנגיעה אחת",
+   "חוזרים אל הדרך",
+   "שיתוף ככרטיס או סרטון",
+   "ללא חשבון"
+  ]
+ },
+ "hi": {
+  "name": "DriveLog - ड्राइव डायरी",
+  "subtitle": "आपका रास्ता, एक तस्वीर में",
+  "keywords": "रूट,कार,gps,स्पीड,यात्रा,ड्राइविंग,नक्शा,बाइक,किलोमीटर,सफर,रोड ट्रिप,रिकैप",
+  "description": "कुछ ड्राइव रास्ते समेत याद रखने लायक होती हैं। DriveLog शुरू से अंत तक आपका रास्ता रिकॉर्ड करता है और उसे सहेजने लायक कार्ड बना देता है।\n\n■ एक टैप में रिकॉर्ड करें\n• ड्राइव शुरू करें और रास्ते को नक्शे पर बनते देखें।\n• स्क्रीन बंद होने पर या नेविगेशन ऐप चलाते समय भी रिकॉर्डिंग जारी रहती है।\n\n■ रास्ते को फिर देखें\n• रूट का रंग स्पीड के साथ बदलता है, जिससे दिखता है कि आप कहाँ तेज़ या धीमे थे।\n• दूरी, समय, औसत स्पीड, मोड़ और चढ़ाई अपने आप निकल आती हैं।\n\n■ कार्ड या वीडियो शेयर करें\n• अपनी फ़ोटो पर रूट और आँकड़े लगाएँ।\n• महीने भर की ड्राइव को रिकैप वीडियो बनाएँ, जिसमें रूट नक्शे पर चलता है।\n• लेआउट, रंग और आँकड़े खुद चुनें।\n\n■ खाता ज़रूरी नहीं\n• साइन-अप नहीं। आपकी ड्राइव फ़ोन में रहती हैं और डेवलपर को नहीं भेजी जातीं।\n• फ़ोन बैकअप चालू हो तो वे बैकअप में शामिल हो सकती हैं।\n\n■ ध्यान रखें\n• आँकड़े GPS के अनुमान हैं और सुरंगों या ऊँची इमारतों के बीच कम सटीक हो सकते हैं।\n• रिकॉर्डिंग बैकग्राउंड में GPS का इस्तेमाल करती है और बैटरी ज़्यादा खर्च हो सकती है।\n• गाड़ी चलाते समय फ़ोन न चलाएँ। ट्रैफ़िक नियमों और गति सीमा का पालन करें।",
+  "captions": [
+   "एक टैप में रिकॉर्ड करें",
+   "रास्ते को फिर देखें",
+   "कार्ड या वीडियो शेयर करें",
+   "खाता ज़रूरी नहीं"
+  ]
+ },
+ "th": {
+  "name": "DriveLog - บันทึกการขับรถ",
+  "subtitle": "เส้นทางของคุณในภาพเดียว",
+  "keywords": "เส้นทาง,รถ,gps,ความเร็ว,เดินทาง,ขับรถ,แผนที่,มอเตอร์ไซค์,กิโลเมตร,ทริป,สรุป",
+  "description": "บางทริปก็น่าจดจำไปพร้อมกับถนนที่ผ่าน DriveLog บันทึกเส้นทางตั้งแต่ต้นจนจบ แล้วทำเป็นการ์ดให้คุณเก็บไว้\n\n■ บันทึกด้วยแตะเดียว\n• เริ่มขับแล้วดูเส้นทางค่อยๆ วาดบนแผนที่\n• บันทึกต่อแม้ปิดหน้าจอหรือใช้แอปนำทาง\n\n■ ย้อนดูเส้นทาง\n• สีของเส้นทางเปลี่ยนตามความเร็ว จึงเห็นว่าช่วงไหนเร็วหรือช้า\n• คำนวณระยะทาง เวลาขับ ความเร็วเฉลี่ย โค้ง และความสูงที่ไต่ให้อัตโนมัติ\n\n■ แชร์เป็นการ์ดหรือวิดีโอ\n• วางเส้นทางและข้อมูลบนรูปของคุณเอง\n• เปลี่ยนการขับทั้งเดือนเป็นวิดีโอสรุปที่เส้นทางเคลื่อนไปบนแผนที่\n• เลือกเลย์เอาต์ สี และข้อมูลได้เอง\n\n■ ไม่ต้องมีบัญชี\n• ไม่ต้องสมัคร ข้อมูลการขับเก็บไว้ในโทรศัพท์และไม่ส่งให้ผู้พัฒนา\n• หากเปิดการสำรองข้อมูลโทรศัพท์ไว้ ข้อมูลอาจรวมอยู่ในข้อมูลสำรอง\n\n■ ควรรู้\n• ข้อมูลเป็นค่าประมาณจาก GPS อาจแม่นยำน้อยลงในอุโมงค์หรือระหว่างตึกสูง\n• การบันทึกใช้ GPS เบื้องหลังและอาจใช้แบตเตอรี่มากขึ้น\n• อย่าใช้โทรศัพท์ขณะขับรถ และปฏิบัติตามกฎจราจรกับขีดจำกัดความเร็ว",
+  "captions": [
+   "บันทึกด้วยแตะเดียว",
+   "ย้อนดูเส้นทาง",
+   "แชร์เป็นการ์ดหรือวิดีโอ",
+   "ไม่ต้องมีบัญชี"
+  ]
+ },
+ "vi": {
+  "name": "DriveLog - Nhật ký lái xe",
+  "subtitle": "Con đường trong một bức ảnh",
+  "keywords": "lộ trình,ô tô,gps,tốc độ,chuyến đi,lái xe,bản đồ,xe máy,km,phượt,hành trình,tổng kết",
+  "description": "Có những chuyến đi đáng nhớ cả con đường. DriveLog ghi lại lộ trình từ đầu đến cuối và biến nó thành tấm thẻ để bạn lưu giữ.\n\n■ Ghi lại chỉ với một chạm\n• Bắt đầu lái và xem lộ trình hiện dần trên bản đồ.\n• Vẫn ghi khi tắt màn hình hoặc khi dùng ứng dụng dẫn đường.\n\n■ Xem lại con đường\n• Lộ trình đổi màu theo tốc độ, cho thấy đoạn nào nhanh, đoạn nào chậm.\n• Quãng đường, thời gian, tốc độ trung bình, khúc cua và độ leo được tính tự động.\n\n■ Chia sẻ thẻ hoặc video\n• Đặt lộ trình và số liệu lên ảnh của chính bạn.\n• Biến một tháng lái xe thành video tổng kết với lộ trình chạy trên bản đồ.\n• Tự chọn bố cục, màu sắc và số liệu.\n\n■ Không cần tài khoản\n• Không cần đăng ký. Chuyến đi được lưu trên điện thoại và không gửi cho nhà phát triển.\n• Nếu bật sao lưu điện thoại, chúng có thể nằm trong bản sao lưu.\n\n■ Cần biết\n• Số liệu là ước tính từ GPS, có thể kém chính xác trong hầm hoặc giữa các tòa nhà cao.\n• Việc ghi dùng GPS trong nền và có thể tốn pin hơn.\n• Không dùng điện thoại khi lái xe. Tuân thủ luật giao thông và giới hạn tốc độ.",
+  "captions": [
+   "Ghi lại chỉ với một chạm",
+   "Xem lại con đường",
+   "Chia sẻ thẻ hoặc video",
+   "Không cần tài khoản"
+  ]
+ },
+ "id": {
+  "name": "DriveLog - Jurnal Berkendara",
+  "subtitle": "Jalanmu dalam satu gambar",
+  "keywords": "rute,mobil,gps,kecepatan,perjalanan,menyetir,peta,motor,kilometer,touring,jalan,rekap",
+  "description": "Ada perjalanan yang layak dikenang beserta jalannya. DriveLog merekam rutemu dari awal sampai akhir dan menjadikannya kartu untuk disimpan.\n\n■ Rekam dengan satu ketukan\n• Mulai berkendara dan lihat rutemu tergambar di peta.\n• Perekaman berlanjut saat layar mati atau saat memakai aplikasi navigasi.\n\n■ Lihat lagi jalannya\n• Warna rute berubah sesuai kecepatan, jadi terlihat di mana kamu cepat atau lambat.\n• Jarak, waktu, kecepatan rata-rata, tikungan, dan tanjakan dihitung otomatis.\n\n■ Bagikan kartu atau video\n• Letakkan rute dan datamu di atas fotomu sendiri.\n• Ubah perjalanan sebulan menjadi video rekap dengan rute yang bergerak di peta.\n• Pilih sendiri tata letak, warna, dan datanya.\n\n■ Tanpa akun\n• Tidak perlu mendaftar. Perjalanan disimpan di ponsel dan tidak dikirim ke pengembang.\n• Jika pencadangan ponsel aktif, data mungkin ikut tercadangkan.\n\n■ Perlu diketahui\n• Data adalah perkiraan GPS dan bisa kurang akurat di terowongan atau di antara gedung tinggi.\n• Perekaman memakai GPS di latar belakang dan dapat lebih menguras baterai.\n• Jangan gunakan ponsel saat menyetir. Patuhi aturan lalu lintas dan batas kecepatan.",
+  "captions": [
+   "Rekam dengan satu ketukan",
+   "Lihat lagi jalannya",
+   "Bagikan kartu atau video",
+   "Tanpa akun"
+  ]
+ },
+ "ms": {
+  "name": "DriveLog - Jurnal Pemanduan",
+  "subtitle": "Jalan anda dalam satu gambar",
+  "keywords": "laluan,kereta,gps,kelajuan,perjalanan,memandu,peta,motosikal,kilometer,jalan,imbasan",
+  "description": "Ada perjalanan yang patut dikenang bersama jalannya. DriveLog merakam laluan anda dari mula hingga tamat dan menjadikannya kad untuk disimpan.\n\n■ Rakam dengan satu ketikan\n• Mula memandu dan lihat laluan anda terlukis pada peta.\n• Rakaman berterusan walaupun skrin dimatikan atau semasa menggunakan aplikasi navigasi.\n\n■ Lihat semula jalannya\n• Warna laluan berubah mengikut kelajuan, jadi anda nampak di mana laju atau perlahan.\n• Jarak, masa, kelajuan purata, selekoh dan pendakian dikira secara automatik.\n\n■ Kongsi kad atau video\n• Letakkan laluan dan data pada foto anda sendiri.\n• Jadikan pemanduan sebulan sebagai video imbasan dengan laluan bergerak di atas peta.\n• Pilih sendiri susun atur, warna dan data.\n\n■ Tanpa akaun\n• Tidak perlu mendaftar. Perjalanan disimpan pada telefon dan tidak dihantar kepada pembangun.\n• Jika sandaran telefon dihidupkan, ia mungkin disertakan dalam sandaran.\n\n■ Perlu tahu\n• Data ialah anggaran GPS dan mungkin kurang tepat di dalam terowong atau antara bangunan tinggi.\n• Rakaman menggunakan GPS di latar belakang dan mungkin menggunakan lebih banyak bateri.\n• Jangan gunakan telefon semasa memandu. Patuhi peraturan jalan raya dan had laju.",
+  "captions": [
+   "Rakam dengan satu ketikan",
+   "Lihat semula jalannya",
+   "Kongsi kad atau video",
+   "Tanpa akaun"
+  ]
+ },
+ "bn-BD": {
+  "name": "DriveLog - ড্রাইভ ডায়েরি",
+  "subtitle": "আপনার পথ, এক ছবিতে",
+  "keywords": "রুট,গাড়ি,gps,গতি,ভ্রমণ,ড্রাইভিং,মানচিত্র,বাইক,কিলোমিটার,যাত্রা,রাস্তা,রিক্যাপ",
+  "description": "কিছু ড্রাইভ পথসহ মনে রাখার মতো। DriveLog শুরু থেকে শেষ পর্যন্ত আপনার রুট রেকর্ড করে এবং রেখে দেওয়ার মতো একটি কার্ড বানায়।\n\n■ এক ট্যাপে রেকর্ড\n• ড্রাইভ শুরু করুন আর মানচিত্রে রুট আঁকা হতে দেখুন।\n• স্ক্রিন বন্ধ থাকলে বা নেভিগেশন অ্যাপ চালালেও রেকর্ড চলে।\n\n■ পথটা আবার দেখুন\n• গতির সঙ্গে রুটের রং বদলায়, তাই কোথায় দ্রুত বা ধীর ছিলেন দেখা যায়।\n• দূরত্ব, সময়, গড় গতি, বাঁক ও চড়াই নিজে থেকেই হিসাব হয়।\n\n■ কার্ড বা ভিডিও শেয়ার\n• নিজের ছবির ওপর রুট ও তথ্য বসান।\n• এক মাসের ড্রাইভকে রিক্যাপ ভিডিও বানান, যেখানে রুট মানচিত্রে এগিয়ে চলে।\n• লেআউট, রং ও তথ্য নিজেই বাছুন।\n\n■ অ্যাকাউন্ট লাগে না\n• সাইন আপ নেই। ড্রাইভ আপনার ফোনে থাকে, ডেভেলপারের কাছে পাঠানো হয় না।\n• ফোনের ব্যাকআপ চালু থাকলে সেগুলো ব্যাকআপে থাকতে পারে।\n\n■ জেনে রাখুন\n• তথ্যগুলো GPS অনুমান; টানেলে বা উঁচু ভবনের মাঝে কম নির্ভুল হতে পারে।\n• রেকর্ডের সময় পটভূমিতে GPS চলে, ব্যাটারি বেশি খরচ হতে পারে।\n• গাড়ি চালানোর সময় ফোন ব্যবহার করবেন না। ট্রাফিক আইন ও গতিসীমা মেনে চলুন।",
+  "captions": [
+   "এক ট্যাপে রেকর্ড",
+   "পথটা আবার দেখুন",
+   "কার্ড বা ভিডিও শেয়ার",
+   "অ্যাকাউন্ট লাগে না"
+  ]
+ },
+ "gu-IN": {
+  "name": "DriveLog - ડ્રાઇવ ડાયરી",
+  "subtitle": "તમારો રસ્તો, એક ચિત્રમાં",
+  "keywords": "રૂટ,કાર,gps,ઝડપ,પ્રવાસ,ડ્રાઇવિંગ,નકશો,બાઇક,કિલોમીટર,સફર,રસ્તો,રિકેપ",
+  "description": "કેટલીક ડ્રાઇવ રસ્તા સાથે યાદ રાખવા જેવી હોય છે. DriveLog શરૂઆતથી અંત સુધી તમારો રૂટ રેકોર્ડ કરે છે અને તેને સાચવવા જેવું કાર્ડ બનાવે છે.\n\n■ એક ટૅપમાં રેકોર્ડ\n• ડ્રાઇવ શરૂ કરો અને નકશા પર રૂટ દોરાતો જુઓ.\n• સ્ક્રીન બંધ હોય કે નેવિગેશન ઍપ ચાલુ હોય ત્યારે પણ રેકોર્ડિંગ ચાલે છે.\n\n■ રસ્તો ફરી જુઓ\n• ઝડપ સાથે રૂટનો રંગ બદલાય છે, તેથી ક્યાં ઝડપી કે ધીમા હતા તે દેખાય છે.\n• અંતર, સમય, સરેરાશ ઝડપ, વળાંકો અને ચઢાણ આપોઆપ ગણાય છે.\n\n■ કાર્ડ કે વિડિયો શેર કરો\n• તમારા પોતાના ફોટા પર રૂટ અને આંકડા મૂકો.\n• મહિનાની ડ્રાઇવનો રિકેપ વિડિયો બનાવો, જેમાં રૂટ નકશા પર ચાલે છે.\n• લેઆઉટ, રંગ અને આંકડા જાતે પસંદ કરો.\n\n■ ખાતાની જરૂર નથી\n• સાઇન-અપ નથી. ડ્રાઇવ તમારા ફોનમાં રહે છે અને ડેવલપરને મોકલાતી નથી.\n• ફોન બૅકઅપ ચાલુ હોય તો તે બૅકઅપમાં સામેલ થઈ શકે છે.\n\n■ જાણી લો\n• આંકડા GPS અંદાજ છે અને ટનલ કે ઊંચી ઇમારતો વચ્ચે ઓછા સચોટ હોઈ શકે છે.\n• રેકોર્ડિંગ બૅકગ્રાઉન્ડમાં GPS વાપરે છે અને બૅટરી વધુ વપરાઈ શકે છે.\n• ગાડી ચલાવતી વખતે ફોન ન વાપરો. ટ્રાફિક નિયમો અને ઝડપ મર્યાદા પાળો.",
+  "captions": [
+   "એક ટૅપમાં રેકોર્ડ",
+   "રસ્તો ફરી જુઓ",
+   "કાર્ડ કે વિડિયો શેર કરો",
+   "ખાતાની જરૂર નથી"
+  ]
+ },
+ "kn-IN": {
+  "name": "DriveLog - ಡ್ರೈವ್ ಡೈರಿ",
+  "subtitle": "ನಿಮ್ಮ ದಾರಿ, ಒಂದೇ ಚಿತ್ರದಲ್ಲಿ",
+  "keywords": "ಮಾರ್ಗ,ಕಾರು,gps,ವೇಗ,ಪ್ರಯಾಣ,ಚಾಲನೆ,ನಕ್ಷೆ,ಬೈಕ್,ಕಿಲೋಮೀಟರ್,ಪ್ರವಾಸ,ರಸ್ತೆ,ರೀಕ್ಯಾಪ್",
+  "description": "ಕೆಲವು ಡ್ರೈವ್‌ಗಳು ದಾರಿಯ ಸಮೇತ ನೆನಪಿಡುವಂಥವು. DriveLog ಆರಂಭದಿಂದ ಅಂತ್ಯದವರೆಗೆ ನಿಮ್ಮ ಮಾರ್ಗವನ್ನು ರೆಕಾರ್ಡ್ ಮಾಡಿ, ಉಳಿಸಿಕೊಳ್ಳುವ ಕಾರ್ಡ್ ಆಗಿಸುತ್ತದೆ.\n\n■ ಒಂದೇ ಟ್ಯಾಪ್‌ನಲ್ಲಿ ರೆಕಾರ್ಡ್\n• ಡ್ರೈವ್ ಆರಂಭಿಸಿ, ನಕ್ಷೆಯಲ್ಲಿ ಮಾರ್ಗ ಮೂಡುವುದನ್ನು ನೋಡಿ.\n• ಪರದೆ ಆಫ್ ಆಗಿದ್ದರೂ, ನ್ಯಾವಿಗೇಷನ್ ಆ್ಯಪ್ ಬಳಸುವಾಗಲೂ ರೆಕಾರ್ಡಿಂಗ್ ಮುಂದುವರಿಯುತ್ತದೆ.\n\n■ ದಾರಿಯನ್ನು ಮತ್ತೆ ನೋಡಿ\n• ವೇಗಕ್ಕೆ ತಕ್ಕಂತೆ ಮಾರ್ಗದ ಬಣ್ಣ ಬದಲಾಗುತ್ತದೆ; ಎಲ್ಲಿ ವೇಗ, ಎಲ್ಲಿ ನಿಧಾನ ಎಂದು ಕಾಣುತ್ತದೆ.\n• ದೂರ, ಸಮಯ, ಸರಾಸರಿ ವೇಗ, ತಿರುವು ಮತ್ತು ಏರಿಕೆ ತಾನಾಗಿ ಲೆಕ್ಕವಾಗುತ್ತದೆ.\n\n■ ಕಾರ್ಡ್ ಅಥವಾ ವೀಡಿಯೊ ಹಂಚಿ\n• ನಿಮ್ಮದೇ ಫೋಟೋ ಮೇಲೆ ಮಾರ್ಗ ಮತ್ತು ಅಂಕಿಅಂಶ ಇರಿಸಿ.\n• ಒಂದು ತಿಂಗಳ ಡ್ರೈವ್‌ಗಳನ್ನು ನಕ್ಷೆಯ ಮೇಲೆ ಮಾರ್ಗ ಚಲಿಸುವ ರೀಕ್ಯಾಪ್ ವೀಡಿಯೊ ಮಾಡಿ.\n• ವಿನ್ಯಾಸ, ಬಣ್ಣ ಮತ್ತು ಅಂಕಿಅಂಶಗಳನ್ನು ನೀವೇ ಆರಿಸಿ.\n\n■ ಖಾತೆ ಬೇಕಿಲ್ಲ\n• ಸೈನ್ ಅಪ್ ಇಲ್ಲ. ಡ್ರೈವ್‌ಗಳು ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿರುತ್ತವೆ, ಡೆವಲಪರ್‌ಗೆ ಕಳುಹಿಸುವುದಿಲ್ಲ.\n• ಫೋನ್ ಬ್ಯಾಕಪ್ ಆನ್ ಆಗಿದ್ದರೆ ಅವು ಅದರಲ್ಲಿ ಸೇರಬಹುದು.\n\n■ ತಿಳಿದಿರಲಿ\n• ಅಂಕಿಅಂಶಗಳು GPS ಅಂದಾಜು; ಸುರಂಗ ಅಥವಾ ಎತ್ತರದ ಕಟ್ಟಡಗಳ ನಡುವೆ ನಿಖರತೆ ಕಡಿಮೆಯಾಗಬಹುದು.\n• ರೆಕಾರ್ಡಿಂಗ್ ಹಿನ್ನೆಲೆಯಲ್ಲಿ GPS ಬಳಸುತ್ತದೆ, ಬ್ಯಾಟರಿ ಹೆಚ್ಚು ಖರ್ಚಾಗಬಹುದು.\n• ಚಾಲನೆ ಮಾಡುವಾಗ ಫೋನ್ ಬಳಸಬೇಡಿ. ಸಂಚಾರ ನಿಯಮ ಮತ್ತು ವೇಗ ಮಿತಿ ಪಾಲಿಸಿ.",
+  "captions": [
+   "ಒಂದೇ ಟ್ಯಾಪ್‌ನಲ್ಲಿ ರೆಕಾರ್ಡ್",
+   "ದಾರಿಯನ್ನು ಮತ್ತೆ ನೋಡಿ",
+   "ಕಾರ್ಡ್ ಅಥವಾ ವೀಡಿಯೊ ಹಂಚಿ",
+   "ಖಾತೆ ಬೇಕಿಲ್ಲ"
+  ]
+ },
+ "ml-IN": {
+  "name": "DriveLog - ഡ്രൈവ് ഡയറി",
+  "subtitle": "നിങ്ങളുടെ വഴി ഒരു ചിത്രത്തിൽ",
+  "keywords": "റൂട്ട്,കാർ,gps,വേഗം,യാത്ര,ഡ്രൈവിംഗ്,മാപ്പ്,ബൈക്ക്,കിലോമീറ്റർ,റോഡ്,ട്രിപ്പ്,റീക്യാപ്പ്",
+  "description": "ചില ഡ്രൈവുകൾ വഴിയോടെ ഓർത്തുവയ്ക്കേണ്ടതാണ്. DriveLog തുടക്കം മുതൽ അവസാനം വരെ നിങ്ങളുടെ റൂട്ട് റെക്കോർഡ് ചെയ്ത് സൂക്ഷിക്കാവുന്ന കാർഡാക്കുന്നു.\n\n■ ഒറ്റ ടാപ്പിൽ റെക്കോർഡ്\n• ഡ്രൈവ് തുടങ്ങൂ, മാപ്പിൽ റൂട്ട് വരയുന്നത് കാണൂ.\n• സ്ക്രീൻ ഓഫായാലും നാവിഗേഷൻ ആപ്പ് ഉപയോഗിച്ചാലും റെക്കോർഡിംഗ് തുടരും.\n\n■ വഴി വീണ്ടും കാണൂ\n• വേഗത്തിനനുസരിച്ച് റൂട്ടിന്റെ നിറം മാറും; എവിടെ വേഗത്തിലോ പതുക്കെയോ ആയിരുന്നെന്ന് കാണാം.\n• ദൂരം, സമയം, ശരാശരി വേഗം, വളവുകൾ, കയറ്റം എന്നിവ സ്വയം കണക്കാക്കും.\n\n■ കാർഡോ വീഡിയോയോ പങ്കിടൂ\n• നിങ്ങളുടെ സ്വന്തം ഫോട്ടോയിൽ റൂട്ടും കണക്കുകളും ചേർക്കൂ.\n• ഒരു മാസത്തെ ഡ്രൈവുകൾ മാപ്പിലൂടെ റൂട്ട് നീങ്ങുന്ന റീക്യാപ്പ് വീഡിയോ ആക്കൂ.\n• ലേഔട്ട്, നിറം, കണക്കുകൾ എന്നിവ സ്വയം തിരഞ്ഞെടുക്കൂ.\n\n■ അക്കൗണ്ട് വേണ്ട\n• സൈൻ അപ്പ് ഇല്ല. ഡ്രൈവുകൾ ഫോണിൽ സൂക്ഷിക്കുന്നു, ഡെവലപ്പർക്ക് അയയ്ക്കില്ല.\n• ഫോൺ ബാക്കപ്പ് ഓണാണെങ്കിൽ അവ അതിൽ ഉൾപ്പെടാം.\n\n■ അറിഞ്ഞിരിക്കുക\n• കണക്കുകൾ GPS ഏകദേശമാണ്; തുരങ്കങ്ങളിലോ ഉയരമുള്ള കെട്ടിടങ്ങൾക്കിടയിലോ കൃത്യത കുറയാം.\n• റെക്കോർഡിംഗ് പശ്ചാത്തലത്തിൽ GPS ഉപയോഗിക്കുന്നു, ബാറ്ററി കൂടുതൽ ചെലവാകാം.\n• വണ്ടി ഓടിക്കുമ്പോൾ ഫോൺ ഉപയോഗിക്കരുത്. ഗതാഗത നിയമങ്ങളും വേഗപരിധിയും പാലിക്കുക.",
+  "captions": [
+   "ഒറ്റ ടാപ്പിൽ റെക്കോർഡ്",
+   "വഴി വീണ്ടും കാണൂ",
+   "കാർഡോ വീഡിയോയോ പങ്കിടൂ",
+   "അക്കൗണ്ട് വേണ്ട"
+  ]
+ },
+ "mr-IN": {
+  "name": "DriveLog - ड्राइव्ह डायरी",
+  "subtitle": "तुमचा रस्ता, एका चित्रात",
+  "keywords": "मार्ग,कार,gps,वेग,प्रवास,ड्रायव्हिंग,नकाशा,बाइक,किलोमीटर,सफर,रस्ता,रीकॅप",
+  "description": "काही ड्राइव्ह रस्त्यासकट लक्षात ठेवण्यासारख्या असतात. DriveLog सुरुवातीपासून शेवटपर्यंत तुमचा मार्ग रेकॉर्ड करते आणि जपून ठेवण्याजोगे कार्ड बनवते.\n\n■ एका टॅपमध्ये रेकॉर्ड\n• ड्राइव्ह सुरू करा आणि नकाशावर मार्ग उमटताना पहा.\n• स्क्रीन बंद असताना किंवा नेव्हिगेशन ॲप वापरतानाही रेकॉर्डिंग सुरू राहते.\n\n■ रस्ता पुन्हा पहा\n• वेगानुसार मार्गाचा रंग बदलतो, त्यामुळे कुठे वेगवान किंवा हळू होता ते दिसते.\n• अंतर, वेळ, सरासरी वेग, वळणे आणि चढ आपोआप मोजले जातात.\n\n■ कार्ड किंवा व्हिडिओ शेअर\n• तुमच्या स्वतःच्या फोटोवर मार्ग आणि आकडे ठेवा.\n• महिन्याभराच्या ड्राइव्हचा रीकॅप व्हिडिओ बनवा, ज्यात मार्ग नकाशावर सरकतो.\n• मांडणी, रंग आणि आकडे स्वतः निवडा.\n\n■ खाते नको\n• साइन-अप नाही. ड्राइव्ह तुमच्या फोनमध्ये राहतात आणि डेव्हलपरला पाठवल्या जात नाहीत.\n• फोन बॅकअप सुरू असल्यास त्या बॅकअपमध्ये असू शकतात.\n\n■ लक्षात ठेवा\n• आकडे GPS अंदाज आहेत; बोगद्यात किंवा उंच इमारतींमध्ये कमी अचूक असू शकतात.\n• रेकॉर्डिंग पार्श्वभूमीत GPS वापरते आणि बॅटरी जास्त खर्च होऊ शकते.\n• गाडी चालवताना फोन वापरू नका. वाहतूक नियम आणि वेगमर्यादा पाळा.",
+  "captions": [
+   "एका टॅपमध्ये रेकॉर्ड",
+   "रस्ता पुन्हा पहा",
+   "कार्ड किंवा व्हिडिओ शेअर",
+   "खाते नको"
+  ]
+ },
+ "or-IN": {
+  "name": "DriveLog - ଡ୍ରାଇଭ୍ ଡାଏରୀ",
+  "subtitle": "ଆପଣଙ୍କ ରାସ୍ତା, ଗୋଟିଏ ଛବିରେ",
+  "keywords": "ରୁଟ୍,କାର,gps,ବେଗ,ଯାତ୍ରା,ଡ୍ରାଇଭିଂ,ମାନଚିତ୍ର,ବାଇକ୍,କିଲୋମିଟର,ରାସ୍ତା,ରିକ୍ୟାପ୍",
+  "description": "କିଛି ଡ୍ରାଇଭ୍ ରାସ୍ତା ସହିତ ମନେ ରଖିବା ଯୋଗ୍ୟ। DriveLog ଆରମ୍ଭରୁ ଶେଷ ପର୍ଯ୍ୟନ୍ତ ଆପଣଙ୍କ ରୁଟ୍ ରେକର୍ଡ କରେ ଏବଂ ସାଇତି ରଖିବା ପାଇଁ ଏକ କାର୍ଡ କରିଦିଏ।\n\n■ ଗୋଟିଏ ଟ୍ୟାପରେ ରେକର୍ଡ\n• ଡ୍ରାଇଭ୍ ଆରମ୍ଭ କରନ୍ତୁ ଏବଂ ମାନଚିତ୍ରରେ ରୁଟ୍ ଅଙ୍କା ହେବା ଦେଖନ୍ତୁ।\n• ସ୍କ୍ରିନ୍ ବନ୍ଦ ଥିଲେ କିମ୍ବା ନେଭିଗେସନ୍ ଆପ୍ ଚାଲିଲେ ମଧ୍ୟ ରେକର୍ଡିଂ ଜାରି ରହେ।\n\n■ ରାସ୍ତାକୁ ପୁଣି ଦେଖନ୍ତୁ\n• ବେଗ ଅନୁସାରେ ରୁଟ୍ ରଙ୍ଗ ବଦଳେ, ତେଣୁ କେଉଁଠି ଦ୍ରୁତ କି ଧୀର ଥିଲେ ଦେଖାଯାଏ।\n• ଦୂରତା, ସମୟ, ହାରାହାରି ବେଗ, ମୋଡ଼ ଓ ଚଢ଼ାଣି ଆପେ ହିସାବ ହୁଏ।\n\n■ କାର୍ଡ କି ଭିଡିଓ ସେୟାର୍\n• ନିଜ ଫଟୋ ଉପରେ ରୁଟ୍ ଓ ତଥ୍ୟ ରଖନ୍ତୁ।\n• ଗୋଟିଏ ମାସର ଡ୍ରାଇଭକୁ ରିକ୍ୟାପ୍ ଭିଡିଓ କରନ୍ତୁ, ଯେଉଁଥିରେ ରୁଟ୍ ମାନଚିତ୍ରରେ ଆଗକୁ ବଢ଼େ।\n• ଲେଆଉଟ୍, ରଙ୍ଗ ଓ ତଥ୍ୟ ନିଜେ ବାଛନ୍ତୁ।\n\n■ ଆକାଉଣ୍ଟ ଦରକାର ନାହିଁ\n• ସାଇନ୍ ଅପ୍ ନାହିଁ। ଡ୍ରାଇଭ୍ ଆପଣଙ୍କ ଫୋନରେ ରହେ ଏବଂ ଡେଭଲପରଙ୍କୁ ପଠାଯାଏ ନାହିଁ।\n• ଫୋନ୍ ବ୍ୟାକଅପ୍ ଚାଲୁ ଥିଲେ ସେଗୁଡ଼ିକ ସେଥିରେ ରହିପାରେ।\n\n■ ଜାଣି ରଖନ୍ତୁ\n• ତଥ୍ୟ GPS ଆକଳନ; ସୁଡ଼ଙ୍ଗ କିମ୍ବା ଉଚ୍ଚ କୋଠା ମଧ୍ୟରେ କମ୍ ସଠିକ୍ ହୋଇପାରେ।\n• ରେକର୍ଡିଂ ପୃଷ୍ଠଭୂମିରେ GPS ବ୍ୟବହାର କରେ ଏବଂ ବ୍ୟାଟେରୀ ଅଧିକ ଖର୍ଚ୍ଚ ହୋଇପାରେ।\n• ଗାଡ଼ି ଚଳାଇବା ସମୟରେ ଫୋନ୍ ବ୍ୟବହାର କରନ୍ତୁ ନାହିଁ। ଟ୍ରାଫିକ୍ ନିୟମ ଓ ବେଗ ସୀମା ମାନନ୍ତୁ।",
+  "captions": [
+   "ଗୋଟିଏ ଟ୍ୟାପରେ ରେକର୍ଡ",
+   "ରାସ୍ତାକୁ ପୁଣି ଦେଖନ୍ତୁ",
+   "କାର୍ଡ କି ଭିଡିଓ ସେୟାର୍",
+   "ଆକାଉଣ୍ଟ ଦରକାର ନାହିଁ"
+  ]
+ },
+ "pa-IN": {
+  "name": "DriveLog - ਡਰਾਈਵ ਡਾਇਰੀ",
+  "subtitle": "ਤੁਹਾਡਾ ਰਾਹ, ਇੱਕ ਤਸਵੀਰ ਵਿੱਚ",
+  "keywords": "ਰੂਟ,ਕਾਰ,gps,ਰਫ਼ਤਾਰ,ਸਫ਼ਰ,ਡਰਾਈਵਿੰਗ,ਨਕਸ਼ਾ,ਬਾਈਕ,ਕਿਲੋਮੀਟਰ,ਯਾਤਰਾ,ਸੜਕ,ਰੀਕੈਪ",
+  "description": "ਕੁਝ ਡਰਾਈਵਾਂ ਰਾਹ ਸਮੇਤ ਯਾਦ ਰੱਖਣ ਵਾਲੀਆਂ ਹੁੰਦੀਆਂ ਹਨ। DriveLog ਸ਼ੁਰੂ ਤੋਂ ਅੰਤ ਤੱਕ ਤੁਹਾਡਾ ਰਾਹ ਰਿਕਾਰਡ ਕਰਦਾ ਹੈ ਅਤੇ ਸਾਂਭਣ ਵਾਲਾ ਕਾਰਡ ਬਣਾਉਂਦਾ ਹੈ।\n\n■ ਇੱਕ ਟੈਪ ਨਾਲ ਰਿਕਾਰਡ\n• ਡਰਾਈਵ ਸ਼ੁਰੂ ਕਰੋ ਅਤੇ ਨਕਸ਼ੇ 'ਤੇ ਰਾਹ ਬਣਦਾ ਵੇਖੋ।\n• ਸਕ੍ਰੀਨ ਬੰਦ ਹੋਣ ਜਾਂ ਨੈਵੀਗੇਸ਼ਨ ਐਪ ਚੱਲਣ 'ਤੇ ਵੀ ਰਿਕਾਰਡਿੰਗ ਜਾਰੀ ਰਹਿੰਦੀ ਹੈ।\n\n■ ਰਾਹ ਮੁੜ ਵੇਖੋ\n• ਰਫ਼ਤਾਰ ਨਾਲ ਰਾਹ ਦਾ ਰੰਗ ਬਦਲਦਾ ਹੈ, ਤਾਂ ਜੋ ਦਿਸੇ ਕਿ ਕਿੱਥੇ ਤੇਜ਼ ਜਾਂ ਹੌਲੀ ਸੀ।\n• ਦੂਰੀ, ਸਮਾਂ, ਔਸਤ ਰਫ਼ਤਾਰ, ਮੋੜ ਅਤੇ ਚੜ੍ਹਾਈ ਆਪੇ ਗਿਣੇ ਜਾਂਦੇ ਹਨ।\n\n■ ਕਾਰਡ ਜਾਂ ਵੀਡੀਓ ਸਾਂਝਾ ਕਰੋ\n• ਆਪਣੀ ਫੋਟੋ ਉੱਤੇ ਰਾਹ ਅਤੇ ਅੰਕੜੇ ਲਗਾਓ।\n• ਮਹੀਨੇ ਦੀਆਂ ਡਰਾਈਵਾਂ ਦੀ ਰੀਕੈਪ ਵੀਡੀਓ ਬਣਾਓ, ਜਿਸ ਵਿੱਚ ਰਾਹ ਨਕਸ਼ੇ 'ਤੇ ਚੱਲਦਾ ਹੈ।\n• ਖਾਕਾ, ਰੰਗ ਅਤੇ ਅੰਕੜੇ ਆਪ ਚੁਣੋ।\n\n■ ਖਾਤੇ ਦੀ ਲੋੜ ਨਹੀਂ\n• ਸਾਈਨ-ਅੱਪ ਨਹੀਂ। ਡਰਾਈਵਾਂ ਤੁਹਾਡੇ ਫ਼ੋਨ ਵਿੱਚ ਰਹਿੰਦੀਆਂ ਹਨ ਅਤੇ ਡਿਵੈਲਪਰ ਨੂੰ ਨਹੀਂ ਭੇਜੀਆਂ ਜਾਂਦੀਆਂ।\n• ਫ਼ੋਨ ਬੈਕਅੱਪ ਚਾਲੂ ਹੋਵੇ ਤਾਂ ਉਹ ਬੈਕਅੱਪ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋ ਸਕਦੀਆਂ ਹਨ।\n\n■ ਧਿਆਨ ਦਿਓ\n• ਅੰਕੜੇ GPS ਅੰਦਾਜ਼ੇ ਹਨ; ਸੁਰੰਗਾਂ ਜਾਂ ਉੱਚੀਆਂ ਇਮਾਰਤਾਂ ਵਿੱਚ ਘੱਟ ਸਹੀ ਹੋ ਸਕਦੇ ਹਨ।\n• ਰਿਕਾਰਡਿੰਗ ਪਿਛੋਕੜ ਵਿੱਚ GPS ਵਰਤਦੀ ਹੈ ਅਤੇ ਬੈਟਰੀ ਵੱਧ ਖਰਚ ਹੋ ਸਕਦੀ ਹੈ।\n• ਗੱਡੀ ਚਲਾਉਂਦੇ ਸਮੇਂ ਫ਼ੋਨ ਨਾ ਵਰਤੋ। ਟ੍ਰੈਫਿਕ ਨਿਯਮਾਂ ਅਤੇ ਰਫ਼ਤਾਰ ਸੀਮਾ ਦੀ ਪਾਲਣਾ ਕਰੋ।",
+  "captions": [
+   "ਇੱਕ ਟੈਪ ਨਾਲ ਰਿਕਾਰਡ",
+   "ਰਾਹ ਮੁੜ ਵੇਖੋ",
+   "ਕਾਰਡ ਜਾਂ ਵੀਡੀਓ ਸਾਂਝਾ ਕਰੋ",
+   "ਖਾਤੇ ਦੀ ਲੋੜ ਨਹੀਂ"
+  ]
+ },
+ "ta-IN": {
+  "name": "DriveLog - பயண நாட்குறிப்பு",
+  "subtitle": "உங்கள் பாதை ஒரே படத்தில்",
+  "keywords": "பாதை,கார்,gps,வேகம்,பயணம்,ஓட்டுதல்,வரைபடம்,பைக்,கிலோமீட்டர்,சாலை,மறுபார்வை",
+  "description": "சில பயணங்களைப் பாதையோடு நினைவில் வைக்க வேண்டும். DriveLog தொடக்கம் முதல் முடிவு வரை உங்கள் பாதையைப் பதிவுசெய்து, சேமித்து வைக்கும் அட்டையாக மாற்றுகிறது.\n\n■ ஒரே தட்டலில் பதிவு\n• ஓட்டத் தொடங்குங்கள், வரைபடத்தில் பாதை வரையப்படுவதைப் பாருங்கள்.\n• திரை அணைந்தாலும் வழிகாட்டிச் செயலியைப் பயன்படுத்தினாலும் பதிவு தொடரும்.\n\n■ பாதையை மீண்டும் காண்க\n• வேகத்திற்கேற்ப பாதையின் நிறம் மாறும்; எங்கே வேகம், எங்கே மெதுவென்று தெரியும்.\n• தூரம், நேரம், சராசரி வேகம், திருப்பங்கள், ஏற்றம் தானாகக் கணக்கிடப்படும்.\n\n■ அட்டை அல்லது வீடியோ பகிர்\n• உங்கள் சொந்தப் படத்தின் மேல் பாதையையும் தரவையும் வையுங்கள்.\n• ஒரு மாதப் பயணங்களை, வரைபடத்தில் பாதை நகரும் மறுபார்வை வீடியோவாக மாற்றுங்கள்.\n• தளவமைப்பு, நிறம், தரவை நீங்களே தேர்வுசெய்யுங்கள்.\n\n■ கணக்கு தேவையில்லை\n• பதிவு செய்ய வேண்டாம். பயணங்கள் உங்கள் போனில் இருக்கும், டெவலப்பருக்கு அனுப்பப்படாது.\n• போன் காப்புப்பிரதி இயக்கத்தில் இருந்தால் அவை அதில் இடம்பெறலாம்.\n\n■ தெரிந்துகொள்ளுங்கள்\n• தரவு GPS மதிப்பீடு; சுரங்கங்களிலோ உயர்ந்த கட்டடங்களுக்கிடையிலோ துல்லியம் குறையலாம்.\n• பதிவு பின்னணியில் GPS-ஐப் பயன்படுத்துவதால் பேட்டரி அதிகம் செலவாகலாம்.\n• ஓட்டும்போது போனைப் பயன்படுத்தாதீர்கள். போக்குவரத்து விதிகளையும் வேக வரம்பையும் பின்பற்றுங்கள்.",
+  "captions": [
+   "ஒரே தட்டலில் பதிவு",
+   "பாதையை மீண்டும் காண்க",
+   "அட்டை அல்லது வீடியோ பகிர்",
+   "கணக்கு தேவையில்லை"
+  ]
+ },
+ "te-IN": {
+  "name": "DriveLog - డ్రైవ్ డైరీ",
+  "subtitle": "మీ దారి, ఒక్క చిత్రంలో",
+  "keywords": "మార్గం,కారు,gps,వేగం,ప్రయాణం,డ్రైవింగ్,మ్యాప్,బైక్,కిలోమీటర్లు,రోడ్డు,రీక్యాప్",
+  "description": "కొన్ని డ్రైవ్‌లు దారితో సహా గుర్తుంచుకోదగ్గవి. DriveLog మొదటి నుండి చివరి వరకు మీ మార్గాన్ని రికార్డ్ చేసి, దాచుకునే కార్డ్‌గా మారుస్తుంది.\n\n■ ఒక్క ట్యాప్‌తో రికార్డ్\n• డ్రైవ్ ప్రారంభించి, మ్యాప్‌పై మార్గం గీయబడటం చూడండి.\n• స్క్రీన్ ఆఫ్‌లో ఉన్నా, నావిగేషన్ యాప్ వాడుతున్నా రికార్డింగ్ కొనసాగుతుంది.\n\n■ దారిని మళ్లీ చూడండి\n• వేగాన్ని బట్టి మార్గం రంగు మారుతుంది; ఎక్కడ వేగంగా, నెమ్మదిగా వెళ్లారో కనిపిస్తుంది.\n• దూరం, సమయం, సగటు వేగం, మలుపులు, ఎక్కిన ఎత్తు తామే లెక్కించబడతాయి.\n\n■ కార్డ్ లేదా వీడియో షేర్\n• మీ సొంత ఫోటోపై మార్గం, గణాంకాలు ఉంచండి.\n• నెల డ్రైవ్‌లను మ్యాప్‌పై మార్గం కదిలే రీక్యాప్ వీడియోగా మార్చండి.\n• లేఅవుట్, రంగులు, గణాంకాలు మీరే ఎంచుకోండి.\n\n■ ఖాతా అవసరం లేదు\n• సైన్ అప్ లేదు. డ్రైవ్‌లు మీ ఫోన్‌లో ఉంటాయి, డెవలపర్‌కు పంపబడవు.\n• ఫోన్ బ్యాకప్ ఆన్‌లో ఉంటే అవి అందులో చేరవచ్చు.\n\n■ తెలుసుకోండి\n• గణాంకాలు GPS అంచనాలు; సొరంగాలు, ఎత్తైన భవనాల మధ్య కచ్చితత్వం తగ్గవచ్చు.\n• రికార్డింగ్ నేపథ్యంలో GPS వాడుతుంది, బ్యాటరీ ఎక్కువ ఖర్చు కావచ్చు.\n• డ్రైవ్ చేసేటప్పుడు ఫోన్ వాడకండి. ట్రాఫిక్ నియమాలు, వేగ పరిమితి పాటించండి.",
+  "captions": [
+   "ఒక్క ట్యాప్‌తో రికార్డ్",
+   "దారిని మళ్లీ చూడండి",
+   "కార్డ్ లేదా వీడియో షేర్",
+   "ఖాతా అవసరం లేదు"
+  ]
+ },
+ "ur-PK": {
+  "name": "DriveLog - ڈرائیو ڈائری",
+  "subtitle": "آپ کا راستہ، ایک تصویر میں",
+  "keywords": "راستہ,گاڑی,gps,رفتار,سفر,ڈرائیونگ,نقشہ,موٹر سائیکل,کلومیٹر,سڑک,ریکیپ",
+  "description": "کچھ سفر راستے سمیت یاد رکھنے کے قابل ہوتے ہیں۔ DriveLog شروع سے آخر تک آپ کا راستہ ریکارڈ کرتا ہے اور اسے سنبھالنے کے قابل کارڈ بنا دیتا ہے۔\n\n■ ایک ٹیپ میں ریکارڈ کریں\n• ڈرائیو شروع کریں اور نقشے پر راستہ بنتے دیکھیں۔\n• اسکرین بند ہو یا نیویگیشن ایپ چل رہی ہو، ریکارڈنگ جاری رہتی ہے۔\n\n■ راستہ دوبارہ دیکھیں\n• رفتار کے ساتھ راستے کا رنگ بدلتا ہے، تاکہ نظر آئے کہاں تیز یا سست تھے۔\n• فاصلہ، وقت، اوسط رفتار، موڑ اور چڑھائی خود بخود نکل آتے ہیں۔\n\n■ کارڈ یا ویڈیو شیئر کریں\n• اپنی تصویر پر راستہ اور اعداد لگائیں۔\n• مہینے بھر کے سفر کو ریکیپ ویڈیو بنائیں، جس میں راستہ نقشے پر چلتا ہے۔\n• ترتیب، رنگ اور اعداد خود چنیں۔\n\n■ اکاؤنٹ ضروری نہیں\n• سائن اپ نہیں۔ سفر آپ کے فون میں رہتے ہیں اور ڈویلپر کو نہیں بھیجے جاتے۔\n• فون بیک اپ آن ہو تو وہ بیک اپ میں شامل ہو سکتے ہیں۔\n\n■ جاننا اچھا ہے\n• اعداد GPS کے اندازے ہیں اور سرنگوں یا اونچی عمارتوں کے درمیان کم درست ہو سکتے ہیں۔\n• ریکارڈنگ پس منظر میں GPS استعمال کرتی ہے اور بیٹری زیادہ خرچ ہو سکتی ہے۔\n• گاڑی چلاتے وقت فون استعمال نہ کریں۔ ٹریفک قوانین اور رفتار کی حد کی پابندی کریں۔",
+  "captions": [
+   "ایک ٹیپ میں ریکارڈ کریں",
+   "راستہ دوبارہ دیکھیں",
+   "کارڈ یا ویڈیو شیئر کریں",
+   "اکاؤنٹ ضروری نہیں"
+  ]
+ },
+ "en-GB": {
+  "name": "DriveLog - Drive Journal",
+  "subtitle": "Your road, in one picture",
+  "keywords": "route,tracker,gps,speed,car,road trip,mileage,trip,driving,map,motorcycle,recap,ride,travel",
+  "description": "Some drives are worth remembering, road and all. DriveLog records your route from start to finish and turns it into a card you can keep.\n\n■ Record with one tap\n• Start a drive and watch your route draw itself on the map.\n• Recording continues with the screen off or while you use a navigation app.\n\n■ Look back at the road\n• The route changes colour with speed, so you can see where you were fast or slow.\n• Distance, driving time, average speed, corners and climb are worked out for you.\n\n■ Share as a card or video\n• Put your route and stats on your own photo.\n• Turn a month of drives into a recap video, with your route moving across a map.\n• Choose the layout, colours and stats yourself.\n\n■ No account needed\n• No sign-up. Your drives are stored on your phone and are not sent to the developer.\n• If phone backup is on, they may be included in your backup.\n\n■ Good to know\n• Stats are GPS estimates and can be less accurate in tunnels or among tall buildings.\n• Recording uses GPS in the background, which can use more battery.\n• Do not handle your phone while driving. Follow traffic laws and speed limits.",
+  "captions": [
+   "Record with one tap",
+   "Look back at the road",
+   "Share as a card or video",
+   "No account needed"
+  ]
+ },
+ "en-AU": {
+  "name": "DriveLog - Drive Journal",
+  "subtitle": "Your road, in one picture",
+  "keywords": "route,tracker,gps,speed,car,road trip,mileage,trip,driving,map,motorcycle,recap,ride,travel",
+  "description": "Some drives are worth remembering, road and all. DriveLog records your route from start to finish and turns it into a card you can keep.\n\n■ Record with one tap\n• Start a drive and watch your route draw itself on the map.\n• Recording continues with the screen off or while you use a navigation app.\n\n■ Look back at the road\n• The route changes colour with speed, so you can see where you were fast or slow.\n• Distance, driving time, average speed, corners and climb are worked out for you.\n\n■ Share as a card or video\n• Put your route and stats on your own photo.\n• Turn a month of drives into a recap video, with your route moving across a map.\n• Choose the layout, colours and stats yourself.\n\n■ No account needed\n• No sign-up. Your drives are stored on your phone and are not sent to the developer.\n• If phone backup is on, they may be included in your backup.\n\n■ Good to know\n• Stats are GPS estimates and can be less accurate in tunnels or among tall buildings.\n• Recording uses GPS in the background, which can use more battery.\n• Do not handle your phone while driving. Follow traffic laws and speed limits.",
+  "captions": [
+   "Record with one tap",
+   "Look back at the road",
+   "Share as a card or video",
+   "No account needed"
+  ]
+ },
+ "en-CA": {
+  "name": "DriveLog - Drive Journal",
+  "subtitle": "Your road, in one picture",
+  "keywords": "route,tracker,gps,speed,car,road trip,mileage,trip,driving,map,motorcycle,recap,ride,travel",
+  "description": "Some drives are worth remembering, road and all. DriveLog records your route from start to finish and turns it into a card you can keep.\n\n■ Record with one tap\n• Start a drive and watch your route draw itself on the map.\n• Recording continues with the screen off or while you use a navigation app.\n\n■ Look back at the road\n• The route changes colour with speed, so you can see where you were fast or slow.\n• Distance, driving time, average speed, corners and climb are worked out for you.\n\n■ Share as a card or video\n• Put your route and stats on your own photo.\n• Turn a month of drives into a recap video, with your route moving across a map.\n• Choose the layout, colours and stats yourself.\n\n■ No account needed\n• No sign-up. Your drives are stored on your phone and are not sent to the developer.\n• If phone backup is on, they may be included in your backup.\n\n■ Good to know\n• Stats are GPS estimates and can be less accurate in tunnels or among tall buildings.\n• Recording uses GPS in the background, which can use more battery.\n• Do not handle your phone while driving. Follow traffic laws and speed limits.",
+  "captions": [
+   "Record with one tap",
+   "Look back at the road",
+   "Share as a card or video",
+   "No account needed"
+  ]
+ },
+ "fr-CA": {
+  "name": "DriveLog - Journal de route",
+  "subtitle": "Votre route en une image",
+  "keywords": "trajet,voiture,gps,vitesse,route,voyage,conduite,carte,moto,kilométrage,itinéraire,balade",
+  "description": "Certaines balades méritent qu'on se souvienne aussi de la route. DriveLog enregistre votre trajet du départ à l'arrivée et en fait une carte à garder.\n\n■ Enregistrez d'un geste\n• Démarrez et regardez votre trajet se dessiner sur la carte.\n• L'enregistrement continue écran éteint ou avec une app de navigation.\n\n■ Revoyez la route\n• Le tracé change de couleur selon la vitesse : vous voyez où vous étiez rapide ou lent.\n• Distance, durée, vitesse moyenne, virages et dénivelé sont calculés pour vous.\n\n■ Partagez en carte ou vidéo\n• Placez votre trajet et vos chiffres sur votre propre photo.\n• Transformez un mois de trajets en vidéo récap, avec le tracé qui avance sur la carte.\n• Choisissez la mise en page, les couleurs et les chiffres.\n\n■ Sans compte\n• Aucune inscription. Vos trajets sont stockés sur votre téléphone et ne sont pas envoyés au développeur.\n• Si la sauvegarde du téléphone est activée, ils peuvent y être inclus.\n\n■ Bon à savoir\n• Les chiffres sont des estimations GPS, parfois moins précises dans les tunnels ou entre de grands immeubles.\n• L'enregistrement utilise le GPS en arrière-plan et peut consommer plus de batterie.\n• Ne manipulez pas votre téléphone en conduisant. Respectez le code de la route et les limitations de vitesse.",
+  "captions": [
+   "Enregistrez d'un geste",
+   "Revoyez la route",
+   "Partagez en carte ou vidéo",
+   "Sans compte"
+  ]
+ }
+}
