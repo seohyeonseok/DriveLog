@@ -325,7 +325,7 @@ export default function Recap() {
       keyboardVerticalOffset={insets.top + 44}
       style={{ flex: 1 }}>
       <View style={styles.stage}>
-        <View style={[styles.frame, { width: width + 2, height: height + 2 }]}>
+        <View style={[styles.frame, { direction: 'ltr', width: width + 2, height: height + 2 }]}>
           {scene ? (
             <>
               <Pressable accessibilityRole="button" accessibilityLabel={t('recap.replay')} onPress={() => preview.current?.seek(0, true)}>
@@ -562,7 +562,7 @@ function PresetCard({ preset, selected, onPress }: { preset: RecapPreset; select
         {look.neon && <Path d={path} stroke="#FFFFFF" strokeWidth={1.2} strokeLinecap="round" fill="none" />}
       </Svg>
       <View style={styles.presetBody}>
-        <Text style={styles.presetName}>{t(name)}</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit style={styles.presetName}>{t(name)}</Text>
         <Text style={styles.presetHint}>{t(hint)}</Text>
       </View>
     </Pressable>

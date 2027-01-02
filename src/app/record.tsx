@@ -5,7 +5,6 @@ import {
   Alert,
   Linking,
   Modal,
-  Platform,
   Pressable,
   StyleSheet,
   useWindowDimensions,

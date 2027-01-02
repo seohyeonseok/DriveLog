@@ -1062,6 +1062,8 @@ export default function Share() {
             onPress={() => setTab(key)}
             style={styles.tab}>
             <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
               style={[
                 styles.tabLabel,
                 tab === key && styles.tabLabelSelected,

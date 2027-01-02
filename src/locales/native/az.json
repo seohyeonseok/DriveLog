@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Məkanınız marşrutu, sürəti və məsafəni qeyd etmək və ətrafınızdakı xəritəni göstərmək üçün istifadə olunur. Yazı zamanı ekran sönülü olanda da toplanmağa davam edir.",
+    "NSCameraUsageDescription": "Kamera paylaşım kartlarının fon fotolarını çəkmək üçün istifadə olunur.",
+    "NSPhotoLibraryUsageDescription": "Fotolarınız paylaşım kartlarına fon seçmək üçün istifadə olunur.",
+    "NSPhotoLibraryAddUsageDescription": "Hazır paylaşım kartları və icmal videoları foto kitabxananızda saxlanır."
+  }
+}

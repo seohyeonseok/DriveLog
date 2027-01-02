@@ -36,7 +36,7 @@ function Header({ drives }: { drives: Drive[] }) {
       {recap === 'lastMonth' && <RecapBanner month={bannerKey(now)} />}
       <View>
         <Text style={styles.eyebrow}>{t('home.feedTitle')}</Text>
-        <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7} style={styles.greeting}>{t('home.greeting')}</Text>
+        <Text style={styles.greeting}>{t('home.greeting')}</Text>
         <Text style={styles.subtitle}>{t('home.subtitle')}</Text>
       </View>
       {drives.length > 0 && (

@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Ginagamit ang lokasyon mo para itala ang ruta, bilis at distansya, at ipakita ang mapa sa paligid mo. Habang nagre-record, patuloy itong kinokolekta kahit naka-off ang screen.",
+    "NSCameraUsageDescription": "Ginagamit ang camera para kumuha ng background na larawan para sa mga share card.",
+    "NSPhotoLibraryUsageDescription": "Ginagamit ang mga larawan mo para pumili ng background para sa mga share card.",
+    "NSPhotoLibraryAddUsageDescription": "Sine-save sa photo library mo ang mga natapos na share card at recap video."
+  }
+}

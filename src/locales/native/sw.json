@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Mahali ulipo hutumika kurekodi njia, kasi na umbali, na kuonyesha ramani inayokuzunguka. Unaporekodi, huendelea kukusanywa skrini ikiwa imezimwa.",
+    "NSCameraUsageDescription": "Kamera hutumika kupiga picha za mandharinyuma za kadi za kushiriki.",
+    "NSPhotoLibraryUsageDescription": "Picha zako hutumika kuchagua mandharinyuma ya kadi za kushiriki.",
+    "NSPhotoLibraryAddUsageDescription": "Kadi na video za muhtasari zilizokamilika huhifadhiwa kwenye maktaba yako ya picha."
+  }
+}
