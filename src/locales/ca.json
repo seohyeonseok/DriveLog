@@ -40,7 +40,10 @@
     "monthCaption": "El camí d’aquest mes",
     "recapButton": "Crea el vídeo resum: %{month}",
     "recapBanner": "El resum del mes passat ja és a punt",
-    "recapBannerClose": "Tanca l’avís"
+    "recapBannerClose": "Tanca l’avís",
+    "select": "Selecciona",
+    "makeRecap": "Crea un resum",
+    "recapGuide": "Els teus trajectes s’acumulen. Fes-ne un vídeo resum"
   },
   "recap": {
     "play": "Reprodueix",
@@ -51,7 +54,6 @@
     "tabColor": "Color",
     "tabEffect": "Efectes",
     "tabText": "Text",
-    "tabPeriod": "Dates",
     "presetPlain": "Sobri",
     "presetClassic": "Clàssic",
     "presetVivid": "Viu",
@@ -87,7 +89,7 @@
     "commentField": "Comentari d’una línia",
     "commentPlaceholder": "Apareix a l’última pantalla. Deixa-ho buit si no en vols.",
     "brand": "Mostra DriveLog",
-    "custom": "Personalitzat",
+    "custom": "Tria les dates",
     "customHint": "Toca el primer dia i després l’últim.",
     "previousMonth": "Mes anterior",
     "nextMonth": "Mes següent",
@@ -103,7 +105,16 @@
     "replay": "Reprodueix des del principi",
     "map": "Mapa",
     "mapFailed": "No s’ha pogut carregar el mapa i el vídeo s’ha creat sense.",
-    "empty": "No hi ha trajectes en aquest període"
+    "empty": "No hi ha trajectes en aquest període",
+    "sourceTitle": "Què vols fer servir?",
+    "pickDrives": "Tria els trajectes",
+    "picked": "Trajectes triats: %{count}",
+    "selected": "Selecció: %{count}",
+    "selectAll": "Selecciona-ho tot",
+    "clearSelection": "Esborra la selecció",
+    "usePicked": "Fes servir aquests trajectes",
+    "next": "Personalitza",
+    "change": "Canvia"
   },
   "record": {
     "recording": "S’està gravant",
@@ -160,7 +171,8 @@
     "editTitleHint": "Deixa-ho buit per tornar al títol automàtic segons l’hora.",
     "editTitlePlaceholder": "p. ex., Ruta de dinar",
     "saveTitle": "Desa",
-    "resetTitle": "Torna al títol automàtic"
+    "resetTitle": "Torna al títol automàtic",
+    "recap": "Resum d’aquest trajecte"
   },
   "chart": {
     "title": "Velocitat",

@@ -40,7 +40,10 @@
     "monthCaption": "جادهٔ این ماه",
     "recapButton": "ساخت ویدیوی مرور %{month}",
     "recapBanner": "مرور ماه گذشته آماده است",
-    "recapBannerClose": "بستن اعلان"
+    "recapBannerClose": "بستن اعلان",
+    "select": "انتخاب",
+    "makeRecap": "ساخت مرور",
+    "recapGuide": "سفرهای شما بیشتر شده‌اند. از آن‌ها ویدیوی مرور بسازید"
   },
   "recap": {
     "play": "پخش",
@@ -51,7 +54,6 @@
     "tabColor": "رنگ",
     "tabEffect": "جلوه‌ها",
     "tabText": "متن",
-    "tabPeriod": "تاریخ‌ها",
     "presetPlain": "ساده",
     "presetClassic": "کلاسیک",
     "presetVivid": "پرشور",
@@ -87,7 +89,7 @@
     "commentField": "نظر یک‌خطی",
     "commentPlaceholder": "در آخرین صفحه نشان داده می‌شود. اگر نمی‌خواهید خالی بگذارید.",
     "brand": "نمایش DriveLog",
-    "custom": "دلخواه",
+    "custom": "انتخاب تاریخ",
     "customHint": "اول روی روز نخست و بعد روی روز آخر بزنید.",
     "previousMonth": "ماه قبل",
     "nextMonth": "ماه بعد",
@@ -103,7 +105,16 @@
     "replay": "پخش از ابتدا",
     "map": "نقشه",
     "mapFailed": "نقشه بارگیری نشد و ویدیو بدون آن ساخته شد.",
-    "empty": "در این بازه سفری نیست"
+    "empty": "در این بازه سفری نیست",
+    "sourceTitle": "از چه چیزی استفاده کنیم؟",
+    "pickDrives": "انتخاب سفرها",
+    "picked": "سفرهای انتخابی: %{count}",
+    "selected": "%{count} انتخاب شد",
+    "selectAll": "انتخاب همه",
+    "clearSelection": "لغو انتخاب",
+    "usePicked": "استفاده از این سفرها",
+    "next": "سفارشی‌سازی",
+    "change": "تغییر"
   },
   "record": {
     "recording": "در حال ضبط",
@@ -160,7 +171,8 @@
     "editTitleHint": "برای بازگشت به عنوان خودکار بر اساس ساعت، خالی بگذارید.",
     "editTitlePlaceholder": "مثلاً: رانندگی ناهار",
     "saveTitle": "ذخیره",
-    "resetTitle": "بازگشت به عنوان خودکار"
+    "resetTitle": "بازگشت به عنوان خودکار",
+    "recap": "مرور این سفر"
   },
   "chart": {
     "title": "سرعت",

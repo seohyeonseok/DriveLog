@@ -40,7 +40,10 @@
     "monthCaption": "Månedens vei",
     "recapButton": "Lag tilbakeblikksvideo for %{month}",
     "recapBanner": "Forrige måneds tilbakeblikk er klart",
-    "recapBannerClose": "Lukk melding"
+    "recapBannerClose": "Lukk melding",
+    "select": "Velg",
+    "makeRecap": "Lag tilbakeblikk",
+    "recapGuide": "Kjøreturene dine hoper seg opp. Lag en tilbakeblikksvideo av dem"
   },
   "recap": {
     "play": "Spill av",
@@ -51,7 +54,6 @@
     "tabColor": "Farge",
     "tabEffect": "Effekter",
     "tabText": "Tekst",
-    "tabPeriod": "Datoer",
     "presetPlain": "Enkel",
     "presetClassic": "Klassisk",
     "presetVivid": "Livlig",
@@ -87,7 +89,7 @@
     "commentField": "Kommentar på én linje",
     "commentPlaceholder": "Vises på det siste bildet. La stå tomt for ingen.",
     "brand": "Vis DriveLog",
-    "custom": "Tilpasset",
+    "custom": "Velg datoer",
     "customHint": "Trykk på den første dagen og så den siste.",
     "previousMonth": "Forrige måned",
     "nextMonth": "Neste måned",
@@ -103,7 +105,16 @@
     "replay": "Spill av fra start",
     "map": "Kart",
     "mapFailed": "Kartet kunne ikke lastes inn, så videoen ble laget uten det.",
-    "empty": "Ingen kjøreturer i denne perioden"
+    "empty": "Ingen kjøreturer i denne perioden",
+    "sourceTitle": "Hva vil du bruke?",
+    "pickDrives": "Velg kjøreturer",
+    "picked": "Valgte kjøreturer: %{count}",
+    "selected": "Valgt: %{count}",
+    "selectAll": "Velg alle",
+    "clearSelection": "Fjern valg",
+    "usePicked": "Bruk disse kjøreturene",
+    "next": "Tilpass",
+    "change": "Endre"
   },
   "record": {
     "recording": "Tar opp",
@@ -160,7 +171,8 @@
     "editTitleHint": "La stå tomt for å gå tilbake til automatisk tittel etter tid på døgnet.",
     "editTitlePlaceholder": "f.eks. Lunsjtur",
     "saveTitle": "Lagre",
-    "resetTitle": "Tilbake til automatisk tittel"
+    "resetTitle": "Tilbake til automatisk tittel",
+    "recap": "Tilbakeblikk på denne kjøreturen"
   },
   "chart": {
     "title": "Fart",

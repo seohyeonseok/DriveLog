@@ -40,7 +40,10 @@
     "monthCaption": "La strada di questo mese",
     "recapButton": "Crea il video riepilogo di %{month}",
     "recapBanner": "Il riepilogo del mese scorso è pronto",
-    "recapBannerClose": "Chiudi avviso"
+    "recapBannerClose": "Chiudi avviso",
+    "select": "Seleziona",
+    "makeRecap": "Crea riepilogo",
+    "recapGuide": "I tuoi viaggi aumentano. Trasformali in un video riepilogo"
   },
   "recap": {
     "play": "Riproduci",
@@ -51,7 +54,6 @@
     "tabColor": "Colore",
     "tabEffect": "Effetti",
     "tabText": "Testo",
-    "tabPeriod": "Date",
     "presetPlain": "Sobrio",
     "presetClassic": "Classico",
     "presetVivid": "Vivace",
@@ -87,7 +89,7 @@
     "commentField": "Commento di una riga",
     "commentPlaceholder": "Appare nell’ultima schermata. Lascia vuoto per non mostrarlo.",
     "brand": "Mostra DriveLog",
-    "custom": "Personalizzato",
+    "custom": "Scegli le date",
     "customHint": "Tocca il primo giorno, poi l’ultimo.",
     "previousMonth": "Mese precedente",
     "nextMonth": "Mese successivo",
@@ -103,7 +105,16 @@
     "replay": "Rivedi dall’inizio",
     "map": "Mappa",
     "mapFailed": "Impossibile caricare la mappa: il video è stato creato senza.",
-    "empty": "Nessun viaggio in questo periodo"
+    "empty": "Nessun viaggio in questo periodo",
+    "sourceTitle": "Cosa vuoi usare?",
+    "pickDrives": "Scegli i viaggi",
+    "picked": "Viaggi scelti: %{count}",
+    "selected": "Selezione: %{count}",
+    "selectAll": "Seleziona tutto",
+    "clearSelection": "Annulla selezione",
+    "usePicked": "Usa questi viaggi",
+    "next": "Personalizza",
+    "change": "Cambia"
   },
   "record": {
     "recording": "Registrazione",
@@ -160,7 +171,8 @@
     "editTitleHint": "Lascia vuoto per tornare al titolo automatico in base all’ora.",
     "editTitlePlaceholder": "es. Giro di pranzo",
     "saveTitle": "Salva",
-    "resetTitle": "Torna al titolo automatico"
+    "resetTitle": "Torna al titolo automatico",
+    "recap": "Riepilogo di questo viaggio"
   },
   "chart": {
     "title": "Velocità",

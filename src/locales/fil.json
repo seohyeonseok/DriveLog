@@ -40,7 +40,10 @@
     "monthCaption": "Ang daan ngayong buwan",
     "recapButton": "Gawin ang recap video ng %{month}",
     "recapBanner": "Handa na ang recap noong nakaraang buwan",
-    "recapBannerClose": "Isara ang abiso"
+    "recapBannerClose": "Isara ang abiso",
+    "select": "Pumili",
+    "makeRecap": "Gumawa ng recap",
+    "recapGuide": "Dumarami na ang mga biyahe mo. Gawin itong recap video"
   },
   "recap": {
     "play": "I-play",
@@ -51,7 +54,6 @@
     "tabColor": "Kulay",
     "tabEffect": "Mga epekto",
     "tabText": "Teksto",
-    "tabPeriod": "Mga petsa",
     "presetPlain": "Simple",
     "presetClassic": "Klasiko",
     "presetVivid": "Matingkad",
@@ -87,7 +89,7 @@
     "commentField": "Isang linyang komento",
     "commentPlaceholder": "Lalabas sa huling screen. Iwanang blangko kung ayaw.",
     "brand": "Ipakita ang DriveLog",
-    "custom": "Pasadya",
+    "custom": "Pumili ng petsa",
     "customHint": "I-tap ang unang araw, saka ang huli.",
     "previousMonth": "Nakaraang buwan",
     "nextMonth": "Susunod na buwan",
@@ -103,7 +105,16 @@
     "replay": "I-play mula simula",
     "map": "Mapa",
     "mapFailed": "Hindi na-load ang mapa kaya ginawa ang video nang wala ito.",
-    "empty": "Walang biyahe sa panahong ito"
+    "empty": "Walang biyahe sa panahong ito",
+    "sourceTitle": "Ano ang gagamitin natin?",
+    "pickDrives": "Pumili ng biyahe",
+    "picked": "Mga napiling biyahe: %{count}",
+    "selected": "%{count} ang napili",
+    "selectAll": "Piliin lahat",
+    "clearSelection": "Alisin ang pinili",
+    "usePicked": "Gamitin ang mga ito",
+    "next": "I-customize",
+    "change": "Baguhin"
   },
   "record": {
     "recording": "Nagre-record",
@@ -160,7 +171,8 @@
     "editTitleHint": "Iwanang blangko para bumalik sa awtomatikong pamagat ayon sa oras.",
     "editTitlePlaceholder": "hal. Biyahe sa tanghalian",
     "saveTitle": "I-save",
-    "resetTitle": "Ibalik ang awtomatikong pamagat"
+    "resetTitle": "Ibalik ang awtomatikong pamagat",
+    "recap": "I-recap ang biyaheng ito"
   },
   "chart": {
     "title": "Bilis",

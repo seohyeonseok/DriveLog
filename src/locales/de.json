@@ -40,7 +40,10 @@
     "monthCaption": "Der Weg dieses Monats",
     "recapButton": "Rückblick-Video für %{month} erstellen",
     "recapBanner": "Der Rückblick vom letzten Monat ist fertig",
-    "recapBannerClose": "Banner schließen"
+    "recapBannerClose": "Banner schließen",
+    "select": "Auswählen",
+    "makeRecap": "Rückblick erstellen",
+    "recapGuide": "Deine Fahrten sammeln sich. Mach ein Rückblick-Video daraus"
   },
   "recap": {
     "play": "Abspielen",
@@ -51,7 +54,6 @@
     "tabColor": "Farbe",
     "tabEffect": "Effekte",
     "tabText": "Text",
-    "tabPeriod": "Zeitraum",
     "presetPlain": "Schlicht",
     "presetClassic": "Klassisch",
     "presetVivid": "Lebhaft",
@@ -87,7 +89,7 @@
     "commentField": "Einzeiliger Kommentar",
     "commentPlaceholder": "Erscheint auf dem letzten Bild. Leer lassen, um keinen zu zeigen.",
     "brand": "DriveLog anzeigen",
-    "custom": "Eigener",
+    "custom": "Zeitraum wählen",
     "customHint": "Tippe zuerst auf den ersten, dann auf den letzten Tag.",
     "previousMonth": "Voriger Monat",
     "nextMonth": "Nächster Monat",
@@ -103,7 +105,16 @@
     "replay": "Von vorn abspielen",
     "map": "Karte",
     "mapFailed": "Die Karte konnte nicht geladen werden, daher wurde das Video ohne sie erstellt.",
-    "empty": "Keine Fahrten in diesem Zeitraum"
+    "empty": "Keine Fahrten in diesem Zeitraum",
+    "sourceTitle": "Woraus soll das Video entstehen?",
+    "pickDrives": "Fahrten wählen",
+    "picked": "Gewählte Fahrten: %{count}",
+    "selected": "%{count} ausgewählt",
+    "selectAll": "Alle auswählen",
+    "clearSelection": "Auswahl aufheben",
+    "usePicked": "Diese Fahrten verwenden",
+    "next": "Gestalten",
+    "change": "Ändern"
   },
   "record": {
     "recording": "Aufzeichnung läuft",
@@ -160,7 +171,8 @@
     "editTitleHint": "Leer lassen, um zum automatischen Titel nach Tageszeit zurückzukehren.",
     "editTitlePlaceholder": "z. B. Mittagsfahrt",
     "saveTitle": "Speichern",
-    "resetTitle": "Automatischen Titel verwenden"
+    "resetTitle": "Automatischen Titel verwenden",
+    "recap": "Rückblick aus dieser Fahrt"
   },
   "chart": {
     "title": "Tempo",

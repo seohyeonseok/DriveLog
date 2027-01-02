@@ -40,7 +40,10 @@
     "monthCaption": "या महिन्याचा रस्ता",
     "recapButton": "%{month} चा रीकॅप व्हिडिओ बनवा",
     "recapBanner": "मागील महिन्याचा रीकॅप तयार आहे",
-    "recapBannerClose": "सूचना बंद करा"
+    "recapBannerClose": "सूचना बंद करा",
+    "select": "निवडा",
+    "makeRecap": "रीकॅप बनवा",
+    "recapGuide": "तुमच्या ड्राइव्ह वाढत आहेत. त्यांचा रीकॅप व्हिडिओ बनवा"
   },
   "recap": {
     "play": "चालवा",
@@ -51,7 +54,6 @@
     "tabColor": "रंग",
     "tabEffect": "इफेक्ट",
     "tabText": "मजकूर",
-    "tabPeriod": "तारखा",
     "presetPlain": "साधा",
     "presetClassic": "क्लासिक",
     "presetVivid": "ठळक",
@@ -87,7 +89,7 @@
     "commentField": "एका ओळीची टिप्पणी",
     "commentPlaceholder": "शेवटच्या स्क्रीनवर दिसते. नको असल्यास रिकामे ठेवा.",
     "brand": "DriveLog दाखवा",
-    "custom": "सानुकूल",
+    "custom": "तारखा निवडा",
     "customHint": "पहिल्या दिवसावर, मग शेवटच्या दिवसावर टॅप करा.",
     "previousMonth": "मागील महिना",
     "nextMonth": "पुढील महिना",
@@ -103,7 +105,16 @@
     "replay": "सुरुवातीपासून चालवा",
     "map": "नकाशा",
     "mapFailed": "नकाशा लोड झाला नाही, म्हणून व्हिडिओ त्याशिवाय बनवला.",
-    "empty": "या कालावधीत ड्राइव्ह नाहीत"
+    "empty": "या कालावधीत ड्राइव्ह नाहीत",
+    "sourceTitle": "कशापासून बनवायचा?",
+    "pickDrives": "ड्राइव्ह निवडा",
+    "picked": "निवडलेल्या ड्राइव्ह: %{count}",
+    "selected": "%{count} निवडल्या",
+    "selectAll": "सर्व निवडा",
+    "clearSelection": "निवड काढा",
+    "usePicked": "या ड्राइव्ह वापरा",
+    "next": "सजवा",
+    "change": "बदला"
   },
   "record": {
     "recording": "रेकॉर्ड होत आहे",
@@ -160,7 +171,8 @@
     "editTitleHint": "वेळेनुसार आपोआप शीर्षकावर परतण्यासाठी रिकामे ठेवा.",
     "editTitlePlaceholder": "उदा. दुपारच्या जेवणाची ड्राइव्ह",
     "saveTitle": "जतन करा",
-    "resetTitle": "आपोआप शीर्षकावर परत जा"
+    "resetTitle": "आपोआप शीर्षकावर परत जा",
+    "recap": "या ड्राइव्हचा रीकॅप"
   },
   "chart": {
     "title": "वेग",

@@ -40,7 +40,10 @@
     "monthCaption": "طريق هذا الشهر",
     "recapButton": "إنشاء فيديو ملخص %{month}",
     "recapBanner": "ملخص الشهر الماضي جاهز",
-    "recapBannerClose": "إغلاق الإشعار"
+    "recapBannerClose": "إغلاق الإشعار",
+    "select": "تحديد",
+    "makeRecap": "إنشاء ملخص",
+    "recapGuide": "رحلاتك تتزايد. حوّلها إلى فيديو ملخص"
   },
   "recap": {
     "play": "تشغيل",
@@ -51,7 +54,6 @@
     "tabColor": "اللون",
     "tabEffect": "المؤثرات",
     "tabText": "النص",
-    "tabPeriod": "التواريخ",
     "presetPlain": "بسيط",
     "presetClassic": "كلاسيكي",
     "presetVivid": "زاهٍ",
@@ -87,7 +89,7 @@
     "commentField": "تعليق من سطر واحد",
     "commentPlaceholder": "يظهر في الشاشة الأخيرة. اتركه فارغًا إن لم ترده.",
     "brand": "إظهار DriveLog",
-    "custom": "مخصص",
+    "custom": "اختيار التواريخ",
     "customHint": "اضغط على اليوم الأول ثم اليوم الأخير.",
     "previousMonth": "الشهر السابق",
     "nextMonth": "الشهر التالي",
@@ -103,7 +105,16 @@
     "replay": "التشغيل من البداية",
     "map": "الخريطة",
     "mapFailed": "تعذّر تحميل الخريطة، لذا أُنشئ الفيديو من دونها.",
-    "empty": "لا توجد رحلات في هذه الفترة"
+    "empty": "لا توجد رحلات في هذه الفترة",
+    "sourceTitle": "ماذا نستخدم؟",
+    "pickDrives": "اختيار الرحلات",
+    "picked": "الرحلات المختارة: %{count}",
+    "selected": "المحدد: %{count}",
+    "selectAll": "تحديد الكل",
+    "clearSelection": "إلغاء التحديد",
+    "usePicked": "استخدام هذه الرحلات",
+    "next": "تخصيص",
+    "change": "تغيير"
   },
   "record": {
     "recording": "جارٍ التسجيل",
@@ -160,7 +171,8 @@
     "editTitleHint": "اتركه فارغًا للعودة إلى العنوان التلقائي حسب وقت اليوم.",
     "editTitlePlaceholder": "مثال: رحلة الغداء",
     "saveTitle": "حفظ",
-    "resetTitle": "العودة إلى العنوان التلقائي"
+    "resetTitle": "العودة إلى العنوان التلقائي",
+    "recap": "ملخص هذه الرحلة"
   },
   "chart": {
     "title": "السرعة",

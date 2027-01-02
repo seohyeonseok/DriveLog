@@ -40,7 +40,10 @@
     "monthCaption": "Drumul acestei luni",
     "recapButton": "Creează clipul rezumat pentru %{month}",
     "recapBanner": "Rezumatul lunii trecute este gata",
-    "recapBannerClose": "Închide anunțul"
+    "recapBannerClose": "Închide anunțul",
+    "select": "Selectează",
+    "makeRecap": "Creează rezumat",
+    "recapGuide": "Cursele se adună. Transformă-le într-un clip rezumat"
   },
   "recap": {
     "play": "Redă",
@@ -51,7 +54,6 @@
     "tabColor": "Culoare",
     "tabEffect": "Efecte",
     "tabText": "Text",
-    "tabPeriod": "Perioadă",
     "presetPlain": "Sobru",
     "presetClassic": "Clasic",
     "presetVivid": "Viu",
@@ -87,7 +89,7 @@
     "commentField": "Comentariu pe un rând",
     "commentPlaceholder": "Apare pe ultimul ecran. Lasă gol dacă nu vrei.",
     "brand": "Afișează DriveLog",
-    "custom": "Personalizat",
+    "custom": "Alege datele",
     "customHint": "Atinge prima zi, apoi ultima zi.",
     "previousMonth": "Luna anterioară",
     "nextMonth": "Luna următoare",
@@ -103,7 +105,16 @@
     "replay": "Redă de la început",
     "map": "Hartă",
     "mapFailed": "Harta nu a putut fi încărcată, așa că clipul a fost creat fără ea.",
-    "empty": "Nicio cursă în această perioadă"
+    "empty": "Nicio cursă în această perioadă",
+    "sourceTitle": "Ce vrei să folosești?",
+    "pickDrives": "Alege cursele",
+    "picked": "Curse alese: %{count}",
+    "selected": "Selecție: %{count}",
+    "selectAll": "Selectează tot",
+    "clearSelection": "Șterge selecția",
+    "usePicked": "Folosește aceste curse",
+    "next": "Personalizează",
+    "change": "Schimbă"
   },
   "record": {
     "recording": "Se înregistrează",
@@ -160,7 +171,8 @@
     "editTitleHint": "Lasă gol pentru a reveni la titlul automat în funcție de oră.",
     "editTitlePlaceholder": "de ex. Cursă la prânz",
     "saveTitle": "Salvează",
-    "resetTitle": "Revino la titlul automat"
+    "resetTitle": "Revino la titlul automat",
+    "recap": "Rezumatul acestei curse"
   },
   "chart": {
     "title": "Viteză",

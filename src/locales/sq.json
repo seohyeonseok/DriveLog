@@ -40,7 +40,10 @@
     "monthCaption": "Rruga e këtij muaji",
     "recapButton": "Krijo videon përmbledhëse: %{month}",
     "recapBanner": "Përmbledhja e muajit të kaluar është gati",
-    "recapBannerClose": "Mbyll njoftimin"
+    "recapBannerClose": "Mbyll njoftimin",
+    "select": "Zgjidh",
+    "makeRecap": "Krijo përmbledhje",
+    "recapGuide": "Udhëtimet po shtohen. Kthejini në një video përmbledhëse"
   },
   "recap": {
     "play": "Luaj",
@@ -51,7 +54,6 @@
     "tabColor": "Ngjyra",
     "tabEffect": "Efektet",
     "tabText": "Teksti",
-    "tabPeriod": "Datat",
     "presetPlain": "I thjeshtë",
     "presetClassic": "Klasik",
     "presetVivid": "I gjallë",
@@ -87,7 +89,7 @@
     "commentField": "Koment me një rresht",
     "commentPlaceholder": "Shfaqet në ekranin e fundit. Lëre bosh nëse nuk e do.",
     "brand": "Shfaq DriveLog",
-    "custom": "I personalizuar",
+    "custom": "Zgjidh datat",
     "customHint": "Prek ditën e parë, pastaj të fundit.",
     "previousMonth": "Muaji i mëparshëm",
     "nextMonth": "Muaji tjetër",
@@ -103,7 +105,16 @@
     "replay": "Luaj nga fillimi",
     "map": "Harta",
     "mapFailed": "Harta nuk u ngarkua, prandaj videoja u krijua pa të.",
-    "empty": "Asnjë udhëtim në këtë periudhë"
+    "empty": "Asnjë udhëtim në këtë periudhë",
+    "sourceTitle": "Çfarë të përdorim?",
+    "pickDrives": "Zgjidh udhëtimet",
+    "picked": "Udhëtimet e zgjedhura: %{count}",
+    "selected": "Të zgjedhura: %{count}",
+    "selectAll": "Zgjidhi të gjitha",
+    "clearSelection": "Hiq zgjedhjen",
+    "usePicked": "Përdor këto udhëtime",
+    "next": "Personalizo",
+    "change": "Ndrysho"
   },
   "record": {
     "recording": "Po regjistrohet",
@@ -160,7 +171,8 @@
     "editTitleHint": "Lëre bosh për t’u kthyer te titulli automatik sipas orës.",
     "editTitlePlaceholder": "p.sh. Udhëtim dreke",
     "saveTitle": "Ruaj",
-    "resetTitle": "Kthehu te titulli automatik"
+    "resetTitle": "Kthehu te titulli automatik",
+    "recap": "Përmbledhje e këtij udhëtimi"
   },
   "chart": {
     "title": "Shpejtësia",

@@ -40,7 +40,10 @@
     "monthCaption": "Šī mēneša ceļš",
     "recapButton": "Veidot pārskata video: %{month}",
     "recapBanner": "Pagājušā mēneša pārskats ir gatavs",
-    "recapBannerClose": "Aizvērt paziņojumu"
+    "recapBannerClose": "Aizvērt paziņojumu",
+    "select": "Atlasīt",
+    "makeRecap": "Veidot pārskatu",
+    "recapGuide": "Braucienu kļūst vairāk. Izveidojiet no tiem pārskata video"
   },
   "recap": {
     "play": "Atskaņot",
@@ -51,7 +54,6 @@
     "tabColor": "Krāsa",
     "tabEffect": "Efekti",
     "tabText": "Teksts",
-    "tabPeriod": "Datumi",
     "presetPlain": "Vienkāršs",
     "presetClassic": "Klasisks",
     "presetVivid": "Košs",
@@ -87,7 +89,7 @@
     "commentField": "Vienas rindas komentārs",
     "commentPlaceholder": "Redzams pēdējā ekrānā. Atstājiet tukšu, ja nevajag.",
     "brand": "Rādīt DriveLog",
-    "custom": "Pielāgots",
+    "custom": "Izvēlēties datumus",
     "customHint": "Pieskarieties pirmajai dienai, tad pēdējai.",
     "previousMonth": "Iepriekšējais mēnesis",
     "nextMonth": "Nākamais mēnesis",
@@ -103,7 +105,16 @@
     "replay": "Atskaņot no sākuma",
     "map": "Karte",
     "mapFailed": "Karti neizdevās ielādēt, tāpēc video izveidots bez tās.",
-    "empty": "Šajā periodā braucienu nav"
+    "empty": "Šajā periodā braucienu nav",
+    "sourceTitle": "No kā veidot video?",
+    "pickDrives": "Izvēlēties braucienus",
+    "picked": "Izvēlētie braucieni: %{count}",
+    "selected": "Atlasīts: %{count}",
+    "selectAll": "Atlasīt visus",
+    "clearSelection": "Notīrīt atlasi",
+    "usePicked": "Izmantot šos braucienus",
+    "next": "Pielāgot",
+    "change": "Mainīt"
   },
   "record": {
     "recording": "Ieraksta",
@@ -160,7 +171,8 @@
     "editTitleHint": "Atstājiet tukšu, lai atgrieztos pie automātiskā nosaukuma pēc diennakts laika.",
     "editTitlePlaceholder": "piem., Pusdienu brauciens",
     "saveTitle": "Saglabāt",
-    "resetTitle": "Atjaunot automātisko nosaukumu"
+    "resetTitle": "Atjaunot automātisko nosaukumu",
+    "recap": "Šī brauciena pārskats"
   },
   "chart": {
     "title": "Ātrums",

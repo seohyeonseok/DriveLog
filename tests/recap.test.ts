@@ -12,8 +12,10 @@ import {
   groupDrives,
   MIN_UNIT_SECONDS,
   monthGrid,
+  needsRecapGuide,
   periodRange,
   pickDay,
+  pickedSource,
   pieces,
   planRecap,
   recapSeconds,
@@ -366,4 +368,39 @@ test('주가 36주를 넘으면 월별로, 월이 36개월을 넘으면 연별�
     assert.deepEqual(units.flat(), list.map((_, i) => i));
     for (const [a, b] of unitTimes(units.map(() => 1))) assert.ok(b - a >= MIN_UNIT_SECONDS - 1e-9);
   }
+});
+
+test('직접 고른 기록은 날짜순이고 기간은 첫날부터 마지막 날까지다', () => {
+  const drives = [
+    { id: 3, startedAt: at(2026, 12, 20, 22) },
+    { id: 2, startedAt: at(2026, 12, 15) },
+    { id: 1, startedAt: at(2026, 12, 10) },
+  ];
+  assert.deepEqual(pickedSource(drives, new Set([3, 1, 99])), {
+    range: { start: at(2026, 12, 10, 0), end: at(2026, 12, 21, 0) },
+    ids: [1, 3],
+  });
+  assert.equal(pickedSource(drives, new Set()), null);
+  assert.equal(pickedSource(drives, new Set([99])), null);
+});
+
+test('고르지 않은 기록이 먼저 달린 길은 처음 간 길이 아니다', () => {
+  const road = line(0, 2000, 3000, 2000);
+  const plan = (skippedAt: number) =>
+    planRecap(
+      [drive(at(2027, 1, 3), line(0, 0, 3000, 0), 3000), drive(at(2027, 1, 5), road, 3000)],
+      project,
+      new VisitedRoads(),
+      [{ startedAt: skippedAt, track: toTrack(road.map(project), 10) }]
+    )!;
+  const fresh = (p: ReturnType<typeof plan>) => p.drives.map((d) => d.pieces.some((x) => x.fresh));
+  assert.deepEqual(fresh(plan(at(2027, 1, 4))), [true, false]);
+  assert.deepEqual(fresh(plan(at(2027, 1, 6))), [true, true]);
+  // 고르지 않은 기록은 그리거나 합계에 넣지 않는다
+  assert.equal(plan(at(2027, 1, 4)).totals.count, 2);
+});
+
+test('리캡 안내는 기록이 3개를 넘은 뒤부터다', () => {
+  assert.equal(needsRecapGuide(3), false);
+  assert.equal(needsRecapGuide(4), true);
 });

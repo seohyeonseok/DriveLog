@@ -40,7 +40,10 @@
     "monthCaption": "ਇਸ ਮਹੀਨੇ ਦਾ ਰਾਹ",
     "recapButton": "%{month} ਦੀ ਰੀਕੈਪ ਵੀਡੀਓ ਬਣਾਓ",
     "recapBanner": "ਪਿਛਲੇ ਮਹੀਨੇ ਦੀ ਰੀਕੈਪ ਤਿਆਰ ਹੈ",
-    "recapBannerClose": "ਸੂਚਨਾ ਬੰਦ ਕਰੋ"
+    "recapBannerClose": "ਸੂਚਨਾ ਬੰਦ ਕਰੋ",
+    "select": "ਚੁਣੋ",
+    "makeRecap": "ਰੀਕੈਪ ਬਣਾਓ",
+    "recapGuide": "ਤੁਹਾਡੀਆਂ ਡਰਾਈਵਾਂ ਵਧ ਰਹੀਆਂ ਹਨ। ਇਨ੍ਹਾਂ ਦੀ ਰੀਕੈਪ ਵੀਡੀਓ ਬਣਾਓ"
   },
   "recap": {
     "play": "ਚਲਾਓ",
@@ -51,7 +54,6 @@
     "tabColor": "ਰੰਗ",
     "tabEffect": "ਇਫੈਕਟ",
     "tabText": "ਲਿਖਤ",
-    "tabPeriod": "ਤਾਰੀਖਾਂ",
     "presetPlain": "ਸਾਦਾ",
     "presetClassic": "ਕਲਾਸਿਕ",
     "presetVivid": "ਚਮਕੀਲਾ",
@@ -87,7 +89,7 @@
     "commentField": "ਇੱਕ ਲਾਈਨ ਦੀ ਟਿੱਪਣੀ",
     "commentPlaceholder": "ਆਖਰੀ ਸਕ੍ਰੀਨ 'ਤੇ ਦਿਸਦੀ ਹੈ। ਨਹੀਂ ਚਾਹੀਦੀ ਤਾਂ ਖਾਲੀ ਛੱਡੋ।",
     "brand": "DriveLog ਦਿਖਾਓ",
-    "custom": "ਆਪਣੀ ਚੋਣ",
+    "custom": "ਤਾਰੀਖਾਂ ਚੁਣੋ",
     "customHint": "ਪਹਿਲੇ ਦਿਨ 'ਤੇ, ਫਿਰ ਆਖਰੀ ਦਿਨ 'ਤੇ ਟੈਪ ਕਰੋ।",
     "previousMonth": "ਪਿਛਲਾ ਮਹੀਨਾ",
     "nextMonth": "ਅਗਲਾ ਮਹੀਨਾ",
@@ -103,7 +105,16 @@
     "replay": "ਸ਼ੁਰੂ ਤੋਂ ਚਲਾਓ",
     "map": "ਨਕਸ਼ਾ",
     "mapFailed": "ਨਕਸ਼ਾ ਲੋਡ ਨਹੀਂ ਹੋਇਆ, ਇਸ ਲਈ ਵੀਡੀਓ ਇਸ ਤੋਂ ਬਿਨਾਂ ਬਣਾਈ ਗਈ।",
-    "empty": "ਇਸ ਸਮੇਂ ਵਿੱਚ ਕੋਈ ਡਰਾਈਵ ਨਹੀਂ"
+    "empty": "ਇਸ ਸਮੇਂ ਵਿੱਚ ਕੋਈ ਡਰਾਈਵ ਨਹੀਂ",
+    "sourceTitle": "ਕਿਸ ਨਾਲ ਬਣਾਈਏ?",
+    "pickDrives": "ਡਰਾਈਵਾਂ ਚੁਣੋ",
+    "picked": "ਚੁਣੀਆਂ ਡਰਾਈਵਾਂ: %{count}",
+    "selected": "%{count} ਚੁਣੀਆਂ",
+    "selectAll": "ਸਾਰੀਆਂ ਚੁਣੋ",
+    "clearSelection": "ਚੋਣ ਹਟਾਓ",
+    "usePicked": "ਇਹ ਡਰਾਈਵਾਂ ਵਰਤੋ",
+    "next": "ਸਜਾਓ",
+    "change": "ਬਦਲੋ"
   },
   "record": {
     "recording": "ਰਿਕਾਰਡ ਹੋ ਰਿਹਾ ਹੈ",
@@ -160,7 +171,8 @@
     "editTitleHint": "ਸਮੇਂ ਮੁਤਾਬਕ ਆਪਣੇ-ਆਪ ਬਣੇ ਸਿਰਲੇਖ 'ਤੇ ਵਾਪਸ ਜਾਣ ਲਈ ਖਾਲੀ ਛੱਡੋ।",
     "editTitlePlaceholder": "ਜਿਵੇਂ: ਦੁਪਹਿਰ ਦੇ ਖਾਣੇ ਦੀ ਡਰਾਈਵ",
     "saveTitle": "ਸੰਭਾਲੋ",
-    "resetTitle": "ਆਪਣੇ-ਆਪ ਬਣੇ ਸਿਰਲੇਖ 'ਤੇ ਵਾਪਸ ਜਾਓ"
+    "resetTitle": "ਆਪਣੇ-ਆਪ ਬਣੇ ਸਿਰਲੇਖ 'ਤੇ ਵਾਪਸ ਜਾਓ",
+    "recap": "ਇਸ ਡਰਾਈਵ ਦੀ ਰੀਕੈਪ"
   },
   "chart": {
     "title": "ਰਫ਼ਤਾਰ",

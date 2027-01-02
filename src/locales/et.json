@@ -40,7 +40,10 @@
     "monthCaption": "Selle kuu tee",
     "recapButton": "Loo kokkuvõttevideo: %{month}",
     "recapBanner": "Eelmise kuu kokkuvõte on valmis",
-    "recapBannerClose": "Sulge teade"
+    "recapBannerClose": "Sulge teade",
+    "select": "Vali",
+    "makeRecap": "Loo kokkuvõte",
+    "recapGuide": "Sõite koguneb. Tee neist kokkuvõttevideo"
   },
   "recap": {
     "play": "Esita",
@@ -51,7 +54,6 @@
     "tabColor": "Värv",
     "tabEffect": "Efektid",
     "tabText": "Tekst",
-    "tabPeriod": "Kuupäevad",
     "presetPlain": "Lihtne",
     "presetClassic": "Klassikaline",
     "presetVivid": "Ergas",
@@ -87,7 +89,7 @@
     "commentField": "Üherealine kommentaar",
     "commentPlaceholder": "Kuvatakse viimasel ekraanil. Jätke tühjaks, kui te ei soovi.",
     "brand": "Kuva DriveLog",
-    "custom": "Kohandatud",
+    "custom": "Vali kuupäevad",
     "customHint": "Puudutage esimest päeva ja siis viimast.",
     "previousMonth": "Eelmine kuu",
     "nextMonth": "Järgmine kuu",
@@ -103,7 +105,16 @@
     "replay": "Esita algusest",
     "map": "Kaart",
     "mapFailed": "Kaarti ei õnnestunud laadida, seega tehti video ilma selleta.",
-    "empty": "Sel perioodil pole sõite"
+    "empty": "Sel perioodil pole sõite",
+    "sourceTitle": "Millest video teha?",
+    "pickDrives": "Vali sõidud",
+    "picked": "Valitud sõidud: %{count}",
+    "selected": "Valitud: %{count}",
+    "selectAll": "Vali kõik",
+    "clearSelection": "Tühista valik",
+    "usePicked": "Kasuta neid sõite",
+    "next": "Kujunda",
+    "change": "Muuda"
   },
   "record": {
     "recording": "Salvestamine",
@@ -160,7 +171,8 @@
     "editTitleHint": "Jätke tühjaks, et naasta kellaajal põhineva automaatse pealkirja juurde.",
     "editTitlePlaceholder": "nt Lõunasõit",
     "saveTitle": "Salvesta",
-    "resetTitle": "Taasta automaatne pealkiri"
+    "resetTitle": "Taasta automaatne pealkiri",
+    "recap": "Kokkuvõte sellest sõidust"
   },
   "chart": {
     "title": "Kiirus",

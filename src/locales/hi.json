@@ -40,7 +40,10 @@
     "monthCaption": "इस महीने की सड़क",
     "recapButton": "%{month} का रीकैप वीडियो बनाएँ",
     "recapBanner": "पिछले महीने का रीकैप तैयार है",
-    "recapBannerClose": "सूचना बंद करें"
+    "recapBannerClose": "सूचना बंद करें",
+    "select": "चुनें",
+    "makeRecap": "रीकैप बनाएँ",
+    "recapGuide": "आपकी ड्राइव बढ़ रही हैं। इनका रीकैप वीडियो बनाएँ"
   },
   "recap": {
     "play": "चलाएँ",
@@ -51,7 +54,6 @@
     "tabColor": "रंग",
     "tabEffect": "इफ़ेक्ट",
     "tabText": "टेक्स्ट",
-    "tabPeriod": "तारीखें",
     "presetPlain": "सादा",
     "presetClassic": "क्लासिक",
     "presetVivid": "चटकीला",
@@ -87,7 +89,7 @@
     "commentField": "एक पंक्ति की टिप्पणी",
     "commentPlaceholder": "आखिरी स्क्रीन पर दिखेगी। नहीं चाहिए तो खाली छोड़ें।",
     "brand": "DriveLog दिखाएँ",
-    "custom": "कस्टम",
+    "custom": "तारीखें चुनें",
     "customHint": "पहले दिन पर, फिर आखिरी दिन पर टैप करें।",
     "previousMonth": "पिछला महीना",
     "nextMonth": "अगला महीना",
@@ -103,7 +105,16 @@
     "replay": "शुरू से चलाएँ",
     "map": "नक्शा",
     "mapFailed": "नक्शा लोड नहीं हुआ, इसलिए वीडियो उसके बिना बनाया गया।",
-    "empty": "इस अवधि में कोई ड्राइव नहीं"
+    "empty": "इस अवधि में कोई ड्राइव नहीं",
+    "sourceTitle": "किससे बनाएँ?",
+    "pickDrives": "ड्राइव चुनें",
+    "picked": "चुनी गई ड्राइव: %{count}",
+    "selected": "%{count} चुनी गईं",
+    "selectAll": "सभी चुनें",
+    "clearSelection": "चयन हटाएँ",
+    "usePicked": "इन ड्राइव से बनाएँ",
+    "next": "सजाएँ",
+    "change": "बदलें"
   },
   "record": {
     "recording": "रिकॉर्ड हो रहा है",
@@ -160,7 +171,8 @@
     "editTitleHint": "समय के अनुसार अपने-आप बने शीर्षक पर लौटने के लिए खाली छोड़ें।",
     "editTitlePlaceholder": "जैसे: लंच ड्राइव",
     "saveTitle": "सेव करें",
-    "resetTitle": "अपने-आप बने शीर्षक पर लौटें"
+    "resetTitle": "अपने-आप बने शीर्षक पर लौटें",
+    "recap": "इस ड्राइव का रीकैप"
   },
   "chart": {
     "title": "गति",

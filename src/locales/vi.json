@@ -40,7 +40,10 @@
     "monthCaption": "Con đường tháng này",
     "recapButton": "Tạo video tổng kết %{month}",
     "recapBanner": "Video tổng kết tháng trước đã sẵn sàng",
-    "recapBannerClose": "Đóng thông báo"
+    "recapBannerClose": "Đóng thông báo",
+    "select": "Chọn",
+    "makeRecap": "Tạo tổng kết",
+    "recapGuide": "Bạn đã có nhiều chuyến đi. Hãy tạo video tổng kết"
   },
   "recap": {
     "play": "Phát",
@@ -51,7 +54,6 @@
     "tabColor": "Màu",
     "tabEffect": "Hiệu ứng",
     "tabText": "Chữ",
-    "tabPeriod": "Ngày",
     "presetPlain": "Giản dị",
     "presetClassic": "Cổ điển",
     "presetVivid": "Rực rỡ",
@@ -87,7 +89,7 @@
     "commentField": "Bình luận một dòng",
     "commentPlaceholder": "Hiện ở màn hình cuối. Để trống nếu không cần.",
     "brand": "Hiện DriveLog",
-    "custom": "Tùy chọn",
+    "custom": "Chọn ngày",
     "customHint": "Chạm ngày đầu, rồi ngày cuối.",
     "previousMonth": "Tháng trước",
     "nextMonth": "Tháng sau",
@@ -103,7 +105,16 @@
     "replay": "Phát từ đầu",
     "map": "Bản đồ",
     "mapFailed": "Không tải được bản đồ nên video được tạo không có bản đồ.",
-    "empty": "Không có chuyến đi nào trong thời gian này"
+    "empty": "Không có chuyến đi nào trong thời gian này",
+    "sourceTitle": "Dùng gì để tạo video?",
+    "pickDrives": "Chọn chuyến đi",
+    "picked": "Chuyến đi đã chọn: %{count}",
+    "selected": "Đã chọn %{count}",
+    "selectAll": "Chọn tất cả",
+    "clearSelection": "Bỏ chọn",
+    "usePicked": "Dùng các chuyến đi này",
+    "next": "Tùy chỉnh",
+    "change": "Thay đổi"
   },
   "record": {
     "recording": "Đang ghi",
@@ -160,7 +171,8 @@
     "editTitleHint": "Để trống để trở về tiêu đề tự động theo thời gian trong ngày.",
     "editTitlePlaceholder": "vd. Chuyến đi ăn trưa",
     "saveTitle": "Lưu",
-    "resetTitle": "Trở về tiêu đề tự động"
+    "resetTitle": "Trở về tiêu đề tự động",
+    "recap": "Tổng kết chuyến đi này"
   },
   "chart": {
     "title": "Tốc độ",

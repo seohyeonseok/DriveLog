@@ -40,7 +40,10 @@
     "monthCaption": "Vegur mánaðarins",
     "recapButton": "Búa til samantekt: %{month}",
     "recapBanner": "Samantekt síðasta mánaðar er tilbúin",
-    "recapBannerClose": "Loka tilkynningu"
+    "recapBannerClose": "Loka tilkynningu",
+    "select": "Velja",
+    "makeRecap": "Búa til samantekt",
+    "recapGuide": "Ökuferðirnar safnast upp. Gerðu úr þeim samantektarmyndband"
   },
   "recap": {
     "play": "Spila",
@@ -51,7 +54,6 @@
     "tabColor": "Litur",
     "tabEffect": "Áhrif",
     "tabText": "Texti",
-    "tabPeriod": "Dagar",
     "presetPlain": "Einfalt",
     "presetClassic": "Klassískt",
     "presetVivid": "Líflegt",
@@ -87,7 +89,7 @@
     "commentField": "Athugasemd í einni línu",
     "commentPlaceholder": "Birtist á síðasta skjánum. Hafðu autt ef þú vilt enga.",
     "brand": "Sýna DriveLog",
-    "custom": "Sérsniðið",
+    "custom": "Velja dagsetningar",
     "customHint": "Ýttu á fyrsta daginn og svo þann síðasta.",
     "previousMonth": "Fyrri mánuður",
     "nextMonth": "Næsti mánuður",
@@ -103,7 +105,16 @@
     "replay": "Spila frá byrjun",
     "map": "Kort",
     "mapFailed": "Ekki tókst að hlaða kortið og því var myndbandið gert án þess.",
-    "empty": "Engar ökuferðir á þessu tímabili"
+    "empty": "Engar ökuferðir á þessu tímabili",
+    "sourceTitle": "Hvað viltu nota?",
+    "pickDrives": "Velja ökuferðir",
+    "picked": "Valdar ökuferðir: %{count}",
+    "selected": "Valið: %{count}",
+    "selectAll": "Velja allt",
+    "clearSelection": "Hreinsa val",
+    "usePicked": "Nota þessar ferðir",
+    "next": "Sérsníða",
+    "change": "Breyta"
   },
   "record": {
     "recording": "Skrái",
@@ -160,7 +171,8 @@
     "editTitleHint": "Hafðu autt til að nota aftur sjálfvirkan titil eftir tíma dags.",
     "editTitlePlaceholder": "t.d. Hádegisferð",
     "saveTitle": "Vista",
-    "resetTitle": "Nota sjálfvirkan titil aftur"
+    "resetTitle": "Nota sjálfvirkan titil aftur",
+    "recap": "Samantekt úr þessari ferð"
   },
   "chart": {
     "title": "Hraði",

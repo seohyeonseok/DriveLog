@@ -40,7 +40,10 @@
     "monthCaption": "Šio mėnesio kelias",
     "recapButton": "Kurti apžvalgos vaizdo įrašą: %{month}",
     "recapBanner": "Praėjusio mėnesio apžvalga paruošta",
-    "recapBannerClose": "Uždaryti pranešimą"
+    "recapBannerClose": "Uždaryti pranešimą",
+    "select": "Žymėti",
+    "makeRecap": "Kurti apžvalgą",
+    "recapGuide": "Kelionių daugėja. Sukurkite iš jų apžvalgos vaizdo įrašą"
   },
   "recap": {
     "play": "Leisti",
@@ -51,7 +54,6 @@
     "tabColor": "Spalva",
     "tabEffect": "Efektai",
     "tabText": "Tekstas",
-    "tabPeriod": "Datos",
     "presetPlain": "Santūrus",
     "presetClassic": "Klasikinis",
     "presetVivid": "Ryškus",
@@ -87,7 +89,7 @@
     "commentField": "Vienos eilutės komentaras",
     "commentPlaceholder": "Rodomas paskutiniame ekrane. Palikite tuščią, jei nereikia.",
     "brand": "Rodyti DriveLog",
-    "custom": "Pasirinkti",
+    "custom": "Pasirinkti datas",
     "customHint": "Palieskite pirmą dieną, tada paskutinę.",
     "previousMonth": "Ankstesnis mėnuo",
     "nextMonth": "Kitas mėnuo",
@@ -103,7 +105,16 @@
     "replay": "Leisti nuo pradžių",
     "map": "Žemėlapis",
     "mapFailed": "Nepavyko įkelti žemėlapio, todėl vaizdo įrašas sukurtas be jo.",
-    "empty": "Šiuo laikotarpiu kelionių nėra"
+    "empty": "Šiuo laikotarpiu kelionių nėra",
+    "sourceTitle": "Iš ko kurti vaizdo įrašą?",
+    "pickDrives": "Pasirinkti keliones",
+    "picked": "Pasirinktos kelionės: %{count}",
+    "selected": "Pasirinkta: %{count}",
+    "selectAll": "Žymėti viską",
+    "clearSelection": "Išvalyti pasirinkimą",
+    "usePicked": "Naudoti šias keliones",
+    "next": "Tinkinti",
+    "change": "Keisti"
   },
   "record": {
     "recording": "Įrašoma",
@@ -160,7 +171,8 @@
     "editTitleHint": "Palikite tuščią, kad grįžtų automatinis pavadinimas pagal paros laiką.",
     "editTitlePlaceholder": "pvz., Pietų kelionė",
     "saveTitle": "Išsaugoti",
-    "resetTitle": "Grąžinti automatinį pavadinimą"
+    "resetTitle": "Grąžinti automatinį pavadinimą",
+    "recap": "Šios kelionės apžvalga"
   },
   "chart": {
     "title": "Greitis",

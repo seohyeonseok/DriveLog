@@ -40,7 +40,10 @@
     "monthCaption": "اس مہینے کا راستہ",
     "recapButton": "%{month} کی ریکیپ ویڈیو بنائیں",
     "recapBanner": "پچھلے مہینے کی ریکیپ تیار ہے",
-    "recapBannerClose": "اطلاع بند کریں"
+    "recapBannerClose": "اطلاع بند کریں",
+    "select": "منتخب کریں",
+    "makeRecap": "ریکیپ بنائیں",
+    "recapGuide": "آپ کے سفر بڑھ رہے ہیں۔ ان کی ریکیپ ویڈیو بنائیں"
   },
   "recap": {
     "play": "چلائیں",
@@ -51,7 +54,6 @@
     "tabColor": "رنگ",
     "tabEffect": "اثرات",
     "tabText": "متن",
-    "tabPeriod": "تاریخیں",
     "presetPlain": "سادہ",
     "presetClassic": "کلاسک",
     "presetVivid": "شوخ",
@@ -87,7 +89,7 @@
     "commentField": "ایک سطر کا تبصرہ",
     "commentPlaceholder": "آخری اسکرین پر نظر آتا ہے۔ نہیں چاہیے تو خالی چھوڑیں۔",
     "brand": "DriveLog دکھائیں",
-    "custom": "حسبِ منشا",
+    "custom": "تاریخیں منتخب کریں",
     "customHint": "پہلے دن پر، پھر آخری دن پر ٹیپ کریں۔",
     "previousMonth": "پچھلا مہینہ",
     "nextMonth": "اگلا مہینہ",
@@ -103,7 +105,16 @@
     "replay": "شروع سے چلائیں",
     "map": "نقشہ",
     "mapFailed": "نقشہ لوڈ نہیں ہوا، اس لیے ویڈیو اس کے بغیر بنائی گئی۔",
-    "empty": "اس مدت میں کوئی سفر نہیں"
+    "empty": "اس مدت میں کوئی سفر نہیں",
+    "sourceTitle": "کس سے بنائیں؟",
+    "pickDrives": "سفر منتخب کریں",
+    "picked": "منتخب سفر: %{count}",
+    "selected": "%{count} منتخب",
+    "selectAll": "سب منتخب کریں",
+    "clearSelection": "انتخاب ختم کریں",
+    "usePicked": "یہ سفر استعمال کریں",
+    "next": "سجائیں",
+    "change": "تبدیل کریں"
   },
   "record": {
     "recording": "ریکارڈ ہو رہا ہے",
@@ -160,7 +171,8 @@
     "editTitleHint": "وقت کے مطابق خودکار عنوان پر واپس جانے کے لیے خالی چھوڑیں۔",
     "editTitlePlaceholder": "مثلاً: دوپہر کے کھانے کی ڈرائیو",
     "saveTitle": "محفوظ کریں",
-    "resetTitle": "خودکار عنوان پر واپس جائیں"
+    "resetTitle": "خودکار عنوان پر واپس جائیں",
+    "recap": "اس سفر کی ریکیپ"
   },
   "chart": {
     "title": "رفتار",

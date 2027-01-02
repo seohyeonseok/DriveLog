@@ -40,7 +40,10 @@
     "monthCaption": "Månadens väg",
     "recapButton": "Skapa en återblick för %{month}",
     "recapBanner": "Förra månadens återblick är klar",
-    "recapBannerClose": "Stäng meddelandet"
+    "recapBannerClose": "Stäng meddelandet",
+    "select": "Välj",
+    "makeRecap": "Skapa återblick",
+    "recapGuide": "Dina körningar blir fler. Gör en återblicksvideo av dem"
   },
   "recap": {
     "play": "Spela upp",
@@ -51,7 +54,6 @@
     "tabColor": "Färg",
     "tabEffect": "Effekter",
     "tabText": "Text",
-    "tabPeriod": "Datum",
     "presetPlain": "Enkel",
     "presetClassic": "Klassisk",
     "presetVivid": "Livlig",
@@ -87,7 +89,7 @@
     "commentField": "Kommentar på en rad",
     "commentPlaceholder": "Visas på sista bilden. Lämna tomt för att inte visa.",
     "brand": "Visa DriveLog",
-    "custom": "Anpassat",
+    "custom": "Välj datum",
     "customHint": "Tryck på första dagen och sedan på sista.",
     "previousMonth": "Föregående månad",
     "nextMonth": "Nästa månad",
@@ -103,7 +105,16 @@
     "replay": "Spela från början",
     "map": "Karta",
     "mapFailed": "Kartan kunde inte läsas in, så videon skapades utan den.",
-    "empty": "Inga körningar under perioden"
+    "empty": "Inga körningar under perioden",
+    "sourceTitle": "Vad vill du använda?",
+    "pickDrives": "Välj körningar",
+    "picked": "Valda körningar: %{count}",
+    "selected": "Valda: %{count}",
+    "selectAll": "Markera alla",
+    "clearSelection": "Rensa val",
+    "usePicked": "Använd dessa körningar",
+    "next": "Anpassa",
+    "change": "Ändra"
   },
   "record": {
     "recording": "Spelar in",
@@ -160,7 +171,8 @@
     "editTitleHint": "Lämna tomt för att återgå till automatisk titel efter tid på dygnet.",
     "editTitlePlaceholder": "t.ex. Lunchkörning",
     "saveTitle": "Spara",
-    "resetTitle": "Återgå till automatisk titel"
+    "resetTitle": "Återgå till automatisk titel",
+    "recap": "Återblick på den här körningen"
   },
   "chart": {
     "title": "Hastighet",

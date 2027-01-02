@@ -40,7 +40,10 @@
     "monthCaption": "Cesta ovog mjeseca",
     "recapButton": "Izradi video sažetak: %{month}",
     "recapBanner": "Sažetak prošlog mjeseca je spreman",
-    "recapBannerClose": "Zatvori obavijest"
+    "recapBannerClose": "Zatvori obavijest",
+    "select": "Odaberi",
+    "makeRecap": "Izradi sažetak",
+    "recapGuide": "Vožnje se nakupljaju. Pretvorite ih u video sažetak"
   },
   "recap": {
     "play": "Reproduciraj",
@@ -51,7 +54,6 @@
     "tabColor": "Boja",
     "tabEffect": "Efekti",
     "tabText": "Tekst",
-    "tabPeriod": "Razdoblje",
     "presetPlain": "Jednostavan",
     "presetClassic": "Klasičan",
     "presetVivid": "Živopisan",
@@ -87,7 +89,7 @@
     "commentField": "Komentar u jednom retku",
     "commentPlaceholder": "Prikazuje se na zadnjem zaslonu. Ostavi prazno ako ga ne želiš.",
     "brand": "Prikaži DriveLog",
-    "custom": "Prilagođeno",
+    "custom": "Odaberi datume",
     "customHint": "Dodirni prvi dan, a zatim zadnji.",
     "previousMonth": "Prethodni mjesec",
     "nextMonth": "Sljedeći mjesec",
@@ -103,7 +105,16 @@
     "replay": "Reproduciraj ispočetka",
     "map": "Karta",
     "mapFailed": "Kartu nije bilo moguće učitati pa je video izrađen bez nje.",
-    "empty": "Nema vožnji u ovom razdoblju"
+    "empty": "Nema vožnji u ovom razdoblju",
+    "sourceTitle": "Od čega napraviti video?",
+    "pickDrives": "Odaberi vožnje",
+    "picked": "Odabrane vožnje: %{count}",
+    "selected": "Odabrano: %{count}",
+    "selectAll": "Odaberi sve",
+    "clearSelection": "Poništi odabir",
+    "usePicked": "Koristi ove vožnje",
+    "next": "Prilagodi",
+    "change": "Promijeni"
   },
   "record": {
     "recording": "Snimanje",
@@ -160,7 +171,8 @@
     "editTitleHint": "Ostavi prazno za povratak na automatski naslov prema dobu dana.",
     "editTitlePlaceholder": "npr. Vožnja na ručak",
     "saveTitle": "Spremi",
-    "resetTitle": "Vrati automatski naslov"
+    "resetTitle": "Vrati automatski naslov",
+    "recap": "Sažetak ove vožnje"
   },
   "chart": {
     "title": "Brzina",

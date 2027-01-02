@@ -40,7 +40,10 @@
     "monthCaption": "Tämän kuun tie",
     "recapButton": "Tee kooste: %{month}",
     "recapBanner": "Viime kuun kooste on valmis",
-    "recapBannerClose": "Sulje ilmoitus"
+    "recapBannerClose": "Sulje ilmoitus",
+    "select": "Valitse",
+    "makeRecap": "Tee kooste",
+    "recapGuide": "Ajoja on kertynyt. Tee niistä koostevideo"
   },
   "recap": {
     "play": "Toista",
@@ -51,7 +54,6 @@
     "tabColor": "Väri",
     "tabEffect": "Tehosteet",
     "tabText": "Teksti",
-    "tabPeriod": "Päivät",
     "presetPlain": "Pelkistetty",
     "presetClassic": "Klassinen",
     "presetVivid": "Eloisa",
@@ -87,7 +89,7 @@
     "commentField": "Yhden rivin kommentti",
     "commentPlaceholder": "Näkyy viimeisessä kuvassa. Jätä tyhjäksi, jos et halua kommenttia.",
     "brand": "Näytä DriveLog",
-    "custom": "Oma valinta",
+    "custom": "Valitse päivät",
     "customHint": "Napauta ensin ensimmäistä ja sitten viimeistä päivää.",
     "previousMonth": "Edellinen kuukausi",
     "nextMonth": "Seuraava kuukausi",
@@ -103,7 +105,16 @@
     "replay": "Toista alusta",
     "map": "Kartta",
     "mapFailed": "Karttaa ei voitu ladata, joten video tehtiin ilman sitä.",
-    "empty": "Ei ajoja tällä ajanjaksolla"
+    "empty": "Ei ajoja tällä ajanjaksolla",
+    "sourceTitle": "Mistä kooste tehdään?",
+    "pickDrives": "Valitse ajot",
+    "picked": "Valitut ajot: %{count}",
+    "selected": "Valittu: %{count}",
+    "selectAll": "Valitse kaikki",
+    "clearSelection": "Poista valinnat",
+    "usePicked": "Käytä näitä ajoja",
+    "next": "Muokkaa",
+    "change": "Vaihda"
   },
   "record": {
     "recording": "Tallennetaan",
@@ -160,7 +171,8 @@
     "editTitleHint": "Jätä tyhjäksi, niin otsikko määräytyy taas vuorokaudenajan mukaan.",
     "editTitlePlaceholder": "esim. Lounasajo",
     "saveTitle": "Tallenna",
-    "resetTitle": "Palauta automaattinen otsikko"
+    "resetTitle": "Palauta automaattinen otsikko",
+    "recap": "Tee kooste tästä ajosta"
   },
   "chart": {
     "title": "Nopeus",

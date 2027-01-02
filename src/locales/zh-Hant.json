@@ -40,7 +40,10 @@
     "monthCaption": "本月的路",
     "recapButton": "製作%{month}回顧影片",
     "recapBanner": "上個月的回顧已準備好",
-    "recapBannerClose": "關閉橫幅"
+    "recapBannerClose": "關閉橫幅",
+    "select": "選取",
+    "makeRecap": "製作回顧",
+    "recapGuide": "紀錄越來越多了，做成回顧影片吧"
   },
   "recap": {
     "play": "播放",
@@ -51,7 +54,6 @@
     "tabColor": "顏色",
     "tabEffect": "效果",
     "tabText": "文字",
-    "tabPeriod": "日期",
     "presetPlain": "素雅",
     "presetClassic": "經典",
     "presetVivid": "絢麗",
@@ -87,7 +89,7 @@
     "commentField": "一句話留言",
     "commentPlaceholder": "顯示在最後一個畫面。留空則不顯示。",
     "brand": "顯示 DriveLog",
-    "custom": "自訂",
+    "custom": "選擇日期",
     "customHint": "請依序點選開始日期和結束日期。",
     "previousMonth": "上個月",
     "nextMonth": "下個月",
@@ -103,7 +105,16 @@
     "replay": "從頭播放",
     "map": "地圖",
     "mapFailed": "無法載入地圖，已製作不含地圖的影片。",
-    "empty": "這段期間沒有紀錄"
+    "empty": "這段期間沒有紀錄",
+    "sourceTitle": "要用什麼來製作？",
+    "pickDrives": "選擇紀錄",
+    "picked": "已選的%{count}筆紀錄",
+    "selected": "已選%{count}筆",
+    "selectAll": "全選此期間",
+    "clearSelection": "取消選取",
+    "usePicked": "用這些紀錄製作",
+    "next": "自訂樣式",
+    "change": "更改"
   },
   "record": {
     "recording": "記錄中",
@@ -160,7 +171,8 @@
     "editTitleHint": "留空則恢復為依出發時段自動產生的標題。",
     "editTitlePlaceholder": "例如：午間駕駛",
     "saveTitle": "儲存",
-    "resetTitle": "恢復自動標題"
+    "resetTitle": "恢復自動標題",
+    "recap": "用此紀錄製作回顧"
   },
   "chart": {
     "title": "速度",

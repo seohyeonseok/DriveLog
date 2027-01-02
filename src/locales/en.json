@@ -40,7 +40,10 @@
     "monthCaption": "This month’s road",
     "recapButton": "Make %{month} recap video",
     "recapBanner": "Last month’s recap is ready",
-    "recapBannerClose": "Dismiss banner"
+    "recapBannerClose": "Dismiss banner",
+    "select": "Select",
+    "makeRecap": "Make recap",
+    "recapGuide": "Your drives are adding up. Turn them into a recap video"
   },
   "recap": {
     "play": "Play",
@@ -51,7 +54,6 @@
     "tabColor": "Color",
     "tabEffect": "Effects",
     "tabText": "Text",
-    "tabPeriod": "Dates",
     "presetPlain": "Plain",
     "presetClassic": "Classic",
     "presetVivid": "Vivid",
@@ -87,7 +89,7 @@
     "commentField": "One-line comment",
     "commentPlaceholder": "Shown on the last screen. Leave empty for none.",
     "brand": "Show DriveLog",
-    "custom": "Custom",
+    "custom": "Choose dates",
     "customHint": "Tap the first day, then the last day.",
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
@@ -103,7 +105,16 @@
     "replay": "Play from the start",
     "map": "Map",
     "mapFailed": "Couldn't load the map, so this video was made without it.",
-    "empty": "No drives in this period"
+    "empty": "No drives in this period",
+    "sourceTitle": "What should we use?",
+    "pickDrives": "Choose drives",
+    "picked": "Chosen drives: %{count}",
+    "selected": "%{count} selected",
+    "selectAll": "Select all",
+    "clearSelection": "Clear selection",
+    "usePicked": "Use these drives",
+    "next": "Customize",
+    "change": "Change"
   },
   "record": {
     "recording": "Recording",
@@ -160,7 +171,8 @@
     "editTitleHint": "Leave it empty to return to the automatic time-of-day title.",
     "editTitlePlaceholder": "e.g. Lunch drive",
     "saveTitle": "Save",
-    "resetTitle": "Reset to automatic title"
+    "resetTitle": "Reset to automatic title",
+    "recap": "Recap this drive"
   },
   "chart": {
     "title": "Speed",

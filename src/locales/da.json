@@ -40,7 +40,10 @@
     "monthCaption": "Månedens vej",
     "recapButton": "Lav tilbagebliksvideo for %{month}",
     "recapBanner": "Sidste måneds tilbageblik er klar",
-    "recapBannerClose": "Luk besked"
+    "recapBannerClose": "Luk besked",
+    "select": "Vælg",
+    "makeRecap": "Lav tilbageblik",
+    "recapGuide": "Dine køreture hober sig op. Lav dem til en tilbagebliksvideo"
   },
   "recap": {
     "play": "Afspil",
@@ -51,7 +54,6 @@
     "tabColor": "Farve",
     "tabEffect": "Effekter",
     "tabText": "Tekst",
-    "tabPeriod": "Datoer",
     "presetPlain": "Enkel",
     "presetClassic": "Klassisk",
     "presetVivid": "Livlig",
@@ -87,7 +89,7 @@
     "commentField": "Kommentar på én linje",
     "commentPlaceholder": "Vises på det sidste billede. Lad stå tomt for ingen.",
     "brand": "Vis DriveLog",
-    "custom": "Tilpasset",
+    "custom": "Vælg datoer",
     "customHint": "Tryk på den første dag og derefter den sidste.",
     "previousMonth": "Forrige måned",
     "nextMonth": "Næste måned",
@@ -103,7 +105,16 @@
     "replay": "Afspil fra start",
     "map": "Kort",
     "mapFailed": "Kortet kunne ikke indlæses, så videoen blev lavet uden det.",
-    "empty": "Ingen køreture i denne periode"
+    "empty": "Ingen køreture i denne periode",
+    "sourceTitle": "Hvad vil du bruge?",
+    "pickDrives": "Vælg køreture",
+    "picked": "Valgte køreture: %{count}",
+    "selected": "Valgt: %{count}",
+    "selectAll": "Vælg alle",
+    "clearSelection": "Ryd valg",
+    "usePicked": "Brug disse køreture",
+    "next": "Tilpas",
+    "change": "Skift"
   },
   "record": {
     "recording": "Optager",
@@ -160,7 +171,8 @@
     "editTitleHint": "Lad stå tomt for at vende tilbage til den automatiske titel efter tidspunkt.",
     "editTitlePlaceholder": "f.eks. Frokosttur",
     "saveTitle": "Gem",
-    "resetTitle": "Brug automatisk titel igen"
+    "resetTitle": "Brug automatisk titel igen",
+    "recap": "Tilbageblik på denne køretur"
   },
   "chart": {
     "title": "Hastighed",

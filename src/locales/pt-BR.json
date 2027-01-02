@@ -40,7 +40,10 @@
     "monthCaption": "A estrada deste mês",
     "recapButton": "Criar vídeo de retrospectiva de %{month}",
     "recapBanner": "A retrospectiva do mês passado está pronta",
-    "recapBannerClose": "Fechar aviso"
+    "recapBannerClose": "Fechar aviso",
+    "select": "Selecionar",
+    "makeRecap": "Criar retrospectiva",
+    "recapGuide": "Seus trajetos estão se acumulando. Transforme-os em um vídeo de retrospectiva"
   },
   "recap": {
     "play": "Reproduzir",
@@ -51,7 +54,6 @@
     "tabColor": "Cor",
     "tabEffect": "Efeitos",
     "tabText": "Texto",
-    "tabPeriod": "Datas",
     "presetPlain": "Discreto",
     "presetClassic": "Clássico",
     "presetVivid": "Vibrante",
@@ -87,7 +89,7 @@
     "commentField": "Comentário de uma linha",
     "commentPlaceholder": "Aparece na última tela. Deixe vazio para não mostrar.",
     "brand": "Mostrar DriveLog",
-    "custom": "Personalizado",
+    "custom": "Escolher datas",
     "customHint": "Toque no primeiro dia e depois no último.",
     "previousMonth": "Mês anterior",
     "nextMonth": "Próximo mês",
@@ -103,7 +105,16 @@
     "replay": "Ver desde o início",
     "map": "Mapa",
     "mapFailed": "Não foi possível carregar o mapa, então o vídeo foi criado sem ele.",
-    "empty": "Nenhum trajeto neste período"
+    "empty": "Nenhum trajeto neste período",
+    "sourceTitle": "O que você quer usar?",
+    "pickDrives": "Escolher trajetos",
+    "picked": "Trajetos escolhidos: %{count}",
+    "selected": "Seleção: %{count}",
+    "selectAll": "Selecionar tudo",
+    "clearSelection": "Limpar seleção",
+    "usePicked": "Usar estes trajetos",
+    "next": "Personalizar",
+    "change": "Alterar"
   },
   "record": {
     "recording": "Gravando",
@@ -160,7 +171,8 @@
     "editTitleHint": "Deixe vazio para voltar ao título automático conforme o horário.",
     "editTitlePlaceholder": "ex.: Passeio do almoço",
     "saveTitle": "Salvar",
-    "resetTitle": "Voltar ao título automático"
+    "resetTitle": "Voltar ao título automático",
+    "recap": "Retrospectiva deste trajeto"
   },
   "chart": {
     "title": "Velocidade",

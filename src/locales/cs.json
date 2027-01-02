@@ -40,7 +40,10 @@
     "monthCaption": "Cesta tohoto měsíce",
     "recapButton": "Vytvořit video souhrn: %{month}",
     "recapBanner": "Souhrn za minulý měsíc je připraven",
-    "recapBannerClose": "Zavřít oznámení"
+    "recapBannerClose": "Zavřít oznámení",
+    "select": "Vybrat",
+    "makeRecap": "Vytvořit souhrn",
+    "recapGuide": "Jízdy přibývají. Udělejte z nich video souhrn"
   },
   "recap": {
     "play": "Přehrát",
@@ -51,7 +54,6 @@
     "tabColor": "Barva",
     "tabEffect": "Efekty",
     "tabText": "Text",
-    "tabPeriod": "Období",
     "presetPlain": "Střídmý",
     "presetClassic": "Klasický",
     "presetVivid": "Živý",
@@ -87,7 +89,7 @@
     "commentField": "Jednořádkový komentář",
     "commentPlaceholder": "Zobrazí se na poslední obrazovce. Nechte prázdné, pokud ho nechcete.",
     "brand": "Zobrazit DriveLog",
-    "custom": "Vlastní",
+    "custom": "Vybrat data",
     "customHint": "Klepněte na první a potom na poslední den.",
     "previousMonth": "Předchozí měsíc",
     "nextMonth": "Další měsíc",
@@ -103,7 +105,16 @@
     "replay": "Přehrát od začátku",
     "map": "Mapa",
     "mapFailed": "Mapu se nepodařilo načíst, video proto vzniklo bez ní.",
-    "empty": "V tomto období nejsou žádné jízdy"
+    "empty": "V tomto období nejsou žádné jízdy",
+    "sourceTitle": "Z čeho video vytvořit?",
+    "pickDrives": "Vybrat jízdy",
+    "picked": "Vybrané jízdy: %{count}",
+    "selected": "Vybráno: %{count}",
+    "selectAll": "Vybrat vše",
+    "clearSelection": "Zrušit výběr",
+    "usePicked": "Použít tyto jízdy",
+    "next": "Upravit",
+    "change": "Změnit"
   },
   "record": {
     "recording": "Nahrává se",
@@ -160,7 +171,8 @@
     "editTitleHint": "Nechte prázdné a vrátí se automatický název podle denní doby.",
     "editTitlePlaceholder": "např. Jízda na oběd",
     "saveTitle": "Uložit",
-    "resetTitle": "Obnovit automatický název"
+    "resetTitle": "Obnovit automatický název",
+    "recap": "Souhrn z této jízdy"
   },
   "chart": {
     "title": "Rychlost",

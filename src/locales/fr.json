@@ -40,7 +40,10 @@
     "monthCaption": "La route du mois",
     "recapButton": "Créer la vidéo récap de %{month}",
     "recapBanner": "Le récap du mois dernier est prêt",
-    "recapBannerClose": "Fermer la bannière"
+    "recapBannerClose": "Fermer la bannière",
+    "select": "Sélectionner",
+    "makeRecap": "Créer un récap",
+    "recapGuide": "Vos trajets s’accumulent. Faites-en une vidéo récap"
   },
   "recap": {
     "play": "Lecture",
@@ -51,7 +54,6 @@
     "tabColor": "Couleur",
     "tabEffect": "Effets",
     "tabText": "Texte",
-    "tabPeriod": "Dates",
     "presetPlain": "Sobre",
     "presetClassic": "Classique",
     "presetVivid": "Éclatant",
@@ -87,7 +89,7 @@
     "commentField": "Commentaire d’une ligne",
     "commentPlaceholder": "Affiché sur le dernier écran. Laissez vide pour ne rien afficher.",
     "brand": "Afficher DriveLog",
-    "custom": "Personnalisé",
+    "custom": "Choisir les dates",
     "customHint": "Touchez le premier jour, puis le dernier.",
     "previousMonth": "Mois précédent",
     "nextMonth": "Mois suivant",
@@ -103,7 +105,16 @@
     "replay": "Revoir depuis le début",
     "map": "Carte",
     "mapFailed": "Impossible de charger la carte. La vidéo a été créée sans elle.",
-    "empty": "Aucun trajet sur cette période"
+    "empty": "Aucun trajet sur cette période",
+    "sourceTitle": "Que voulez-vous utiliser ?",
+    "pickDrives": "Choisir les trajets",
+    "picked": "Trajets choisis : %{count}",
+    "selected": "Sélection : %{count}",
+    "selectAll": "Tout sélectionner",
+    "clearSelection": "Effacer la sélection",
+    "usePicked": "Utiliser ces trajets",
+    "next": "Personnaliser",
+    "change": "Modifier"
   },
   "record": {
     "recording": "Enregistrement",
@@ -160,7 +171,8 @@
     "editTitleHint": "Laissez vide pour revenir au titre automatique selon l’heure.",
     "editTitlePlaceholder": "ex. Virée du midi",
     "saveTitle": "Enregistrer",
-    "resetTitle": "Revenir au titre automatique"
+    "resetTitle": "Revenir au titre automatique",
+    "recap": "Récap de ce trajet"
   },
   "chart": {
     "title": "Vitesse",

@@ -155,6 +155,11 @@ export default function DriveDetail() {
         label={t('detail.share')}
         onPress={() => router.push({ pathname: '/share/[id]', params: { id } })}
       />
+      <Button
+        label={t('detail.recap')}
+        variant="secondary"
+        onPress={() => router.push({ pathname: '/recap', params: { drives: String(id) } })}
+      />
       <Button label={t('detail.delete')} variant="secondary" onPress={confirmDelete} />
 
       <Modal
